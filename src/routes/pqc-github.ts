@@ -140,6 +140,13 @@ export async function handleGithubScan(env: Env, input: GitHubInput): Promise<Re
   readinessScore += Math.min(40, pqcFindings.length * 4);
   readinessScore = Math.max(0, Math.min(100, readinessScore));
 
+  function filenameFromFinding(s: string): string {
+    const left = s.split(" :: ")[0];
+    const idx = left.lastIndexOf("/");
+    const name = idx >= 0 ? left.slice(idx + 1) : left;
+    return name || "component";
+  }
+
   const cbom: Cbom = {
     bomFormat: "CycloneDX",
     specVersion: "1.6",
@@ -149,9 +156,7 @@ export async function handleGithubScan(env: Env, input: GitHubInput): Promise<Re
       tools: { components: [{ type: "application", name: "pqc-exposure-self-check-worker", version: "0.1.0" }] },
     },
     components: [
-      ...new Set(
-        [...weakFindings, ...pqcFindings].map((s) => (s.split(" :: ")[0].split("/").pop() || "component") as string)
-      ),
+      ...new Set([...weakFindings, ...pqcFindings].map((s) => filenameFromFinding(s))),
     ].map((name) => ({ type: "library", name })),
     properties: [
       { name: "readinessScore", value: String(readinessScore) },

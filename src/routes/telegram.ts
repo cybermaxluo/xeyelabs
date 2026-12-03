@@ -30,9 +30,9 @@ export function parseTelegramCommand(text: string): ParsedCommand {
   if (/^\/start\b/i.test(t)) return { kind: "start" };
   if (/^\/help\b/i.test(t)) return { kind: "help" };
   const check = t.match(/^\/check\s+(.+)$/i);
-  if (check) return { kind: "check", arg: check[1].trim() };
+  if (check) return { kind: "check", arg: check[1]!.trim() };
   const dom = t.match(/^\/domain\s+([^\s]+)$/i);
-  if (dom) return { kind: "domain", arg: dom[1].trim() };
+  if (dom) return { kind: "domain", arg: dom[1]!.trim() };
   // if a single token looks like an address or hostname, accept
   if (!t.includes("\n") && t.length > 0) return { kind: "address-only", arg: t };
   return { kind: "unknown" };
