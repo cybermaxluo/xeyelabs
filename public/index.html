@@ -1,19 +1,134 @@
 <!doctype html>
-<html lang="zh" data-theme="light">
+<html lang="zh-CN" data-theme="light" data-title-zh="Xeye Key — 链上公钥暴露与抗量子加密检测" data-title-en="Xeye Key — On-Chain Public Key Exposure &amp; PQC CBOM Scanner" data-desc-zh="免费、只读、不托管。检查比特币、EVM 与 Solana 公钥是否已上链，并查看域名证书和 GitHub 仓库的抗量子情况。不索取助记词或私钥。" data-desc-en="Free, read-only, non-custodial scan for on-chain public key exposure on Bitcoin, EVM, and Solana, plus PQC CBOM checks for TLS and GitHub. Never asks for a seed phrase or private key.">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>xeye Key · 查钱包公钥有没有上链</title>
-    <meta name="description" content="只读查询公开链上数据，不连钱包、不要私钥。也查域名证书和 GitHub 仓库里的 RSA / ECC。" />
-    <link rel="canonical" href="https://key.xeye.io" />
-    <meta property="og:title" content="xeye Key" />
-    <meta property="og:description" content="查一下钱包公钥有没有暴露在链上。只读查询公开链上数据，不连钱包、不要私钥。" />
-    <meta property="og:url" content="https://key.xeye.io" />
+    <title>Xeye Key — 链上公钥暴露与抗量子加密检测</title>
+    <meta name="description" content="免费、只读、不托管。检查比特币、EVM 与 Solana 公钥是否已上链，并查看域名证书和 GitHub 仓库的抗量子情况。不索取助记词或私钥。" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="canonical" href="https://key.xeye.io/" />
+    <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM Documentation" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Xeye Key" />
+    <meta property="og:title" content="Xeye Key — 链上公钥暴露与抗量子加密检测" />
+    <meta property="og:description" content="免费、只读、不托管。检查比特币、EVM 与 Solana 公钥是否已上链，并查看域名证书和 GitHub 仓库的抗量子情况。不索取助记词或私钥。" />
+    <meta property="og:url" content="https://key.xeye.io/" />
+    <meta property="og:image" content="https://key.xeye.io/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Xeye Key — 链上公钥暴露与抗量子加密检测" />
+    <meta name="twitter:description" content="免费、只读、不托管。检查比特币、EVM 与 Solana 公钥是否已上链，并查看域名证书和 GitHub 仓库的抗量子情况。不索取助记词或私钥。" />
+    <meta name="twitter:image" content="https://key.xeye.io/og-image.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="stylesheet" href="/styles.css?v=mark8" />
+    <link rel="stylesheet" href="/styles.css?v=mark9" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://xeye.io/#organization",
+            "name": "Xeye",
+            "url": "https://xeye.io",
+            "sameAs": ["https://key.xeye.io"]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://key.xeye.io/#website",
+            "name": "Xeye Key",
+            "url": "https://key.xeye.io/",
+            "inLanguage": ["zh-CN", "en"],
+            "publisher": { "@id": "https://xeye.io/#organization" }
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://key.xeye.io/#app",
+            "name": "Xeye Key",
+            "url": "https://key.xeye.io/",
+            "applicationCategory": "SecurityApplication",
+            "operatingSystem": "Any",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "featureList": [
+              "Bitcoin public key exposure check",
+              "EVM nonce and code check on six chains",
+              "Solana Ed25519 address check",
+              "Certificate transparency read",
+              "GitHub CycloneDX 1.6 CBOM"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://key.xeye.io/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "会要助记词或私钥吗？",
+                "acceptedAnswer": { "@type": "Answer", "text": "不会。页面只读公开链上数据，不连接钱包，也不请求签名。" }
+              },
+              {
+                "@type": "Question",
+                "name": "什么情况下公钥算已经上链？",
+                "acceptedAnswer": { "@type": "Answer", "text": "比特币花出之后，公钥在交易里。bc1p 的调整公钥本来就在链上。任意一条 EVM 链的 nonce 大于 0，表示这把 secp256k1 密钥签过名。Solana 地址字符串就是 Ed25519 公钥。只收过、没花过的 P2PKH、P2SH、P2WPKH，或从没发过交易的 EVM 地址，链上仍是哈希。" }
+              },
+              {
+                "@type": "Question",
+                "name": "Shor 算法改变了哪一步？",
+                "acceptedAnswer": { "@type": "Answer", "text": "Shor 算法可以从已经公开的 RSA 或椭圆曲线公钥推出私钥，包括 secp256k1 和 Ed25519。链上如果还只是哈希，前面仍差一次原像。公钥已经公布，这一步就没了。这个页面只报告公钥有没有公布，不预测量子计算机何时能跑这个算法。" }
+              },
+              {
+                "@type": "Question",
+                "name": "支持哪些网络？",
+                "acceptedAnswer": { "@type": "Answer", "text": "Bitcoin，以及 Ethereum、Base、Arbitrum、Optimism、Polygon、BNB Chain，还有 Solana。六条 EVM 链共用一把 secp256k1 密钥，任意一条上签过名，另外五条也算暴露。" }
+              },
+              {
+                "@type": "Question",
+                "name": "域名和仓库查的是什么？",
+                "acceptedAnswer": { "@type": "Answer", "text": "域名统计 crt.sh 的证书透明日志，看不到 TLS 密钥交换，除非另外配置探针。仓库返回 CycloneDX 1.6 CBOM、0 到 100 的分数，以及读到的文件所对应的 CNSA 2.0 清单。" }
+              },
+              {
+                "@type": "Question",
+                "name": "结果是已暴露，下一步做什么？",
+                "acceptedAnswer": { "@type": "Answer", "text": "在硬件钱包上新建一把还没签过名的密钥，不要把助记词输入任何网站。一次转走，找零不要回到旧地址，然后停用旧密钥。页面上的硬件钱包链接是推广，不改变检测结论。" }
+              }
+            ]
+          },
+          {
+            "@type": "HowTo",
+            "@id": "https://key.xeye.io/#howto",
+            "name": "检查地址公钥是否暴露，并迁到硬件冷钱包",
+            "step": [
+              { "@type": "HowToStep", "position": 1, "name": "贴地址、域名，或 owner/repo", "text": "地址一行一个。域名和仓库在旁边那个标签。", "url": "https://key.xeye.io/#guide" },
+              { "@type": "HowToStep", "position": 2, "name": "查公开数据", "text": "比特币先问 mempool.space，不行再问 blockstream。EVM 六条链读 nonce 和代码，不会发出签名。", "url": "https://key.xeye.io/#guide" },
+              { "@type": "HowToStep", "position": 3, "name": "看结论和下一步", "text": "点开暴露的那一行，下面写了可以怎么做。", "url": "https://key.xeye.io/#guide" },
+              { "@type": "HowToStep", "position": 4, "name": "新建一把还没签过名的密钥", "text": "在硬件钱包上生成。不要把助记词输入任何网站。", "url": "https://key.xeye.io/#migrate" },
+              { "@type": "HowToStep", "position": 5, "name": "一次转走", "text": "在硬件钱包上签名。找零不要回到旧地址。", "url": "https://key.xeye.io/#migrate" },
+              { "@type": "HowToStep", "position": 6, "name": "停用已经暴露的密钥", "text": "旧地址不要再签名。检测结论不因购买硬件钱包而改变。", "url": "https://key.xeye.io/#migrate" }
+            ]
+          }
+        ]
+      }
+    </script>
     <script>
       try { if (sessionStorage.getItem("xeye.hwbar") === "0") document.documentElement.classList.add("hwbar-off"); } catch (e) {}
+      (function () {
+        var root = document.documentElement;
+        var lang = "zh";
+        try {
+          var q = new URL(location.href).searchParams.get("lang");
+          lang = q || localStorage.getItem("lang") || "zh";
+        } catch (e) {}
+        if (lang !== "en") lang = "zh";
+        root.lang = lang === "zh" ? "zh-CN" : "en";
+        var title = lang === "en" ? root.dataset.titleEn : root.dataset.titleZh;
+        var desc = lang === "en" ? root.dataset.descEn : root.dataset.descZh;
+        if (title) document.title = title;
+        var meta = document.querySelector('meta[name="description"]');
+        if (meta && desc) meta.setAttribute("content", desc);
+      })();
     </script>
   </head>
   <body>
@@ -389,6 +504,20 @@ Or paste the address.">Telegram
         <div class="wrap">
           <h2 data-en="What to do">查出来怎么处理</h2>
           <p class="intro" data-en="Ticks stay in this browser.">勾选只留在这台浏览器。</p>
+          <ol class="howto" id="migrate">
+            <li>
+              <strong data-en="Create a key that has never signed">新建一把还没签过名的密钥</strong>
+              <span data-en="Generate it on a hardware wallet. Do not type the seed into any website.">在硬件钱包上生成。不要把助记词输入任何网站。</span>
+            </li>
+            <li>
+              <strong data-en="Move once">一次转走</strong>
+              <span data-en="Sign on the hardware wallet. Do not send change back to the old address.">在硬件钱包上签名。找零不要回到旧地址。</span>
+            </li>
+            <li>
+              <strong data-en="Retire the exposed key">停用已经暴露的密钥</strong>
+              <span data-en="Do not sign with the old address again. Buying a wallet does not change the verdict.">旧地址不要再签名。检测结论不因购买硬件钱包而改变。</span>
+            </li>
+          </ol>
           <div class="play">
             <article>
               <h3 data-en="Spent Bitcoin, or bc1p">BTC 花过，或 bc1p</h3>
@@ -460,6 +589,38 @@ Or paste the address.">Telegram
           </div>
         </div>
       </section>
+
+      <section class="section" id="faq">
+        <div class="wrap">
+          <h2 data-en="FAQ">常见问题</h2>
+          <div class="faq">
+            <details>
+              <summary data-en="Does this page ask for a seed phrase or a private key?">会要助记词或私钥吗？</summary>
+              <p data-en="No. It reads public chain data. It does not connect a wallet and it does not request a signature.">不会。页面只读公开链上数据，不连接钱包，也不请求签名。</p>
+            </details>
+            <details>
+              <summary data-en="When is a public key treated as already on-chain?">什么情况下公钥算已经上链？</summary>
+              <p data-en="After a Bitcoin spend, the key is in the transaction. A bc1p output already carries the tweaked key. An EVM nonce above 0 on any chain means that secp256k1 key has signed. A Solana address is the Ed25519 key. An unspent P2PKH, P2SH, or P2WPKH output, or an EVM address that has never sent a transaction, is still a hash.">比特币花出之后，公钥在交易里。bc1p 的调整公钥本来就在链上。任意一条 EVM 链的 nonce 大于 0，表示这把 secp256k1 密钥签过名。Solana 地址字符串就是 Ed25519 公钥。只收过、没花过的 P2PKH、P2SH、P2WPKH，或从没发过交易的 EVM 地址，链上仍是哈希。</p>
+            </details>
+            <details>
+              <summary data-en="What step does Shor's algorithm remove?">Shor 算法改变了哪一步？</summary>
+              <p data-en="Shor's algorithm recovers a private key from a published RSA or elliptic-curve public key, including secp256k1 and Ed25519. A hash still needs a preimage first. A published public key skips that step. This page reports whether the key is published. It does not predict when a quantum computer can run the algorithm.">Shor 算法可以从已经公开的 RSA 或椭圆曲线公钥推出私钥，包括 secp256k1 和 Ed25519。链上如果还只是哈希，前面仍差一次原像。公钥已经公布，这一步就没了。这个页面只报告公钥有没有公布，不预测量子计算机何时能跑这个算法。</p>
+            </details>
+            <details>
+              <summary data-en="Which networks are covered?">支持哪些网络？</summary>
+              <p data-en="Bitcoin, Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, and Solana. The six EVM chains share one secp256k1 key, so a signature on any one of them counts on the other five.">Bitcoin，以及 Ethereum、Base、Arbitrum、Optimism、Polygon、BNB Chain，还有 Solana。六条 EVM 链共用一把 secp256k1 密钥，任意一条上签过名，另外五条也算暴露。</p>
+            </details>
+            <details>
+              <summary data-en="What do the domain and repository checks show?">域名和仓库查的是什么？</summary>
+              <p data-en="The domain check counts crt.sh rows. It does not see the TLS key exchange unless a probe is configured. The repository check returns a CycloneDX 1.6 CBOM, a score from 0 to 100, and a CNSA 2.0 checklist for the files it read.">域名统计 crt.sh 的证书透明日志，看不到 TLS 密钥交换，除非另外配置探针。仓库返回 CycloneDX 1.6 CBOM、0 到 100 的分数，以及读到的文件所对应的 CNSA 2.0 清单。</p>
+            </details>
+            <details>
+              <summary data-en="What should I do after an exposed result?">结果是已暴露，下一步做什么？</summary>
+              <p data-en="Create a new key that has never signed, on a hardware wallet, and do not type the seed into any website. Move the funds once, do not send change back, and stop using the old key. The hardware-wallet links on this page are ads. They do not change the verdict.">在硬件钱包上新建一把还没签过名的密钥，不要把助记词输入任何网站。一次转走，找零不要回到旧地址，然后停用旧密钥。页面上的硬件钱包链接是推广，不改变检测结论。</p>
+            </details>
+          </div>
+        </div>
+      </section>
       </div>
     </main>
 
@@ -512,6 +673,6 @@ Or paste the address.">Telegram
       </div>
     </div>
     <div class="toasts" id="toasts"></div>
-    <script type="module" src="/app.js?v=mark8"></script>
+    <script type="module" src="/app.js?v=mark9"></script>
   </body>
 </html>

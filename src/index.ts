@@ -10,6 +10,7 @@ import { classifySolanaAddress } from "./classifiers/solana";
 import { handleDomainCheck } from "./routes/pqc-domain";
 import { handleGithubScan } from "./routes/pqc-github";
 import { parseTelegramCommand, verifyTelegramSecret, telegramReply } from "./routes/telegram";
+import { SEO_CONTENT_TYPES, seoAssetResponse } from "./routes/seo";
 
 type AddressVerdict =
   | { chain: "btc"; address: string; verdict: "EXPOSED_BY_DESIGN" | "EXPOSED_SPENT" | "PROTECTED_HASH_ONLY" | "NO_ACTIVITY"; confirmedBtc?: number }
@@ -58,6 +59,10 @@ const limiter = new MemoryRateLimiter(30, 30); // 30 req capacity, refill 30/s (
 app.use("*", cors());
 
 app.get("/api/health", (c) => c.json({ ok: true }));
+
+for (const path of Object.keys(SEO_CONTENT_TYPES)) {
+  app.get(path, (c) => seoAssetResponse(c.req.raw, (req) => c.env.ASSETS.fetch(req), path));
+}
 
 app.post("/api/check", async (c) => {
   const lang = getPreferredLang(c.req.raw, c.env);

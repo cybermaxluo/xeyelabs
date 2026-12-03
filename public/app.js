@@ -148,8 +148,18 @@ function toast(msg) {
   setTimeout(() => el.remove(), 2200);
 }
 
+function applyDocumentMeta() {
+  const root = document.documentElement;
+  const title = lang === "en" ? root.dataset.titleEn : root.dataset.titleZh;
+  const desc = lang === "en" ? root.dataset.descEn : root.dataset.descZh;
+  if (title) document.title = title;
+  const meta = document.querySelector('meta[name="description"]');
+  if (meta && desc) meta.setAttribute("content", desc);
+  root.lang = lang === "zh" ? "zh-CN" : "en";
+}
+
 function applyLang() {
-  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  applyDocumentMeta();
   $$("[data-en]").forEach((el) => {
     if (!el.dataset.zh) el.dataset.zh = el.textContent.trim();
     el.textContent = lang === "en" ? el.dataset.en : el.dataset.zh;

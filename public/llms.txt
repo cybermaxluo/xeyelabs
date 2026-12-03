@@ -1,0 +1,15 @@
+# Xeye Key
+
+> Free, read-only, non-custodial scanner at https://key.xeye.io. It checks whether a Bitcoin, EVM, or Solana public key is already on-chain, and it builds a post-quantum view of TLS certificate logs and GitHub repositories (CycloneDX 1.6 CBOM). It never asks for a seed phrase, a private key, or a wallet signature.
+
+Xeye Key is published by Xeye (https://xeye.io). The page is available in zh-CN and English. A lookup sends no signature. Bitcoin stats come from mempool.space, then blockstream.info. EVM reads nonce, code, and balance on Ethereum, Base, Arbitrum, Optimism, Polygon, and BNB Chain. One secp256k1 signature on any of those six chains counts as exposure on all six. A Solana address string is the Ed25519 public key. An unspent P2PKH, P2SH, or P2WPKH output is still a hash. A spend, an EVM transaction, a Taproot (bc1p) tweaked key, or a Solana address puts the public key where it can be copied. Shor's algorithm targets a public key that is already known. Domain checks read crt.sh. That JSON does not include the key exchange. Repository checks read a public GitHub tree and emit a CycloneDX 1.6 CBOM plus a CNSA 2.0 checklist. Hardware-wallet links on the page are affiliate links. They do not change a scan result.
+
+## Canonical
+
+- [Xeye Key](https://key.xeye.io/): the scanner
+- [Full reference](https://key.xeye.io/llms-full.txt): chain rules, PQC limits, FAQ, and cold-wallet migration
+- [Xeye](https://xeye.io): the organization
+
+## Optional
+
+- [Sitemap](https://key.xeye.io/sitemap.xml): the public URL list
