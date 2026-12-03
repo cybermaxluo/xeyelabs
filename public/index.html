@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>PQC 暴露自查 · Security</title>
-    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/styles.css?v=history2" />
   </head>
   <body>
     <header class="nav">
@@ -36,7 +36,9 @@
       </div>
     </header>
 
-    <main class="container stack" style="margin-top:16px;">
+    <main class="container" style="margin-top:16px;">
+      <div class="workspace">
+      <div class="workspace-main stack">
       <!-- Module 1 -->
       <section id="panel1" class="stack">
         <div class="card">
@@ -72,7 +74,13 @@
               <div class="kpi" data-filter="protected"><div class="val" id="k-protected">0</div><div class="lbl">安全</div></div>
               <div class="kpi" data-filter="contract"><div class="val" id="k-contracts">0</div><div class="lbl">合约/多签</div></div>
             </div>
-            <div id="addr-result"></div>
+            <div id="result-banner" class="result-banner" style="display:none;"></div>
+            <div id="addr-result">
+              <div class="empty-state">
+                <div class="title">还没有本次结果</div>
+                <div class="subtitle">扫描完成后，结论会留在这里，并自动写入右侧历史。历史只存在这台浏览器，不会上传。</div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -150,6 +158,27 @@
           </div>
         </div>
       </section>
+      </div>
+      <aside class="history-rail card" id="history-rail">
+        <div class="card-inner stack">
+          <div class="history-head">
+            <div>
+              <div class="title" id="history-title">扫描历史</div>
+              <div class="subtitle" id="history-sub">仅保存在这台浏览器 · 新加坡时间</div>
+            </div>
+            <button id="history-clear" class="btn ghost" type="button">清空</button>
+          </div>
+          <input id="history-search" class="input" placeholder="搜索地址、域名或仓库" />
+          <div class="chips" id="history-filters">
+            <button type="button" class="chip active" data-hfilter="all">全部</button>
+            <button type="button" class="chip" data-hfilter="chain">链上</button>
+            <button type="button" class="chip" data-hfilter="domain">域名</button>
+            <button type="button" class="chip" data-hfilter="github">仓库</button>
+          </div>
+          <div id="history-list" class="history-list"></div>
+        </div>
+      </aside>
+      </div>
     </main>
 
     <!-- Share Modal -->
@@ -170,7 +199,7 @@
 
     <div class="toasts" id="toasts"></div>
 
-    <script type="module" src="/app.js"></script>
+    <script type="module" src="/app.js?v=history2"></script>
   </body>
 </html>
 

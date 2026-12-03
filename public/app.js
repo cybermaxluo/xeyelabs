@@ -1,3 +1,17 @@
+import {
+  chainStats,
+  chainTitle,
+  createEntry,
+  diffStats,
+  findPreviousSameQuery,
+  formatScanTime,
+  matchesHistoryQuery,
+  readHistory,
+  removeHistory,
+  upsertHistory,
+  writeHistory,
+} from "./history.js";
+
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 
@@ -64,6 +78,18 @@ function setLang(l) {
   $$("#kpis .kpi .lbl")[1].textContent = T[l].exposed;
   $$("#kpis .kpi .lbl")[2].textContent = T[l].protected;
   $$("#kpis .kpi .lbl")[3].textContent = T[l].contract;
+  $("#history-title").textContent = l === "zh" ? "扫描历史" : "Scan history";
+  $("#history-sub").textContent = l === "zh" ? "仅保存在这台浏览器 · 新加坡时间" : "Stored only in this browser · Singapore time";
+  $("#history-clear").textContent = l === "zh" ? "清空" : "Clear";
+  $("#history-search").placeholder = l === "zh" ? "搜索地址、域名或仓库" : "Search address, domain, or repo";
+  $$("#history-filters [data-hfilter]").forEach((btn) => {
+    const k = btn.getAttribute("data-hfilter");
+    const map = l === "zh"
+      ? { all: "全部", chain: "链上", domain: "域名", github: "仓库" }
+      : { all: "All", chain: "On-chain", domain: "Domain", github: "Repo" };
+    btn.textContent = map[k];
+  });
+  try { renderHistory(); } catch { /* history store initializes just below the first language paint */ }
 }
 $("#lang-zh").onclick = () => { setLang("zh"); updateUrlLang("zh"); };
 $("#lang-en").onclick = () => { setLang("en"); updateUrlLang("en"); };
@@ -85,6 +111,161 @@ function toast(msg) {
   t.textContent = msg;
   $("#toasts").appendChild(t);
   setTimeout(() => { t.remove(); }, 2200);
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+let historyItems = readHistory(localStorage);
+let activeHistoryId = null;
+let historyFilter = "all";
+let historyQuery = "";
+
+function persistHistory() {
+  try {
+    historyItems = writeHistory(localStorage, historyItems);
+  } catch {
+    historyItems = historyItems.slice(0, 8);
+    try { writeHistory(localStorage, historyItems); } catch { /* ignore quota */ }
+  }
+}
+
+function recordHistory(partial) {
+  const entry = createEntry(partial);
+  historyItems = upsertHistory(historyItems, entry);
+  persistHistory();
+  activeHistoryId = entry.id;
+  renderHistory();
+  return entry;
+}
+
+function kindLabel(kind) {
+  const map = lang === "zh"
+    ? { chain: "链上", domain: "域名", github: "仓库" }
+    : { chain: "On-chain", domain: "Domain", github: "Repo" };
+  return map[kind] || kind;
+}
+
+function statLine(item) {
+  const s = item.stats || {};
+  if (item.kind === "chain") {
+    return lang === "zh"
+      ? `${s.total || 0} 个 · 暴露 ${s.exposed || 0} · 安全 ${s.protected || 0}`
+      : `${s.total || 0} · exposed ${s.exposed || 0} · safe ${s.protected || 0}`;
+  }
+  if (typeof s.score === "number") return lang === "zh" ? `准备度 ${s.score}` : `Readiness ${s.score}`;
+  return "";
+}
+
+function renderHistory() {
+  const list = $("#history-list");
+  const filtered = historyItems.filter((item) => (historyFilter === "all" || item.kind === historyFilter) && matchesHistoryQuery(item, historyQuery));
+  if (!filtered.length) {
+    list.innerHTML = `<div class="history-empty"><div class="title">${lang === "zh" ? "还没有扫描记录" : "No scans yet"}</div><div class="subtitle">${lang === "zh" ? "完成一次链上、域名或仓库检测后，会出现在这里。可以回看，不会再次请求上游。记录不会离开这台浏览器。" : "A chain, domain, or repo scan will land here. Reopening it does not call upstream again. Nothing leaves this browser."}</div></div>`;
+    return;
+  }
+  list.innerHTML = filtered.map((item) => {
+    const time = formatScanTime(item.at, lang);
+    return `<div class="history-item ${item.id === activeHistoryId ? "active" : ""}" data-hid="${esc(item.id)}" role="button" tabindex="0">
+      <div class="row"><span class="pill ${item.kind === "chain" ? "info" : item.kind === "domain" ? "safe" : "warn"}">${kindLabel(item.kind)}</span></div>
+      <div class="when" title="${esc(time.abs)}">${esc(time.rel)} · ${esc(time.abs)}</div>
+      <div class="q mono" title="${esc(item.query)}">${esc(item.title)}</div>
+      <div class="meta"><span class="subtitle">${esc(statLine(item))}</span><span class="icon-btn" data-del="${esc(item.id)}" title="${lang === "zh" ? "删除" : "Delete"}">✕</span></div>
+    </div>`;
+  }).join("");
+}
+
+function showChainBanner(entry, live) {
+  const prev = findPreviousSameQuery(historyItems, entry);
+  const changes = diffStats(prev?.stats, entry.stats);
+  const names = lang === "zh"
+    ? { exposed: "暴露", protected: "安全", contract: "合约", total: "总数", score: "分数" }
+    : { exposed: "exposed", protected: "safe", contract: "contracts", total: "total", score: "score" };
+  const delta = !prev
+    ? (lang === "zh" ? "这是该组地址的第一次记录。" : "First record for this address set.")
+    : changes.length
+      ? changes.map((c) => `${names[c.key] || c.key} ${c.from} → ${c.to}`).join(" · ")
+      : (lang === "zh" ? "与上一次相同查询相比，结论没有变化。" : "Unchanged versus the previous scan of this query.");
+  const time = formatScanTime(entry.at, lang);
+  const banner = $("#result-banner");
+  banner.style.display = "flex";
+  banner.innerHTML = `<div><div>${live ? (lang === "zh" ? "已写入扫描历史" : "Saved to scan history") : (lang === "zh" ? "正在回看历史，未重新请求链上" : "Replaying history, no new chain request")} · ${esc(time.abs)}</div><div class="delta">${esc(delta)}</div></div><button type="button" class="btn ghost" id="rescan-history">${lang === "zh" ? "重新扫描" : "Scan again"}</button>`;
+  $("#rescan-history").onclick = () => {
+    $("#addr-input").value = entry.query;
+    $("#addr-input").dispatchEvent(new Event("input"));
+    $("#check-btn").click();
+  };
+}
+
+$("#history-search").addEventListener("input", () => {
+  historyQuery = $("#history-search").value;
+  renderHistory();
+});
+$("#history-filters").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-hfilter]");
+  if (!btn) return;
+  historyFilter = btn.getAttribute("data-hfilter");
+  $$("#history-filters .chip").forEach((x) => x.classList.toggle("active", x === btn));
+  renderHistory();
+});
+let clearArmed = false;
+$("#history-clear").onclick = () => {
+  if (!historyItems.length) return;
+  if (!clearArmed) {
+    clearArmed = true;
+    $("#history-clear").textContent = lang === "zh" ? "确认清空" : "Confirm";
+    setTimeout(() => {
+      clearArmed = false;
+      $("#history-clear").textContent = lang === "zh" ? "清空" : "Clear";
+    }, 2500);
+    return;
+  }
+  historyItems = [];
+  activeHistoryId = null;
+  persistHistory();
+  renderHistory();
+  toast(lang === "zh" ? "历史已清空" : "History cleared");
+};
+$("#history-list").addEventListener("click", (e) => {
+  const del = e.target.closest("[data-del]");
+  if (del) {
+    e.stopPropagation();
+    const id = del.getAttribute("data-del");
+    historyItems = removeHistory(historyItems, id);
+    if (activeHistoryId === id) activeHistoryId = null;
+    persistHistory();
+    renderHistory();
+    return;
+  }
+  const itemEl = e.target.closest("[data-hid]");
+  if (!itemEl) return;
+  const item = historyItems.find((x) => x.id === itemEl.getAttribute("data-hid"));
+  if (item) openHistory(item);
+});
+
+function openHistory(item) {
+  activeHistoryId = item.id;
+  renderHistory();
+  if (item.kind === "chain") {
+    $("#tab1").click();
+    $("#addr-input").value = item.query;
+    $("#addr-input").dispatchEvent(new Event("input"));
+    renderResults(item.payload?.results || []);
+    showChainBanner(item, false);
+    $("#addr-result").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    return;
+  }
+  $("#tab2").click();
+  if (item.kind === "domain") {
+    $("#sub1").click();
+    $("#domain-input").value = item.query;
+    paintDomain(item.payload || {}, false);
+  } else {
+    $("#sub2").click();
+    $("#repo-input").value = item.query;
+    paintRepo(item.payload || {}, false);
+  }
 }
 
 // Address helpers
@@ -225,6 +406,10 @@ function renderResults(results){
   $("#k-contracts").textContent = String(totals.contract);
 
   const filtered = currentFilter==="all" ? results : results.filter(r=>verdictCategory(r)===currentFilter);
+  if (!filtered.length) {
+    wrap.innerHTML = `<div class="empty-state"><div class="title">${lang === "zh" ? "这个筛选下没有地址" : "Nothing in this filter"}</div><div class="subtitle">${lang === "zh" ? "换一个 KPI，或再扫一组地址。" : "Pick another KPI, or scan another set."}</div></div>`;
+    return;
+  }
 
   filtered.forEach((r, idx)=>{
     const card = document.createElement("div"); card.className = "card";
@@ -248,7 +433,8 @@ function renderResults(results){
       m.className = "mini-grid";
       chains.forEach(name=>{
         const info = (r.evmDetails||[]).find(x=>x.chain===name) || {};
-        const val = (info.code && info.code!=="0x") ? "Contract" : (typeof info.nonce==="number" ? `nonce ${info.nonce}` : "–");
+        const delegated = typeof info.code === "string" && info.code.toLowerCase().startsWith("0xef0100");
+        const val = delegated ? `7702 · nonce ${info.nonce ?? "–"}` : ((info.code && info.code!=="0x") ? "Contract" : (typeof info.nonce==="number" ? `nonce ${info.nonce}` : "–"));
         const mini = document.createElement("div");
         mini.className="mini";
         mini.innerHTML = `<div class="label">${name}</div><div class="val mono">${val}</div>`;
@@ -297,7 +483,18 @@ $("#check-btn").onclick = async ()=>{
     const data = await res.json();
     if(data.error){ $("#addr-result").innerHTML = `<div class="subtitle">${data.message||data.error}</div>`; finishProgress(); return; }
     finishProgress();
-    renderResults(data.results || []);
+    const results = data.results || [];
+    renderResults(results);
+    const stats = chainStats(results);
+    const entry = recordHistory({
+      kind: "chain",
+      title: chainTitle(vals),
+      query: vals.join("\n"),
+      stats,
+      payload: { results },
+    });
+    showChainBanner(entry, true);
+    toast(lang === "zh" ? "扫描已记入历史" : "Scan saved to history");
   } catch {
     $("#addr-result").innerHTML = `<div class="subtitle">上游接口暂不可用，请稍后重试。</div>`;
     finishProgress();
@@ -333,35 +530,45 @@ function drawGauge(el, score, color){
   svg.append(bg, fg, txt);
 }
 
+function domainScore(data){
+  let score = 50;
+  if((data.ctEntriesChecked||0)>0) score += 10;
+  if((data.algorithms||[]).some(a=>/ML-|Kyber|Dilithium|oqs/i.test(a.alg))) score += 30;
+  return Math.max(0, Math.min(100, score));
+}
+function paintDomain(data, live){
+  const score = typeof data.readinessScore === "number" ? data.readinessScore : domainScore(data);
+  const gr = gradeFromScore(score);
+  drawGauge($("#domain-gauge"), score, gr.color);
+  $("#domain-grade").textContent = `${score} / ${gr.g} · ${gr.label}`;
+  const algs = (data.algorithms||[]).map(a=>a.alg + (a.keyBits?`-${a.keyBits}`:""));
+  const cats = {
+    vulnerable: algs.filter(a=>/RSA|ECDSA|Ed25519/i.test(a)),
+    weak: algs.filter(a=>/MD5|SHA-1/i.test(a)),
+    pqc: algs.filter(a=>/ML-|Kyber|Dilithium|oqs/i.test(a)),
+  };
+  const grid = $("#alg-grid"); grid.innerHTML = "";
+  [["Quantum‑Vulnerable", cats.vulnerable], ["Weak/Deprecated", cats.weak], ["PQC‑Ready", cats.pqc]].forEach(([name, list])=>{
+    const line = document.createElement("div"); line.innerHTML = `<span class="pill-cat">${name}</span> ` + (list.length ? list.map(x=>`<span class="pill info mono">${esc(x)}</span>`).join(" ") : `<span class="subtitle">–</span>`);
+    grid.appendChild(line);
+  });
+  const replay = live ? "" : `<div class="subtitle">${lang === "zh" ? "来自本地历史，未重新查询 CT。" : "Opened from local history. CT was not queried again."}</div>`;
+  $("#domain-result").innerHTML = `${replay}<div class="subtitle">Notes:</div><ul class="stack">${(data.notes||[]).map(n=>`<li class="subtitle">• ${esc(n)}</li>`).join("")}</ul>`;
+  return score;
+}
 $("#domain-btn").onclick = async ()=>{
   const domain = $("#domain-input").value.trim();
-  $("#domain-result").innerHTML = `<div class="subtitle">查询中…</div>`;
+  if(!domain) return;
+  $("#domain-result").innerHTML = `<div class="subtitle">${lang === "zh" ? "查询中…" : "Checking…"}</div>`;
   try{
     const r = await fetch("/api/pqc/domain", { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify({ domain }) });
     const data = await r.json();
-    if(data.error){ $("#domain-result").innerHTML = `<div class="subtitle">${data.error}</div>`; return; }
-    // Heuristic score: CT entries >0 => +10, algorithms including pqc => +30
-    let score = 50;
-    if((data.ctEntriesChecked||0)>0) score += 10;
-    if((data.algorithms||[]).some(a=>/ML-|Kyber|Dilithium|oqs/i.test(a.alg))) score += 30;
-    score = Math.max(0, Math.min(100, score));
-    const gr = gradeFromScore(score);
-    drawGauge($("#domain-gauge"), score, gr.color);
-    $("#domain-grade").textContent = `${score} / ${gr.g} · ${gr.label}`;
-    const algs = (data.algorithms||[]).map(a=>a.alg + (a.keyBits?`-${a.keyBits}`:""));
-    const cats = {
-      vulnerable: algs.filter(a=>/RSA|ECDSA|Ed25519/i.test(a)),
-      weak: algs.filter(a=>/MD5|SHA-1/i.test(a)),
-      pqc: algs.filter(a=>/ML-|Kyber|Dilithium|oqs/i.test(a)),
-    };
-    const grid = $("#alg-grid"); grid.innerHTML = "";
-    [["Quantum‑Vulnerable", cats.vulnerable], ["Weak/Deprecated", cats.weak], ["PQC‑Ready", cats.pqc]].forEach(([name, list])=>{
-      const line = document.createElement("div"); line.innerHTML = `<span class="pill-cat">${name}</span> ` + (list.length ? list.map(x=>`<span class="pill info mono">${x}</span>`).join(" ") : `<span class="subtitle">–</span>`);
-      grid.appendChild(line);
-    });
-    $("#domain-result").innerHTML = `<div class="subtitle">Notes:</div><ul class="stack">${(data.notes||[]).map(n=>`<li class="subtitle">• ${n}</li>`).join("")}</ul>`;
+    if(data.error){ $("#domain-result").innerHTML = `<div class="subtitle">${esc(data.error)}</div>`; return; }
+    const score = paintDomain(data, true);
+    recordHistory({ kind: "domain", title: domain, query: domain, stats: { score, total: data.ctEntriesChecked || 0 }, payload: { ...data, readinessScore: score } });
+    toast(lang === "zh" ? "域名检查已记入历史" : "Domain check saved to history");
   } catch {
-    $("#domain-result").innerHTML = `<div class="subtitle">查询失败。</div>`;
+    $("#domain-result").innerHTML = `<div class="subtitle">${lang === "zh" ? "查询失败。" : "Lookup failed."}</div>`;
   }
 };
 
@@ -374,30 +581,44 @@ function renderRepoChips(){
   });
 }
 
+function paintRepo(data, live){
+  lastCbom = data.cbom || null;
+  const gr = gradeFromScore(data.readinessScore||0);
+  drawGauge($("#repo-gauge"), data.readinessScore||0, gr.color);
+  $("#repo-grade").textContent = `${data.readinessScore||0} / ${gr.g} · ${gr.label}`;
+  const wg = $("#weak-grid"); wg.innerHTML = (data.weakFindings||[]).slice(0,30).map(s=>`<span class="pill warn mono">${esc(String(s).split(" :: ")[0])}</span>`).join(" ") || `<span class="subtitle">–</span>`;
+  const pg = $("#pqc-grid"); pg.innerHTML = (data.pqcFindings||[]).slice(0,30).map(s=>`<span class="pill info mono">${esc(String(s).split(" :: ")[0])}</span>`).join(" ") || `<span class="subtitle">–</span>`;
+  const cards = $("#checklist-cards"); cards.innerHTML = "";
+  (data.checklist||[]).forEach((txt,i)=>{
+    const pri = i<2 ? "P0" : i<4 ? "P1" : "P2";
+    const col = i<2 ? "crit" : i<4 ? "warn" : "info";
+    const el = document.createElement("div");
+    el.className = "card"; el.innerHTML = `<div class="card-inner"><div class="pill ${col}">${pri}</div><div style="height:8px"></div><div>${esc(txt)}</div></div>`;
+    cards.appendChild(el);
+  });
+  const out = $("#repo-result .card-inner");
+  const replay = live ? "" : (lang === "zh" ? "来自本地历史，未重新请求 GitHub。 " : "Opened from local history. GitHub was not queried again. ");
+  out.innerHTML = `<div class="mono subtitle">${esc(replay)}默认分支: ${esc(data.defaultBranch || "–")} · 扫描文件: ${esc(data.filesScanned ?? "–")}</div>`;
+}
 $("#repo-btn").onclick = async ()=>{
   const repo = $("#repo-input").value.trim();
-  const out = $("#repo-result .card-inner"); out.innerHTML = `<div class="subtitle">扫描中…</div>`;
+  if(!repo) return;
+  const out = $("#repo-result .card-inner"); out.innerHTML = `<div class="subtitle">${lang === "zh" ? "扫描中…" : "Scanning…"}</div>`;
   try{
     const r = await fetch("/api/pqc/github", { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify({ repo }) });
     const data = await r.json();
-    if(data.error){ out.innerHTML = `<div class="subtitle">${data.error}</div>`; return; }
-    lastCbom = data.cbom;
-    const gr = gradeFromScore(data.readinessScore||0);
-    drawGauge($("#repo-gauge"), data.readinessScore||0, gr.color);
-    $("#repo-grade").textContent = `${data.readinessScore} / ${gr.g} · ${gr.label}`;
-    const wg = $("#weak-grid"); wg.innerHTML = (data.weakFindings||[]).slice(0,30).map(s=>`<span class="pill warn mono">${s.split(" :: ")[0]}</span>`).join(" ") || `<span class="subtitle">–</span>`;
-    const pg = $("#pqc-grid"); pg.innerHTML = (data.pqcFindings||[]).slice(0,30).map(s=>`<span class="pill info mono">${s.split(" :: ")[0]}</span>`).join(" ") || `<span class="subtitle">–</span>`;
-    const cards = $("#checklist-cards"); cards.innerHTML = "";
-    (data.checklist||[]).forEach((txt,i)=>{
-      const pri = i<2 ? "P0" : i<4 ? "P1" : "P2";
-      const col = i<2 ? "crit" : i<4 ? "warn" : "info";
-      const el = document.createElement("div");
-      el.className = "card"; el.innerHTML = `<div class="card-inner"><div class="pill ${col}">${pri}</div><div style="height:8px"></div><div>${txt}</div></div>`;
-      cards.appendChild(el);
+    if(data.error){ out.innerHTML = `<div class="subtitle">${esc(data.error)}</div>`; return; }
+    paintRepo(data, true);
+    recordHistory({
+      kind: "github",
+      title: repo,
+      query: repo,
+      stats: { score: data.readinessScore || 0, total: data.filesScanned || 0 },
+      payload: data,
     });
-    out.innerHTML = `<div class="mono subtitle">默认分支: ${data.defaultBranch} · 扫描文件: ${data.filesScanned}</div>`;
+    toast(lang === "zh" ? "仓库扫描已记入历史" : "Repo scan saved to history");
   } catch {
-    out.innerHTML = `<div class="subtitle">GitHub API 暂不可用。</div>`;
+    out.innerHTML = `<div class="subtitle">${lang === "zh" ? "GitHub API 暂不可用。" : "GitHub API is unavailable."}</div>`;
   }
 };
 
@@ -412,4 +633,6 @@ $("#copy-cbom").onclick = ()=>{
   if(!lastCbom){ toast("尚未生成 CBOM"); return; }
   navigator.clipboard.writeText(JSON.stringify(lastCbom, null, 2)).then(()=>toast(T[lang].copied)).catch(()=>toast(T[lang].copyFailed));
 };
+
+renderHistory();
 

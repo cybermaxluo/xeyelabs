@@ -66,8 +66,14 @@ export async function queryEvmAcrossChains(address: string): Promise<EvmChainRes
   return Promise.all(tasks);
 }
 
+export function isEoaCode(code?: string): boolean {
+  if (!code || code === "0x") return true;
+  // EIP-7702 delegation designator. The account is still an EOA.
+  return code.toLowerCase().startsWith("0xef0100");
+}
+
 export function classifyEvm(results: EvmChainResult[]): EvmVerdict {
-  const anyContract = results.some((r) => r.code && r.code !== "0x");
+  const anyContract = results.some((r) => r.code && !isEoaCode(r.code));
   if (anyContract) return "CONTRACT_CHECK_OWNERS";
   const anyNonce = results.some((r) => typeof r.nonce === "number" && r.nonce > 0);
   if (anyNonce) return "EXPOSED_SPENT";

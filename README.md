@@ -4,7 +4,7 @@
 
 ## 功能概览
 
-- 前端：极简响应式仪表盘（中/英切换，默认中文）
+- 前端：深色安全仪表盘（中/英切换，默认中文）。每次链上 / 域名 / 仓库扫描会写入浏览器本地历史（`localStorage`，不上传），可搜索、筛选、回看，并和上一次相同查询对比结论变化。
 - 模块一：链上公钥暴露自查（只读、无托管）  
   - Bitcoin：Esplora（mempool.space）+ blockstream.info 兜底；Taproot P2TR 视为按设计公开；已花费视为暴露；仅收未花视为哈希保护；统计确认余额（BTC）
   - EVM：并发 `eth_getTransactionCount` / `eth_getCode` / `eth_getBalance`（Ethereum/Base/Arbitrum/Optimism/Polygon/BNB），EOA 且 nonce>0 视为暴露；合约地址提示“检查所有者”；全 0 视为“仅哈希保护”
@@ -78,7 +78,7 @@ curl -X POST "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
 ## What this is
 
 Cloudflare Workers (TypeScript + Hono) app providing:
-- Bilingual dashboard (ZH default, EN toggle)
+- Bilingual dashboard (ZH default, EN toggle) with local scan history in the browser (`localStorage` only): search, filter, replay, and compare with the previous scan of the same query
 - Module 1: On-Chain Public-Key Exposure Self-Check (BTC/EVM/Solana; read-only; no custody)
 - Module 2: PQC pre-check for domain certificates (CT lookup + optional deep probe) and GitHub public repo CBOM scan with CycloneDX 1.6 JSON + PQC Readiness Score
 - Telegram Bot webhook (`/api/telegram/webhook`) with optional secret header verification

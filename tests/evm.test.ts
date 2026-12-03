@@ -16,6 +16,13 @@ describe("EVM classification logic", () => {
     ] as any);
     expect(v).toBe("EXPOSED_SPENT");
   });
+  it("EIP-7702 delegation is still an EOA, so nonce > 0 stays exposed", () => {
+    const v = classifyEvm([
+      { chain: "ethereum", nonce: 1, code: "0x" },
+      { chain: "base", nonce: 4, code: "0xef01005a7fc11397e9a8ad41bf10bf13f22b0a63f96f6d" },
+    ] as any);
+    expect(v).toBe("EXPOSED_SPENT");
+  });
   it("All zero nonce and no code -> PROTECTED_HASH_ONLY", () => {
     const v = classifyEvm([
       { chain: "ethereum", nonce: 0, code: "0x" },
