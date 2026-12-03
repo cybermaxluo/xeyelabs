@@ -545,7 +545,7 @@ $("#history-filters").addEventListener("click", (e) => {
   const btn = e.target.closest("[data-hfilter]");
   if (!btn) return;
   historyFilter = btn.dataset.hfilter;
-  $$("#history-filters .chip").forEach((c) => c.setAttribute("aria-pressed", String(c === btn)));
+  $$("#history-filters button").forEach((c) => c.setAttribute("aria-pressed", String(c === btn)));
   renderHistory();
 });
 let clearArmed = false;
@@ -744,7 +744,7 @@ function applyFeedView() {
     card.hidden = fold;
     if (!fold) shown += 1;
   });
-  $$("#feed-filters .chip").forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.ff === feedKind)));
+  $$("#feed-filters button").forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.ff === feedKind)));
   const more = $("#feed-more");
   if (!more) return;
   more.hidden = !mobile || matched.length <= 4;
@@ -790,7 +790,7 @@ function loadXEmbeds() {
   }
   applyFeedButton();
 }
-$$("#feed-filters .chip").forEach((btn) => {
+$$("#feed-filters button").forEach((btn) => {
   btn.onclick = () => {
     feedKind = btn.dataset.ff || "all";
     feedOpen = false;

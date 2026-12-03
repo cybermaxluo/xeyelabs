@@ -11,7 +11,7 @@
     <meta property="og:url" content="https://key.xeye.io" />
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="stylesheet" href="/styles.css?v=mark1" />
+    <link rel="stylesheet" href="/styles.css?v=mark4" />
   </head>
   <body>
     <svg class="sprite" aria-hidden="true" width="0" height="0">
@@ -134,19 +134,19 @@
           </div>
 
           <aside class="rail pad stack" aria-labelledby="history-title">
-            <div class="row-between">
-              <div>
+            <div class="rail-head">
+              <div class="row-between">
                 <h2 id="history-title" data-en="Past checks">查过的</h2>
-                <p class="muted" data-en="Only in this browser. Times are SGT.">只在这台浏览器里。时间是新加坡时间。</p>
+                <button type="button" class="ghost" id="history-clear" data-en="Clear">清空</button>
               </div>
-              <button type="button" class="ghost" id="history-clear" data-en="Clear">清空</button>
+              <p class="muted" data-en="Only in this browser. Times are SGT.">只在这台浏览器里。时间是新加坡时间。</p>
             </div>
             <input id="history-search" class="input" data-en-placeholder="Address, domain, or repo" placeholder="地址、域名或仓库" />
-            <div class="chips" id="history-filters">
-              <button type="button" class="chip" data-hfilter="all" aria-pressed="true" data-en="All">全部</button>
-              <button type="button" class="chip" data-hfilter="chain" aria-pressed="false" data-en="On-chain">链上</button>
-              <button type="button" class="chip" data-hfilter="domain" aria-pressed="false" data-en="Domain">域名</button>
-              <button type="button" class="chip" data-hfilter="github" aria-pressed="false" data-en="Repo">仓库</button>
+            <div class="filter-bar" id="history-filters" role="group" aria-label="history filter">
+              <button type="button" data-hfilter="all" aria-pressed="true" data-en="All">全部</button>
+              <button type="button" data-hfilter="chain" aria-pressed="false" data-en="On-chain">链上</button>
+              <button type="button" data-hfilter="domain" aria-pressed="false" data-en="Domain">域名</button>
+              <button type="button" data-hfilter="github" aria-pressed="false" data-en="Repo">仓库</button>
             </div>
             <div id="history-list" class="hlist"></div>
           </aside>
@@ -157,10 +157,10 @@
               <h2 id="feed-title" data-en="Advisories &amp; X Feed">近期预警与动态</h2>
               <button type="button" class="ghost" id="load-x" data-en="Native cards" aria-pressed="false">原生卡片</button>
             </div>
-            <div class="chips" id="feed-filters">
-              <button type="button" class="chip" data-ff="all" aria-pressed="true" data-en="All">全部</button>
-              <button type="button" class="chip" data-ff="official" aria-pressed="false" data-en="Official">官方</button>
-              <button type="button" class="chip" data-ff="x" aria-pressed="false">X</button>
+            <div class="filter-bar" id="feed-filters" role="group" aria-label="feed filter">
+              <button type="button" data-ff="all" aria-pressed="true" data-en="All">全部</button>
+              <button type="button" data-ff="official" aria-pressed="false" data-en="Official">官方</button>
+              <button type="button" data-ff="x" aria-pressed="false">X</button>
             </div>
           </div>
           <div class="feed-scroll">
@@ -431,6 +431,6 @@ Or paste the address.">Telegram
       </div>
     </div>
     <div class="toasts" id="toasts"></div>
-    <script type="module" src="/app.js?v=mark1"></script>
+    <script type="module" src="/app.js?v=mark4"></script>
   </body>
 </html>

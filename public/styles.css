@@ -149,7 +149,9 @@ h1 { margin: 0; font-size: 32px; line-height: 1.2; letter-spacing: -0.03em; font
 }
 .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
 .pad { padding: 16px; }
-.stack { display: grid; gap: 12px; min-width: 0; }
+.stack { display: grid; gap: 12px; min-width: 0; align-content: start; }
+.rail.stack { height: 100%; grid-template-rows: auto auto auto minmax(0, 1fr); }
+.rail .hlist { max-height: none; min-height: 0; }
 label.field { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
 textarea, .input {
   width: 100%;
@@ -163,10 +165,42 @@ textarea { min-height: 132px; resize: vertical; font-family: var(--mono); font-v
 .row-between { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip {
-  border: 1px solid var(--line); background: var(--chip); color: var(--ink);
-  border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer;
+  border: 1px solid var(--line-strong); background: transparent; color: var(--muted);
+  border-radius: 2px; padding: 4px 9px; font-size: 11px; line-height: 1.2;
+  letter-spacing: 0.02em; cursor: pointer; white-space: nowrap;
 }
-.chip:hover, .chip[aria-pressed="true"] { border-color: var(--ink); }
+.chip:hover { border-color: var(--ink); color: var(--ink); background: var(--hover); }
+.rail-head { display: grid; gap: 4px; min-width: 0; }
+.rail-head .muted { margin: 0; font-size: 12px; line-height: 1.4; }
+.filter-bar {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--card);
+  align-self: start;
+  width: 100%;
+}
+.filter-bar button {
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  height: 30px;
+  padding: 0 4px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  white-space: nowrap;
+  min-width: 0;
+  line-height: 1;
+}
+.filter-bar button:last-child { border-right: 0; }
+.filter-bar button:hover { color: var(--ink); background: var(--hover); }
+.filter-bar button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 .kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line); padding: 2px 6px; border-radius: 4px; color: var(--muted); }
 .count { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 12px; color: var(--muted); }
 .detect { display: grid; gap: 4px; }
