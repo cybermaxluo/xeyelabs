@@ -1,7 +1,7 @@
 import type { Env } from "../env.d.ts";
 import { fetchWithTimeout, json } from "../utils/http";
 
-export type GitHubInput = { repo: string }; // owner/repo or URL
+export type GitHubInput = { repo: string; lang?: "zh" | "en" }; // owner/repo or URL
 
 function parseRepo(input: string): { owner: string; repo: string } | null {
   const t = input.trim();
@@ -141,13 +141,14 @@ export async function handleGithubScan(env: Env, input: GitHubInput): Promise<Re
   readinessScore += Math.min(40, pqcFindings.length * 4);
   readinessScore = Math.max(0, Math.min(100, readinessScore));
 
+  const en = input.lang === "en";
   const checklist: string[] = [];
-  if (weakFindings.some((s) => /sha-?1/i.test(s))) checklist.push("移除 SHA-1；使用 SHA-256+/SHA-3。");
-  if (weakFindings.some((s) => /\baes-?128\b/i.test(s))) checklist.push("升级到 AES-256-GCM 或等强度方案。");
-  if (weakFindings.some((s) => /rsa[-_ ]?2048/i.test(s))) checklist.push("为长期保密性升级至 RSA-3072/4096 或椭圆曲线/PQC 过渡。");
-  if (weakFindings.some((s) => /\bed25519\b/i.test(s))) checklist.push("规划 PQC 兼容签名（例如 ML-DSA）以应对后量子风险。");
-  if (pqcFindings.length === 0) checklist.push("引入 PQC 库（如 ML-KEM/ML-DSA/Kyber/Dilithium/OQS）进行混合迁移评估。");
-  checklist.push("参考 CNSA 2.0 / NIST 指南，制定密钥轮换与协议升级计划。");
+  if (weakFindings.some((s) => /sha-?1/i.test(s))) checklist.push(en ? "Replace SHA-1 with SHA-256 or SHA-3." : "SHA-1 换成 SHA-256 或 SHA-3。");
+  if (weakFindings.some((s) => /\baes-?128\b/i.test(s))) checklist.push(en ? "Replace AES-128 with AES-256-GCM." : "AES-128 换成 AES-256-GCM。");
+  if (weakFindings.some((s) => /rsa[-_ ]?2048/i.test(s))) checklist.push(en ? "RSA-2048: move to 3072/4096, or hybrid ML-KEM." : "RSA-2048 换成 3072/4096，或和 ML-KEM 混用。");
+  if (weakFindings.some((s) => /\bed25519\b/i.test(s))) checklist.push(en ? "Add an ML-DSA path next to Ed25519." : "Ed25519 旁边加一条 ML-DSA。");
+  if (pqcFindings.length === 0) checklist.push(en ? "No ML-KEM, ML-DSA, Kyber, Dilithium, or OQS in the files read." : "读过的文件里没有 ML-KEM、ML-DSA、Kyber、Dilithium 或 OQS。");
+  checklist.push(en ? "Use CNSA 2.0 and NIST when you rotate keys." : "对照 CNSA 2.0 和 NIST，排一下密钥轮换。");
 
   function filenameFromFinding(s: string): string {
     const parts = s.split(" :: ");

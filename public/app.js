@@ -18,66 +18,68 @@ const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 const COPY = {
   zh: {
     theme: "深色", themeBack: "浅色", clear: "清空", confirm: "确认清空",
-    scan: "开始检测", scanning: "查询公开节点…", copied: "已复制", copyFail: "复制失败",
-    saved: "已写入扫描历史", replay: "正在回看，未重新请求", rescan: "重新扫描",
-    first: "这是该查询的第一次记录。", same: "与上次相同查询相比，结论没有变化。",
-    emptyHist: "还没有记录。完成一次检测后会出现在这里。",
-    emptyRes: "还没有结果。粘贴地址或点示例，然后开始检测。",
-    filterEmpty: "这个筛选下没有地址。",
-    invalid: "格式无法识别", dropped: "有无法识别的行，已跳过。",
-    needAddr: "请先输入可识别的地址。", needDomain: "请输入域名。", needRepo: "请输入 owner/repo。",
-    noCbom: "还没有 CBOM。", downloaded: "已开始下载",
-    histCleared: "历史已清空", upstream: "上游暂时不可用或被限流。请稍后再试。",
-    why: "这是什么意思", next: "接下来可以做",
+    scan: "开始检查", scanning: "在查…", copied: "已复制", copyFail: "复制失败",
+    saved: "已记到这台浏览器", replay: "这是旧记录，没有重新查询", rescan: "再查一次",
+    first: "这个查询还没有更早的记录。", same: "跟上一次一样。",
+    emptyHist: "还没有查过。",
+    emptyRes: "还没有结果。贴地址，或点上面的示例。",
+    filterEmpty: "这一档是空的。",
+    invalid: "格式不对", dropped: "有几行格式不对，跳过了。",
+    needAddr: "先贴一个能认出的地址。", needDomain: "先填域名。", needRepo: "先填 owner/repo。",
+    noCbom: "还没有 CBOM。", downloaded: "开始下载",
+    histCleared: "记录清掉了", upstream: "上游挂了或限流了。过会儿再试。",
+    why: "原因", next: "下一步",
     open: "展开",
     cols: ["地址", "网络", "结论", "余额 / 备注", ""],
     algCols: ["类别", "算法或位置", "说明"],
     kinds: { chain: "链上", domain: "域名", github: "仓库" },
-    stats: (s) => `${s.total || 0} 个 · 暴露 ${s.exposed || 0} · 安全 ${s.protected || 0}`,
-    scoreLine: (n) => `准备度 ${n}`,
-    names: { exposed: "暴露", protected: "安全", contract: "合约", total: "数量", score: "分数" },
-    demo: "批量示例",
-    shareTitle: "公钥暴露自查",
-    ct: (n) => `CT 日志条目 ${n}。workerd 读到的是公开日志，不是原始 ClientHello。`,
-    branch: (b, n) => `默认分支 ${b} · 已读文件 ${n}`,
+    stats: (s) => `${s.total || 0} 个 · 已暴露 ${s.exposed || 0} · 未暴露 ${s.protected || 0}`,
+    scoreLine: (n) => `分数 ${n}`,
+    names: { exposed: "已暴露", protected: "未暴露", contract: "合约", total: "数量", score: "分数" },
+    demo: "填入示例",
+    shareTitle: "公钥检查",
+    chains: "六条链",
+    ct: (n) => `crt.sh 条目 ${n}。这是公开日志，不是 ClientHello。`,
+    branch: (b, n) => `默认分支 ${b} · 读了 ${n} 个文件`,
   },
   en: {
     theme: "Dark", themeBack: "Light", clear: "Clear", confirm: "Confirm clear",
-    scan: "Scan", scanning: "Querying public nodes…", copied: "Copied", copyFail: "Copy failed",
-    saved: "Saved to history", replay: "Replay only, no new request", rescan: "Scan again",
-    first: "First record for this query.", same: "Unchanged versus the previous scan of this query.",
-    emptyHist: "No scans yet. A finished check will show up here.",
-    emptyRes: "No results yet. Paste an address or use a demo, then scan.",
+    scan: "Check", scanning: "Checking…", copied: "Copied", copyFail: "Copy failed",
+    saved: "Saved in this browser", replay: "Old record. Not fetched again", rescan: "Check again",
+    first: "No earlier record for this query.", same: "Same as last time.",
+    emptyHist: "Nothing checked yet.",
+    emptyRes: "No results yet. Paste an address, or use an example above.",
     filterEmpty: "Nothing in this filter.",
-    invalid: "Unrecognized", dropped: "Unrecognized lines were skipped.",
-    needAddr: "Enter at least one recognized address.", needDomain: "Enter a domain.", needRepo: "Enter owner/repo.",
+    invalid: "Bad format", dropped: "Some lines were not addresses. Skipped.",
+    needAddr: "Paste at least one address this tool recognizes.", needDomain: "Enter a domain.", needRepo: "Enter owner/repo.",
     noCbom: "No CBOM yet.", downloaded: "Download started",
-    histCleared: "History cleared", upstream: "The upstream API is unavailable or rate-limited.",
-    why: "What this means", next: "What to do",
+    histCleared: "History cleared", upstream: "Upstream is down or rate-limited. Try again in a bit.",
+    why: "Why", next: "Next",
     open: "Details",
     cols: ["Address", "Network", "Verdict", "Balance / note", ""],
     algCols: ["Class", "Algorithm or path", "Note"],
     kinds: { chain: "On-chain", domain: "Domain", github: "Repo" },
-    stats: (s) => `${s.total || 0} · exposed ${s.exposed || 0} · safe ${s.protected || 0}`,
-    scoreLine: (n) => `Readiness ${n}`,
-    names: { exposed: "exposed", protected: "safe", contract: "contracts", total: "count", score: "score" },
-    demo: "Batch",
-    shareTitle: "Public-key exposure check",
-    ct: (n) => `${n} CT log entries. workerd read public logs, not a raw ClientHello.`,
-    branch: (b, n) => `Default branch ${b} · files read ${n}`,
+    stats: (s) => `${s.total || 0} · exposed ${s.exposed || 0} · not exposed ${s.protected || 0}`,
+    scoreLine: (n) => `Score ${n}`,
+    names: { exposed: "exposed", protected: "not exposed", contract: "contracts", total: "count", score: "score" },
+    demo: "Example",
+    shareTitle: "Public key check",
+    chains: "6 chains",
+    ct: (n) => `${n} crt.sh rows. Public logs, not a ClientHello.`,
+    branch: (b, n) => `Default branch ${b} · ${n} files read`,
   },
 };
 
 const VERDICT = {
   zh: {
-    EXPOSED_BY_DESIGN: "按设计公开",
+    EXPOSED_BY_DESIGN: "地址就是公钥",
     EXPOSED_SPENT: "已暴露",
     PROTECTED_HASH_ONLY: "仅哈希",
     CONTRACT_CHECK_OWNERS: "合约 / 多签",
     NO_ACTIVITY: "无活动",
   },
   en: {
-    EXPOSED_BY_DESIGN: "Exposed by design",
+    EXPOSED_BY_DESIGN: "Key is the address",
     EXPOSED_SPENT: "Exposed",
     PROTECTED_HASH_ONLY: "Hash only",
     CONTRACT_CHECK_OWNERS: "Contract",
@@ -87,45 +89,45 @@ const VERDICT = {
 
 const WHY = {
   zh: {
-    btc_taproot: "bc1p 是 Taproot。调整后的公钥直接记在链上，不需要先花出。",
-    btc_spent: "这个地址已经花出过 UTXO。花费时的签名公开了 secp256k1 公钥。",
-    btc_hash: "只收到过币，还没有花出。链上目前是公钥哈希，不是公钥本身。第一次签名会改变这一点。",
-    btc_none: "公开浏览器上看不到入账或花费。不能据此声称密钥安全，只能说明还没有链上活动。",
-    evm_spent: "至少一条 EVM 链上的 nonce 大于 0。一次 secp256k1 签名会在全部 EVM 链上暴露同一把公钥。",
-    evm_hash: "六条链的 nonce 都是 0，也没有合约字节码。地址看起来还没广播过交易。链下 Permit 仍然可能已经签过。",
-    contract: "eth_getCode 不是空的。合约没有私钥，风险在 Owner 和签名者的 EOA 上。",
-    sol: "Solana 地址就是 Ed25519 公钥，按设计公开。",
+    btc_taproot: "bc1p 是 Taproot，调整后的公钥已经在链上，不用先花出。",
+    btc_spent: "这个地址花出过 UTXO。那次签名把 secp256k1 公钥写上了链。",
+    btc_hash: "只收过，没花过。链上现在是公钥哈希。第一次签名会把公钥带出来。",
+    btc_none: "浏览器上看不到入账或花费。只能说明还没有链上活动。",
+    evm_spent: "至少一条 EVM 链 nonce > 0。签过一次，六条链上这把 secp256k1 密钥都算暴露。",
+    evm_hash: "六条链 nonce 都是 0，也没有合约代码。链上没广播过交易。Permit 不改 nonce，这里看不见。",
+    contract: "eth_getCode 不是空的。合约没有私钥，去查 owner。",
+    sol: "Solana 地址就是 Ed25519 公钥。",
   },
   en: {
-    btc_taproot: "bc1p is Taproot. The tweaked public key is on-chain without a prior spend.",
-    btc_spent: "This address has spent a UTXO. That signature published the secp256k1 public key.",
-    btc_hash: "Coins were received and never spent. The chain currently has a hash, not the raw key. The first signature changes that.",
-    btc_none: "Explorers show no funding and no spend. That is absence of activity, not a proof the key is safe.",
-    evm_spent: "Nonce is above zero on at least one EVM chain. One secp256k1 signature exposes that key on every EVM chain.",
-    evm_hash: "Nonce is zero on all six chains and there is no contract code. No broadcast transaction is visible. An off-chain Permit can still exist.",
-    contract: "eth_getCode is not empty. The contract has no private key. Risk sits with the owner EOAs.",
+    btc_taproot: "bc1p is Taproot. The tweaked public key is already on-chain.",
+    btc_spent: "This address spent a UTXO. That signature put the secp256k1 key on-chain.",
+    btc_hash: "Received, never spent. The chain has a hash. The first signature publishes the key.",
+    btc_none: "No funding and no spend on the explorers. That only means no on-chain activity yet.",
+    evm_spent: "Nonce is above 0 on at least one EVM chain. One signature exposes that secp256k1 key on all six.",
+    evm_hash: "Nonce is 0 on all six chains, and there is no contract code. No broadcast tx. A Permit does not change nonce, so it is invisible here.",
+    contract: "eth_getCode is not empty. The contract has no key. Check the owners.",
     sol: "A Solana address is the Ed25519 public key.",
   },
 };
 
 const NEXT = {
   zh: {
-    btc_taproot: ["新建从未花出的 bc1q 冷地址。", "一次性转入，找零不要回到这个 bc1p。", "不要继续用这把密钥签名。"],
-    btc_spent: ["停用这个已花费地址。", "新建 bc1q，一次性转入，不复用找零。", "以后每个收款地址只用一次。"],
-    evm_spent: ["新建从未发过交易的接收地址，或迁到多签。", "日常签名用单独的热钱包。", "不要从冷地址签 Permit。"],
-    contract: ["列出 Safe / 合约的全部 Owner。", "把 Owner 地址贴进本工具再查。", "换掉已经暴露的签名者。"],
-    sol: ["接受公钥已经公开这一事实。", "大额持仓拆到隔离账户。", "关注 Winternitz Vault 一类抗量子方案。"],
-    hash: ["在第一次花费前，哈希仍多挡一层。", "不要为了授权去链下签名。", "大额资金可迁到新的未花费地址。"],
-    none: ["如果这是冷地址，保持零交易。", "不要为了“试一次”去签名。", "收款可以继续，花费会改变结论。"],
+    btc_taproot: ["新建一个没花过的 bc1q。", "一次转走，找零别回到这个 bc1p。", "别再用这把密钥签名。"],
+    btc_spent: ["别再花这个地址。", "新建 bc1q，一次转走，找零别回来。", "收款地址用一次就换。"],
+    evm_spent: ["换一个从没发过交易的地址，或改用多签。", "平时签名用另一个热钱包。", "冷地址别签 Permit。"],
+    contract: ["把每个 owner 列出来。", "贴进来再查一遍。", "已经暴露的签名者先换掉。"],
+    sol: ["地址就是公钥，藏不住。", "大额拆开。", "金额大就留意 Winternitz Vault，这类还早。"],
+    hash: ["没花过之前，还多一层哈希。", "别为了授权去链下签名。", "金额大就换一个没花过的地址。"],
+    none: ["冷地址就保持零交易。", "别为了试一下去签名。", "收款可以。一花，结论就变。"],
   },
   en: {
-    btc_taproot: ["Create a never-spent bc1q cold address.", "Move funds once. Do not send change back to this bc1p.", "Stop signing with this key."],
-    btc_spent: ["Retire the spent address.", "Use a new bc1q and do not reuse change.", "Use each receive address once."],
-    evm_spent: ["Create a never-sent receive address, or move to a multisig.", "Use a separate hot wallet for daily signatures.", "Do not sign Permits from the cold address."],
-    contract: ["List every owner of the Safe or contract.", "Paste those owners into this tool.", "Replace signers that are already exposed."],
-    sol: ["Treat the public key as already public.", "Split large holdings across isolated accounts.", "Track post-quantum vault designs such as Winternitz Vault."],
-    hash: ["Until the first spend, the hash is an extra barrier.", "Do not sign off-chain authorizations from it.", "Large balances can move to a fresh unspent address."],
-    none: ["If this is cold storage, keep the transaction count at zero.", "Do not sign just to test.", "Receiving is fine. Spending changes the verdict."],
+    btc_taproot: ["Make a new bc1q that has never spent.", "Move once. Do not send change back to this bc1p.", "Stop signing with this key."],
+    btc_spent: ["Stop spending from this address.", "Use a new bc1q. Do not send change back.", "Use a receive address once."],
+    evm_spent: ["Use a new address that has never sent, or a multisig.", "Daily signatures go to a different hot wallet.", "Do not sign Permits from the cold address."],
+    contract: ["List every owner.", "Paste them here.", "Replace signers that are already exposed."],
+    sol: ["The address is the key. You cannot hide it.", "Split a large balance.", "Winternitz Vault is still early. Watch it if the balance is large."],
+    hash: ["Until the first spend, the hash is still in the way.", "Do not sign an off-chain authorization from it.", "A large balance can move to a fresh address."],
+    none: ["If this is cold, keep the tx count at zero.", "Do not sign just to try it.", "Receiving is fine. Spending changes the result."],
   },
 };
 
@@ -161,7 +163,7 @@ function applyLang() {
   localStorage.setItem("lang", lang);
   renderChips();
   renderHistory();
-  if (currentResults.length) renderResults(currentResults);
+  renderResults(currentResults);
 }
 
 function setTheme(next) {
@@ -323,7 +325,7 @@ function chainLabel(r) {
 }
 function noteFor(r) {
   if (r.chain === "btc" && r.confirmedBtc != null) return `${Number(r.confirmedBtc).toFixed(8)} BTC`;
-  if (r.chain === "evm") return "6 chains";
+  if (r.chain === "evm") return t().chains;
   return "Ed25519";
 }
 function formatEth(hex) {
@@ -598,10 +600,10 @@ function openHistory(item) {
 }
 
 function grade(score) {
-  if (score >= 90) return { g: "A", label: lang === "zh" ? "高" : "High" };
-  if (score >= 75) return { g: "B", label: lang === "zh" ? "较好" : "Good" };
-  if (score >= 60) return { g: "C", label: lang === "zh" ? "一般" : "Fair" };
-  return { g: "D", label: lang === "zh" ? "偏低" : "Low" };
+  if (score >= 90) return { g: "A", label: lang === "zh" ? "弱项少" : "few weak hits" };
+  if (score >= 75) return { g: "B", label: lang === "zh" ? "有弱项" : "some weak hits" };
+  if (score >= 60) return { g: "C", label: lang === "zh" ? "弱项多" : "many weak hits" };
+  return { g: "D", label: lang === "zh" ? "弱项很多" : "mostly weak hits" };
 }
 function setMeter(scoreId, barId, gradeId, score) {
   const s = Math.max(0, Math.min(100, Number(score) || 0));
@@ -636,7 +638,7 @@ $("#domain-btn").onclick = async () => {
   if (!domain) { toast(t().needDomain); return; }
   $("#domain-btn").disabled = true;
   try {
-    const res = await fetch("/api/pqc/domain", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ domain }) });
+    const res = await fetch(`/api/pqc/domain?lang=${lang}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ domain, lang }) });
     const data = await res.json();
     if (!res.ok || data.error) { $("#domain-notes").textContent = data.error || t().upstream; return; }
     const score = paintDomain(data, true);
@@ -673,7 +675,7 @@ $("#repo-btn").onclick = async () => {
   $("#repo-btn").disabled = true;
   $("#repo-meta").textContent = t().scanning;
   try {
-    const res = await fetch("/api/pqc/github", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ repo }) });
+    const res = await fetch(`/api/pqc/github?lang=${lang}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ repo, lang }) });
     const data = await res.json();
     if (!res.ok || data.error) { $("#repo-meta").textContent = data.error || t().upstream; return; }
     paintRepo(data, true);

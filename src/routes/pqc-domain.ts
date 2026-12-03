@@ -2,7 +2,7 @@ import type { Env } from "../env.d.ts";
 import { isValidPublicHostname } from "../utils/validators";
 import { fetchWithTimeout, json } from "../utils/http";
 
-export type DomainCheckInput = { domain: string };
+export type DomainCheckInput = { domain: string; lang?: "zh" | "en" };
 export type DomainCheckResult = {
   domain: string;
   ctEntriesChecked: number;
@@ -16,6 +16,7 @@ export async function handleDomainCheck(env: Env, input: DomainCheckInput): Prom
   if (!isValidPublicHostname(domain)) {
     throw new Error("INVALID_HOSTNAME");
   }
+  const en = input.lang === "en";
   const notes: string[] = [];
   let ctEntriesChecked = 0;
   const algorithms: DomainCheckResult["algorithms"] = [];
@@ -31,15 +32,15 @@ export async function handleDomainCheck(env: Env, input: DomainCheckInput): Prom
       ctEntriesChecked = Array.isArray(arr) ? arr.length : 0;
       // crt.sh json does not include public key algorithm; record limitation
       if (!ctEntriesChecked) {
-        notes.push("CT: 未发现匹配条目 / No matching entries found");
+        notes.push(en ? "crt.sh has no rows for this name." : "crt.sh 没有这条域名。");
       } else {
-        notes.push("CT: 已查询到条目，但 JSON 无公钥算法字段 / Found entries; JSON lacks SPKI algorithm");
+        notes.push(en ? "crt.sh has rows. The JSON has no public-key algorithm." : "crt.sh 有记录，但 JSON 里没有公钥算法。");
       }
     } else {
-      notes.push(`CT: 查询失败 ${res.status}`);
+      notes.push(en ? `crt.sh failed, HTTP ${res.status}` : `crt.sh 失败，HTTP ${res.status}`);
     }
   } catch {
-    notes.push("CT: 请求异常 / CT request failed");
+    notes.push(en ? "crt.sh did not respond." : "crt.sh 没连上。");
   }
 
   // Optional deep probe
@@ -55,18 +56,22 @@ export async function handleDomainCheck(env: Env, input: DomainCheckInput): Prom
         if (data.alg) {
           algorithms?.push({ source: "probe", alg: data.alg, keyBits: data.keyBits });
         } else {
-          notes.push("Probe: 无算法返回 / No algorithm returned");
+          notes.push(en ? "Probe returned no algorithm." : "探针没返回算法。");
         }
       } else {
-        notes.push(`Probe: HTTP ${r.status}`);
+        notes.push(en ? `Probe HTTP ${r.status}` : `探针 HTTP ${r.status}`);
       }
     } catch {
-      notes.push("Probe: 请求异常 / probe request failed");
+      notes.push(en ? "Probe did not respond." : "探针没连上。");
     }
   }
 
   if (algorithms && algorithms.length === 0) {
-    notes.push("未直接检测到 PQC；大概率仍为 RSA/ECC 传统算法（需要深度探针确认）");
+    notes.push(
+      en
+        ? "No PQC algorithm in the result. The cert is probably still RSA or ECC. Key exchange needs DEEP_TLS_PROBE_URL."
+        : "没看到 PQC 算法。证书多半还是 RSA 或 ECC。要看密钥交换，得配 DEEP_TLS_PROBE_URL。"
+    );
   }
 
   return { domain, ctEntriesChecked, algorithms, notes, usedProbe };

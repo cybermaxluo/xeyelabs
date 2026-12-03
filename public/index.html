@@ -3,22 +3,22 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>公钥暴露自查</title>
+    <title>查钱包公钥有没有上链</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2309090B'/%3E%3Cpath d='M3 8h10M8 3v10' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E" />
-    <link rel="stylesheet" href="/styles.css?v=swiss1" />
+    <link rel="stylesheet" href="/styles.css?v=copy1" />
   </head>
   <body>
     <header class="top">
       <div class="wrap top-inner">
         <a class="brand" href="#tool">
-          <b>公钥暴露自查</b>
-          <span data-en="Read-only public-key check">只读 · 不连接钱包</span>
+          <b data-en="Key check">查公钥</b>
+          <span data-en="Read-only. No wallet.">只读，不连钱包</span>
         </a>
         <nav class="nav-links" aria-label="页面">
-          <a href="#tool" data-en="Tool">自查工具</a>
-          <a href="#networks" data-en="Networks">支持网络</a>
-          <a href="#risk" data-en="Risk">风险原理</a>
-          <a href="#playbook" data-en="Playbook">迁移指南</a>
+          <a href="#tool" data-en="Check">查地址</a>
+          <a href="#networks" data-en="Networks">支持哪些链</a>
+          <a href="#risk" data-en="Why">为什么有风险</a>
+          <a href="#playbook" data-en="What to do">查出来怎么处理</a>
         </nav>
         <div class="controls">
           <div class="seg" role="group" aria-label="language">
@@ -33,25 +33,25 @@
     <main>
       <section id="tool">
         <div class="wrap hero">
-          <p class="kicker">Post-AI / PQC</p>
-          <h1 data-en="Check whether a public key is already on-chain">检查公钥是否已经暴露在链上</h1>
-          <p class="lede" data-en="Read-only check for Bitcoin, EVM, and Solana addresses, plus a lightweight certificate and public-repo CBOM. This tool never connects a wallet, reads a private key, or asks for a signature.">只读检查比特币、六条 EVM 网络和 Solana 地址是否已经把公钥留在链上，并给出域名证书与公开仓库的轻量 CBOM。不连接钱包，不读取私钥，不要求签名。</p>
+          <p class="kicker">BTC · EVM · Solana</p>
+          <h1 data-en="Check if your public key is already exposed on-chain">查一下钱包公钥有没有暴露在链上</h1>
+          <p class="lede" data-en="Read-only lookup from public chain data. No wallet connect, no signatures. Also checks domain CT logs and GitHub repos for RSA/ECC usage.">只读查询公开链上数据，不连钱包、不要私钥。也顺手查域名证书和 GitHub 仓库里的 RSA / ECC 依赖。</p>
           <div class="hero-actions">
-            <a class="primary" href="#workbench" style="text-decoration:none" data-en="Start a check">开始自查</a>
-            <a class="ghost" href="#guide" style="text-decoration:none" data-en="How to use">使用说明</a>
+            <a class="primary" href="#workbench" style="text-decoration:none" data-en="Check">开始检查</a>
+            <a class="ghost" href="#guide" style="text-decoration:none" data-en="How">怎么用</a>
           </div>
         </div>
 
         <div class="wrap workbench" id="workbench">
           <div class="panel">
             <div class="tabs" role="tablist">
-              <button type="button" id="tab-chain" role="tab" aria-selected="true" aria-controls="panel-chain" data-en="1. On-chain public keys">① 链上公钥暴露自查</button>
-              <button type="button" id="tab-pqc" role="tab" aria-selected="false" aria-controls="panel-pqc" data-en="2. Domain and GitHub CBOM">② 域名与 GitHub CBOM</button>
+              <button type="button" id="tab-chain" role="tab" aria-selected="true" aria-controls="panel-chain" data-en="Address">查地址</button>
+              <button type="button" id="tab-pqc" role="tab" aria-selected="false" aria-controls="panel-pqc" data-en="Domain and repo">查域名与仓库</button>
             </div>
 
             <div id="panel-chain" role="tabpanel" class="pad stack">
               <label class="field">
-                <span data-en="Public addresses, one per line, up to 25. No seed phrase.">公开地址，每行一个，最多 25 个。不要粘贴助记词或私钥。</span>
+                <span data-en="One public address per line, 25 max. No seed phrase.">每行一个公开地址，最多 25 个。别贴助记词。</span>
                 <textarea id="addr-input" spellcheck="false" placeholder="bc1q… / bc1p… / 1… / 3… / 0x… / Solana"></textarea>
               </label>
               <div class="row-between">
@@ -60,7 +60,7 @@
                   <span class="count" id="addr-counter">0 / 25</span>
                   <span class="kbd">⌘/Ctrl + Enter</span>
                   <button type="button" class="ghost" id="clear-addrs" data-en="Clear">清空</button>
-                  <button type="button" class="primary" id="check-btn" data-en="Scan">开始检测</button>
+                  <button type="button" class="primary" id="check-btn" data-en="Check">开始检查</button>
                 </div>
               </div>
               <div id="detected" class="detect"></div>
@@ -68,30 +68,30 @@
               <div class="kpis" id="kpis">
                 <button type="button" class="kpi" data-filter="all" aria-pressed="true"><strong id="k-total">0</strong><em data-en="All">全部</em></button>
                 <button type="button" class="kpi" data-filter="exposed" aria-pressed="false"><strong id="k-exposed">0</strong><em data-en="Exposed">已暴露</em></button>
-                <button type="button" class="kpi" data-filter="protected" aria-pressed="false"><strong id="k-protected">0</strong><em data-en="Protected">安全</em></button>
+                <button type="button" class="kpi" data-filter="protected" aria-pressed="false"><strong id="k-protected">0</strong><em data-en="Not exposed">未暴露</em></button>
                 <button type="button" class="kpi" data-filter="contract" aria-pressed="false"><strong id="k-contracts">0</strong><em data-en="Contract">合约</em></button>
               </div>
               <div id="result-banner" class="banner" hidden></div>
               <div class="row-between">
-                <strong data-en="Results">扫描结果</strong>
-                <button type="button" class="ghost" id="gen-share" data-en="Share card">生成分享卡片</button>
+                <strong data-en="Results">结果</strong>
+                <button type="button" class="ghost" id="gen-share" data-en="Copy summary">复制摘要</button>
               </div>
               <div id="addr-result"></div>
             </div>
 
             <div id="panel-pqc" role="tabpanel" class="pad stack" hidden>
               <div class="subtabs">
-                <button type="button" class="chip" id="sub-domain" aria-pressed="true" data-en="Certificate pre-check">域名证书预检</button>
-                <button type="button" class="chip" id="sub-repo" aria-pressed="false" data-en="GitHub CBOM">GitHub 仓库 CBOM</button>
+                <button type="button" class="chip" id="sub-domain" aria-pressed="true" data-en="Domain">查域名</button>
+                <button type="button" class="chip" id="sub-repo" aria-pressed="false" data-en="GitHub repo">查仓库</button>
               </div>
               <div id="subpanel-domain" class="stack">
                 <div class="chips" id="domain-chips"></div>
                 <input id="domain-input" class="input" placeholder="cloudflare.com" />
-                <button type="button" class="primary" id="domain-btn" data-en="Check domain">检查域名</button>
+                <button type="button" class="primary" id="domain-btn" data-en="Check domain">查域名</button>
                 <div class="meter">
                   <b id="domain-score">–</b>
                   <div class="bar" aria-hidden="true"><span id="domain-bar"></span></div>
-                  <span class="grade" id="domain-grade" data-en="Score / grade">分数 / 等级</span>
+                  <span class="grade" id="domain-grade" data-en="Score">分数</span>
                 </div>
                 <div class="table-wrap"><table class="data" id="alg-table"></table></div>
                 <div id="domain-notes" class="muted"></div>
@@ -100,8 +100,8 @@
                 <div class="chips" id="repo-chips"></div>
                 <input id="repo-input" class="input" placeholder="owner/repo" />
                 <div class="row-between">
-                  <button type="button" class="primary" id="repo-btn" data-en="Scan repository">扫描仓库</button>
-                  <button type="button" class="ghost" id="download-cbom" data-en="Download CycloneDX 1.6">下载 CycloneDX 1.6</button>
+                  <button type="button" class="primary" id="repo-btn" data-en="Check repo">查仓库</button>
+                  <button type="button" class="ghost" id="download-cbom" data-en="Download CBOM JSON">下载 CBOM JSON</button>
                   <button type="button" class="ghost" id="copy-cbom" data-en="Copy JSON">复制 JSON</button>
                 </div>
                 <div class="meter">
@@ -119,12 +119,12 @@
           <aside class="rail pad stack" aria-labelledby="history-title">
             <div class="row-between">
               <div>
-                <h2 id="history-title" data-en="Scan history">扫描历史</h2>
-                <p class="muted" data-en="Stored only in this browser. Times are Singapore (SGT).">只保存在这台浏览器。时间为新加坡时间（SGT）。</p>
+                <h2 id="history-title" data-en="Past checks">查过的</h2>
+                <p class="muted" data-en="Only in this browser. Times are SGT.">只在这台浏览器里。时间是新加坡时间。</p>
               </div>
               <button type="button" class="ghost" id="history-clear" data-en="Clear">清空</button>
             </div>
-            <input id="history-search" class="input" data-en-placeholder="Search address, domain, or repo" placeholder="搜索地址、域名或仓库" />
+            <input id="history-search" class="input" data-en-placeholder="Address, domain, or repo" placeholder="地址、域名或仓库" />
             <div class="chips" id="history-filters">
               <button type="button" class="chip" data-hfilter="all" aria-pressed="true" data-en="All">全部</button>
               <button type="button" class="chip" data-hfilter="chain" aria-pressed="false" data-en="On-chain">链上</button>
@@ -138,47 +138,43 @@
 
       <section class="section" id="guide">
         <div class="wrap">
-          <h2 data-en="How to use">使用说明</h2>
-          <p class="intro" data-en="Three steps. The check uses public data only.">三步完成。检测只使用公开数据。</p>
+          <h2 data-en="How">怎么用</h2>
+          <p class="intro" data-en="Paste, wait for public data, read the line.">贴进去，等公开数据回来，看那一行结论。</p>
           <div class="steps">
             <article class="step">
               <b>01</b>
-              <strong data-en="Paste a public address, domain, or repository">粘贴公开地址，或域名 / 仓库</strong>
-              <p data-en="One address per line, up to 25. Or switch to the domain and GitHub tab.">地址每行一个，最多 25 个。也可以切换到域名与 GitHub 标签。</p>
+              <strong data-en="Paste an address, domain, or owner/repo">贴地址、域名，或 owner/repo</strong>
+              <p data-en="One address per line. Domain and repo are the other tab.">地址一行一个。域名和仓库在旁边那个标签。</p>
             </article>
             <article class="step">
               <b>02</b>
-              <strong data-en="We query public explorers, RPCs, CT logs, or GitHub">自动查询公开浏览器、RPC、CT 日志或 GitHub</strong>
-              <p data-en="Bitcoin uses Esplora. EVM chains are queried together. Nothing is signed.">比特币走 Esplora。六条 EVM 一起查。全程没有签名。</p>
+              <strong data-en="Look up public data">查公开数据</strong>
+              <p data-en="Bitcoin: mempool.space, then blockstream. EVM: nonce and code on six chains. No signature.">比特币先问 mempool.space，不行再问 blockstream。EVM 六条链一起看 nonce 和代码。不签名。</p>
             </article>
             <article class="step">
               <b>03</b>
-              <strong data-en="Read the grade and the migration list">看风险分级和迁移清单</strong>
-              <p data-en="Each exposed row includes what to do next. History stays in this browser.">每一条已暴露结果都附带下一步。历史留在这台浏览器里。</p>
+              <strong data-en="Read the line and the next step">看结论和下一步</strong>
+              <p data-en="Exposed rows say what to move. The list stays in this browser.">暴露的那一行下面写了该怎么搬。记录留在这台浏览器。</p>
             </article>
           </div>
           <div class="callout">
-            <h3 data-en="Why there is no wallet connection">为什么不需要连接钱包？</h3>
-            <p data-en="Whether a public key is exposed can be read from the address format and from public transactions. A signature or a seed phrase would only create more exposure.">公钥是否暴露，可以从地址格式和已经公开的交易只读判断。签名或助记词不会让判断更准确，只会增加暴露面。</p>
+            <h3 data-en="No wallet">为什么不连钱包</h3>
+            <p data-en="Address format and past transactions are enough. A seed or a signature does not make the check better. It only exposes more.">看地址格式和已经上链的交易就够了。助记词和签名不会让结果更准，只会多一次暴露。</p>
           </div>
           <pre class="cmd" data-en="Telegram
-/start
-/help
 /check &lt;address&gt;
 /domain &lt;hostname&gt;
-You can also paste an address into the chat.">Telegram
-/start
-/help
+Or paste the address.">Telegram
 /check &lt;地址&gt;
 /domain &lt;域名&gt;
-也可以直接把地址粘贴到对话里</pre>
+直接把地址贴进对话也行。</pre>
         </div>
       </section>
 
       <section class="section" id="networks">
         <div class="wrap">
-          <h2 data-en="Supported networks and detection rules">支持哪些链与检测逻辑</h2>
-          <p class="intro" data-en="Eight networks. Same EVM key is one key: a signature on any of the six EVM chains exposes that key on all of them.">八个网络。同一把 EVM 密钥在任意一条链上签名，等于在全部六条 EVM 链上暴露。</p>
+          <h2 data-en="Networks">支持哪些链</h2>
+          <p class="intro" data-en="Eight networks. One secp256k1 key: a signature on any EVM chain counts on all six.">8 条。EVM 是同一把 secp256k1 密钥，任意一条链签过名，六条都算暴露。</p>
           <div class="table-wrap">
             <table class="data">
               <thead>
@@ -186,8 +182,8 @@ You can also paste an address into the chat.">Telegram
                   <th data-en="Network">网络</th>
                   <th data-en="Address format">地址格式</th>
                   <th data-en="Curve">曲线</th>
-                  <th data-en="Rule">判定</th>
-                  <th data-en="Public source">公开数据源</th>
+                  <th data-en="Rule">怎么判</th>
+                  <th data-en="Source">数据从哪来</th>
                 </tr>
               </thead>
               <tbody>
@@ -195,57 +191,57 @@ You can also paste an address into the chat.">Telegram
                   <td>Bitcoin</td>
                   <td class="mono">bc1p / bc1q / 1… / 3…</td>
                   <td class="mono">secp256k1</td>
-                  <td data-en="bc1p is exposed by design (tweaked key). 1 / 3 / bc1q become exposed once spent_txo_count or mempool spent is above 0. Received but never spent stays hash-only. Zero transactions: no activity.">bc1p 按设计暴露（调整后的公钥在链上）。1 / 3 / bc1q 一旦 chain 或 mempool 的 spent_txo_count &gt; 0 即暴露。只收过、从未花出为仅哈希。没有任何交易为无活动。</td>
+                  <td data-en="bc1p: the tweaked key is already on-chain. 1 / 3 / bc1q: exposed after a spend (spent_txo_count or mempool spend &gt; 0). Received and never spent: hash only. No txs: no activity.">bc1p：调整后的公钥已经在链上。1 / 3 / bc1q：花出过（spent_txo_count 或内存池花费 &gt; 0）才暴露；只收过是哈希；没交易就是没活动。</td>
                   <td class="mono">mempool.space<br />blockstream.info</td>
                 </tr>
                 <tr>
                   <td>Ethereum</td>
                   <td class="mono">0x + 40 hex</td>
                   <td class="mono">secp256k1</td>
-                  <td data-en="EOA with nonce &gt; 0 on any EVM chain is exposed on all of them. eth_getCode other than 0x (except EIP-7702 0xef0100) means a contract: check owner EOAs. Nonce 0 everywhere: likely hidden, with an off-chain signature caveat.">任意一条 EVM 链上 nonce &gt; 0 的 EOA，在全部 EVM 链上视为已暴露。eth_getCode 不是 0x（EIP-7702 的 0xef0100 除外）视为合约，应检查 Owner。各链 nonce 都是 0：可能仍隐藏，但链下签名看不到。</td>
+                  <td data-en="nonce &gt; 0 on any EVM chain: that key is exposed on all six. Code other than 0x (except EIP-7702 0xef0100) is a contract: check the owners. Nonce 0 everywhere: no broadcast tx. Permits are invisible here.">任意一条 EVM 链 nonce &gt; 0，六条都算这把密钥已暴露。代码不是 0x（0xef0100 的 EIP-7702 除外）是合约，去查 owner。各链 nonce 都是 0：链上还没发过交易。Permit 这里看不见。</td>
                   <td class="mono">cloudflare-eth.com</td>
                 </tr>
                 <tr>
                   <td>Base</td>
                   <td class="mono">0x…</td>
                   <td class="mono">secp256k1</td>
-                  <td data-en="Same EVM rule. Counted together with the other five chains.">与其他五条 EVM 使用同一规则，合并判定。</td>
+                  <td data-en="Same rule as Ethereum. Counted with the other five.">跟 Ethereum 同一条规则，六条一起算。</td>
                   <td class="mono">mainnet.base.org</td>
                 </tr>
                 <tr>
                   <td>Arbitrum</td>
                   <td class="mono">0x…</td>
                   <td class="mono">secp256k1</td>
-                  <td data-en="Same EVM rule.">同一 EVM 规则。</td>
+                  <td data-en="Same rule as Ethereum.">跟 Ethereum 同一条规则。</td>
                   <td class="mono">arb1.arbitrum.io/rpc</td>
                 </tr>
                 <tr>
                   <td>Optimism</td>
                   <td class="mono">0x…</td>
                   <td class="mono">secp256k1</td>
-                  <td data-en="Same EVM rule.">同一 EVM 规则。</td>
+                  <td data-en="Same rule as Ethereum.">跟 Ethereum 同一条规则。</td>
                   <td class="mono">mainnet.optimism.io</td>
                 </tr>
                 <tr>
                   <td>Polygon</td>
                   <td class="mono">0x…</td>
                   <td class="mono">secp256k1</td>
-                  <td data-en="Same EVM rule.">同一 EVM 规则。</td>
+                  <td data-en="Same rule as Ethereum.">跟 Ethereum 同一条规则。</td>
                   <td class="mono">polygon-rpc.com</td>
                 </tr>
                 <tr>
                   <td>BNB Chain</td>
                   <td class="mono">0x…</td>
                   <td class="mono">secp256k1</td>
-                  <td data-en="Same EVM rule.">同一 EVM 规则。</td>
+                  <td data-en="Same rule as Ethereum.">跟 Ethereum 同一条规则。</td>
                   <td class="mono">bsc-dataseed.binance.org</td>
                 </tr>
                 <tr>
                   <td>Solana</td>
                   <td class="mono">Base58, 32–44</td>
                   <td class="mono">Ed25519</td>
-                  <td data-en="A standard address is the raw Ed25519 public key, so it is exposed by design. This MVP does not yet separate off-curve PDAs.">标准地址就是 Ed25519 公钥本身，按设计暴露。当前版本还不区分曲线外的 PDA。</td>
-                  <td data-en="Address form. No signature is requested.">地址格式本身。不请求签名。</td>
+                  <td data-en="A normal address is the Ed25519 public key. This version does not split out PDAs.">普通地址就是 Ed25519 公钥。这一版不单独识别 PDA。</td>
+                  <td data-en="The address string. No RPC signature.">看地址本身，不签名。</td>
                 </tr>
               </tbody>
             </table>
@@ -255,88 +251,88 @@ You can also paste an address into the chat.">Telegram
 
       <section class="section" id="risk">
         <div class="wrap">
-          <h2 data-en="What public-key exposure actually means">公钥暴露到底有什么风险？</h2>
-          <p class="intro" data-en="A hash hides the key behind a preimage. A published public key lets an attacker work on that key directly, offline, without waiting for you to spend again.">哈希把密钥挡在原像后面。公钥一旦上链，攻击者可以对着这把密钥离线计算，不必再等你花出。</p>
+          <h2 data-en="Why it matters">为什么有风险</h2>
+          <p class="intro" data-en="A hash still hides the key behind a preimage. Once the raw key is on-chain, someone can work on that exact key offline.">哈希还挡着一层原像。公钥上链之后，别人可以直接对着这把密钥算，不用等你再花一次。</p>
           <div class="table-wrap">
             <table class="data compare">
               <thead>
                 <tr>
-                  <th data-en="State">状态</th>
-                  <th data-en="What is public">链上能看见什么</th>
-                  <th data-en="What an attacker still needs">攻击者还缺什么</th>
+                  <th data-en="State">现在是哪种</th>
+                  <th data-en="On-chain">链上有什么</th>
+                  <th data-en="Still missing">还缺什么</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td data-en="Hash-protected">仅哈希保护</td>
-                  <td data-en="A hash of the public key or script (unspent P2PKH, P2SH, P2WPKH), or an EVM address that has never sent a transaction.">公钥或脚本的哈希（未花出的 P2PKH / P2SH / P2WPKH），或从未发出过交易的 EVM 地址。</td>
-                  <td data-en="Both the hash preimage and a later break of the signature scheme. Off-chain permits can remove this advantage without a visible nonce.">先找到哈希原像，再攻破签名算法。链下 Permit / EIP-712 可以在 nonce 不变的情况下丢掉这层保护。</td>
+                  <td data-en="Hash only">只有哈希</td>
+                  <td data-en="Unspent P2PKH, P2SH, or P2WPKH, or an EVM address that has never sent a transaction.">没花出的 P2PKH / P2SH / P2WPKH，或从没发过交易的 EVM 地址。</td>
+                  <td data-en="The hash preimage. A Permit can drop this without changing nonce.">还得先撞出原像。Permit 可以在 nonce 不变时把这层拿掉。</td>
                 </tr>
                 <tr>
-                  <td data-en="Public key exposed">公钥已上链</td>
-                  <td data-en="The raw secp256k1 key from a spend or EVM signature, a Taproot tweaked key, or a Solana address.">花费或 EVM 签名里的 secp256k1 公钥、Taproot 调整后公钥，或 Solana 地址本身。</td>
-                  <td data-en="A break or future cryptanalysis of secp256k1 / Ed25519. The key can be targeted offline now. RSA and ECC used by TLS and repos have the same shape of problem.">攻破或未来可实用的 secp256k1 / Ed25519 分析。密钥现在就可以被点名。TLS 和代码库里的 RSA / ECC 是同一类问题。</td>
+                  <td data-en="Key is public">公钥已经在链上</td>
+                  <td data-en="secp256k1 key from a spend or EVM signature, a Taproot tweaked key, or a Solana address.">花费或 EVM 签名里的 secp256k1 公钥、Taproot 调整公钥，或 Solana 地址。</td>
+                  <td data-en="Nothing to find first. The key can be named. RSA/ECC in TLS and repos is the same shape.">不用再找原像，密钥可以被点名。TLS 和仓库里的 RSA / ECC 也是这样。</td>
                 </tr>
                 <tr>
-                  <td data-en="Contract / multisig">智能合约 / 多签</td>
-                  <td data-en="Bytecode. The contract has no private key.">合约字节码。合约本身没有私钥。</td>
-                  <td data-en="The owner EOAs. Paste those addresses into this tool. A Safe is only as unexposed as its signers.">控制它的 Owner EOA。把那些地址贴进本工具。Safe 的暴露程度等于签名者的暴露程度。</td>
+                  <td data-en="Contract">合约</td>
+                  <td data-en="Bytecode. No private key on the contract.">字节码。合约没有私钥。</td>
+                  <td data-en="The owner addresses. A Safe is only as hidden as its signers.">去查 owner。Safe 藏不藏得住，看签名者那些地址。</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <ul class="limits">
-            <li data-en="Off-chain EIP-712 and Permit signatures are not visible in nonce or transaction lists.">链下 EIP-712 和 Permit 签名不会出现在 nonce 或交易列表里。</li>
-            <li data-en="EIP-7702 delegation (code starting 0xef0100) is still an EOA. It is not classified as a contract.">EIP-7702 委托（字节码以 0xef0100 开头）仍然是 EOA，不按合约计算。</li>
-            <li data-en="The domain check on workerd reads Certificate Transparency and optional metadata. Raw ClientHello / ML-KEM (X25519MLKEM768) needs DEEP_TLS_PROBE_URL.">workerd 上的域名检查读取证书透明度日志和可选元数据。原始 ClientHello 与 ML-KEM（X25519MLKEM768）需要配置 DEEP_TLS_PROBE_URL。</li>
-            <li data-en="A zero balance does not mean the key was never exposed. Exposure follows a signature, not the current balance.">余额为零不代表密钥没暴露过。暴露跟签名走，不跟当前余额走。</li>
+            <li data-en="EIP-712 and Permit do not change nonce. This page cannot see them.">EIP-712 和 Permit 不改 nonce，这里看不见。</li>
+            <li data-en="Code starting with 0xef0100 is EIP-7702. Still an EOA, not a contract.">0xef0100 开头是 EIP-7702，还是 EOA，不当合约。</li>
+            <li data-en="Domain checks read CT logs. ClientHello / X25519MLKEM768 needs DEEP_TLS_PROBE_URL.">域名只读 CT 日志。要看 ClientHello 或 X25519MLKEM768，得配 DEEP_TLS_PROBE_URL。</li>
+            <li data-en="A zero balance does not mean the key was never signed. This follows signatures, not balance.">余额是 0 不代表没签过名。看的是签名，不是余额。</li>
           </ul>
         </div>
       </section>
 
       <section class="section" id="playbook">
         <div class="wrap">
-          <h2 data-en="What to do after a finding">查出风险后怎么做</h2>
-          <p class="intro" data-en="Check off steps as you finish them. The ticks stay in this browser.">做完一步就勾上。勾选只留在这台浏览器。</p>
+          <h2 data-en="What to do">查出来怎么处理</h2>
+          <p class="intro" data-en="Ticks stay in this browser.">勾选只留在这台浏览器。</p>
           <div class="play">
             <article>
-              <h3 data-en="Bitcoin already spent, or a Taproot address">BTC 已花出 / Taproot 地址</h3>
+              <h3 data-en="Spent Bitcoin, or bc1p">BTC 花过，或 bc1p</h3>
               <div class="checks">
-                <label><input type="checkbox" data-check="btc-1" /><span data-en="Create a brand-new, never-spent Native SegWit (bc1q) cold address.">新建一个从未花出的 Native SegWit（bc1q）冷地址。</span></label>
-                <label><input type="checkbox" data-check="btc-2" /><span data-en="Move funds in one payment. Do not send change back to the exposed address.">一次性转入，不要把找零打回已暴露地址。</span></label>
-                <label><input type="checkbox" data-check="btc-3" /><span data-en="Watch for hardware-wallet firmware that adds a post-quantum spend path. Do not keep signing on the old key.">关注硬件钱包的抗量子固件，不要继续用旧密钥签名。</span></label>
+                <label><input type="checkbox" data-check="btc-1" /><span data-en="Make a new bc1q that has never spent.">新建一个没花过的 bc1q。</span></label>
+                <label><input type="checkbox" data-check="btc-2" /><span data-en="Move once. Do not send change back here.">一次转走。找零别回到这个地址。</span></label>
+                <label><input type="checkbox" data-check="btc-3" /><span data-en="Stop signing with this key.">别再用这把密钥签名。</span></label>
               </div>
             </article>
             <article>
-              <h3 data-en="EVM EOA that has sent a transaction">EVM 已暴露的 EOA</h3>
+              <h3 data-en="EVM address that has sent a tx">EVM 发过交易的地址</h3>
               <div class="checks">
-                <label><input type="checkbox" data-check="evm-1" /><span data-en="Create a receive-only address that has never broadcast a transaction, or move to a multisig / account-abstraction wallet.">新建一个从未广播过交易的纯接收地址，或迁到多签 / 支持账户抽象升级的钱包。</span></label>
-                <label><input type="checkbox" data-check="evm-2" /><span data-en="Keep long-term storage separate from a hot wallet used for daily signatures.">长期存储和日常签名的热钱包分开。</span></label>
-                <label><input type="checkbox" data-check="evm-3" /><span data-en="Avoid Permit / EIP-712 signatures from the cold address.">不要用冷地址去做 Permit 或 EIP-712 签名。</span></label>
+                <label><input type="checkbox" data-check="evm-1" /><span data-en="Use a new address that has never sent, or a multisig.">换一个从没发过交易的地址，或改用多签。</span></label>
+                <label><input type="checkbox" data-check="evm-2" /><span data-en="Daily signatures go to a different hot wallet.">平时签名用另一个热钱包。</span></label>
+                <label><input type="checkbox" data-check="evm-3" /><span data-en="Do not sign Permits from the cold address.">冷地址别签 Permit。</span></label>
               </div>
             </article>
             <article>
-              <h3 data-en="Safe or other smart-contract wallet">Safe / 智能合约钱包</h3>
+              <h3 data-en="Safe or other contract wallet">Safe 或其他合约钱包</h3>
               <div class="checks">
-                <label><input type="checkbox" data-check="safe-1" /><span data-en="The contract address has no private key. List every owner EOA.">合约地址没有私钥。列出每一个 Owner EOA。</span></label>
-                <label><input type="checkbox" data-check="safe-2" /><span data-en="Paste those owners into this tool and read each verdict.">把 Owner 地址批量贴进本工具，逐一看结论。</span></label>
-                <label><input type="checkbox" data-check="safe-3" /><span data-en="Replace exposed signers before you treat the Safe as cold storage.">在把它当作冷存储之前，先换掉已暴露的签名者。</span></label>
+                <label><input type="checkbox" data-check="safe-1" /><span data-en="The contract has no key. List every owner.">合约没有私钥。把每个 owner 列出来。</span></label>
+                <label><input type="checkbox" data-check="safe-2" /><span data-en="Paste those owners here and read each line.">把 owner 贴进来，逐行看。</span></label>
+                <label><input type="checkbox" data-check="safe-3" /><span data-en="Replace exposed signers before using it as cold storage.">已经暴露的签名者先换掉，再拿它当冷钱包。</span></label>
               </div>
             </article>
             <article>
-              <h3 data-en="Solana address">Solana 地址</h3>
+              <h3 data-en="Solana">Solana</h3>
               <div class="checks">
-                <label><input type="checkbox" data-check="sol-1" /><span data-en="The address is the Ed25519 public key. Hiding the address is not possible.">地址就是 Ed25519 公钥，无法靠“不公开地址”来隐藏。</span></label>
-                <label><input type="checkbox" data-check="sol-2" /><span data-en="Split large long-term holdings across isolated accounts.">大额长期持仓拆到相互隔离的账户。</span></label>
-                <label><input type="checkbox" data-check="sol-3" /><span data-en="Track Solana post-quantum signature work such as Winternitz Vault proposals.">关注 Solana 抗量子签名路线，例如 Winternitz Vault 等社区方案。</span></label>
+                <label><input type="checkbox" data-check="sol-1" /><span data-en="The address is the public key. You cannot hide it.">地址就是公钥，藏不住。</span></label>
+                <label><input type="checkbox" data-check="sol-2" /><span data-en="Split a large balance across separate accounts.">大额拆开。</span></label>
+                <label><input type="checkbox" data-check="sol-3" /><span data-en="Winternitz Vault and similar ideas are still early. Worth watching if the balance is large.">Winternitz Vault 这类还早。金额大就留意。</span></label>
               </div>
             </article>
             <article>
-              <h3 data-en="Domain or repository still on RSA / ECC">域名 / 代码库仍依赖 RSA 或 ECC</h3>
+              <h3 data-en="Domain or repo still on RSA / ECC">域名或仓库还在用 RSA / ECC</h3>
               <div class="checks">
-                <label><input type="checkbox" data-check="pqc-1" /><span data-en="Download the CycloneDX 1.6 CBOM from the GitHub tab.">在 GitHub 标签页下载 CycloneDX 1.6 CBOM。</span></label>
-                <label><input type="checkbox" data-check="pqc-2" /><span data-en="Order work P0, then P1, then P2, following NIST and CNSA 2.0.">按 P0、P1、P2 排序，对照 NIST 与 CNSA 2.0。</span></label>
-                <label><input type="checkbox" data-check="pqc-3" /><span data-en="Plan a hybrid TLS key exchange such as X25519MLKEM768, and replace MD5, SHA-1, and RSA-2048 dependencies.">规划混合 TLS 密钥交换（如 X25519MLKEM768），并替换 MD5、SHA-1 和 RSA-2048 依赖。</span></label>
+                <label><input type="checkbox" data-check="pqc-1" /><span data-en="Download the CBOM JSON from the repo tab.">在「查仓库」里下载 CBOM JSON。</span></label>
+                <label><input type="checkbox" data-check="pqc-2" /><span data-en="Do P0 first, then P1, then P2. NIST and CNSA 2.0 are the references.">先 P0，再 P1，再 P2。对照 NIST 和 CNSA 2.0。</span></label>
+                <label><input type="checkbox" data-check="pqc-3" /><span data-en="TLS can move to X25519MLKEM768. Drop MD5, SHA-1, and RSA-2048.">TLS 可以上 X25519MLKEM768。MD5、SHA-1、RSA-2048 别留着。</span></label>
               </div>
             </article>
           </div>
@@ -345,22 +341,22 @@ You can also paste an address into the chat.">Telegram
     </main>
 
     <footer class="site">
-      <div class="wrap" data-en="Public data only. Results are a self-check, not a custody or audit attestation.">只使用公开数据。结果是自查，不是托管证明，也不是审计结论。</div>
+      <div class="wrap" data-en="Public data. A self-check, not custody and not an audit.">公开数据，自己查。不是托管，也不是审计。</div>
     </footer>
 
     <div class="modal-back" id="share-modal">
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="share-title">
         <header>
-          <strong id="share-title" data-en="Share card">分享卡片</strong>
+          <strong id="share-title" data-en="Summary">摘要</strong>
           <button type="button" class="ghost" id="close-share" data-en="Close">关闭</button>
         </header>
         <div class="body stack">
           <div class="report" id="share-card"></div>
-          <button type="button" class="primary" id="copy-share" data-en="Copy text summary">复制文字摘要</button>
+          <button type="button" class="primary" id="copy-share" data-en="Copy summary">复制摘要</button>
         </div>
       </div>
     </div>
     <div class="toasts" id="toasts"></div>
-    <script type="module" src="/app.js?v=swiss1"></script>
+    <script type="module" src="/app.js?v=copy1"></script>
   </body>
 </html>

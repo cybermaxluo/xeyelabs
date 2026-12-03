@@ -265,7 +265,8 @@ footer.site { padding: 20px 0 40px; color: var(--muted); font-size: 12px; border
   .rail { position: static; }
   h1 { font-size: 26px; }
   .top-inner { flex-wrap: wrap; padding: 8px 0; }
-  .nav-links { order: 3; width: 100%; overflow-x: auto; }
+  .nav-links { order: 3; flex: 1 0 100%; width: 100%; overflow: visible; flex-wrap: wrap; }
+  .nav-links a { white-space: nowrap; }
   .rhead { display: none; }
   .rrow { grid-template-columns: minmax(0, 1fr) auto; }
   .rrow .net, .rrow .bal { display: none; }

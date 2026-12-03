@@ -24,9 +24,9 @@ app.use("*", cors());
 app.get("/api/health", (c) => c.json({ ok: true }));
 
 app.post("/api/check", async (c) => {
-  const ip = clientIp(c.req.raw);
-  if (!limiter.take(ip)) return c.json({ error: "RATE_LIMITED", message: T.errors.rateLimited.zh }, 429);
   const lang = getPreferredLang(c.req.raw, c.env);
+  const ip = clientIp(c.req.raw);
+  if (!limiter.take(ip)) return c.json({ error: "RATE_LIMITED", message: T.errors.rateLimited[lang] }, 429);
   const body = (await c.req.json().catch(() => ({}))) as { text?: string; addresses?: string[] };
   const list = (Array.isArray(body.addresses) ? body.addresses : normalizeAddressesInput(body.text ?? "")).slice(0, 25);
   if (!list.length) return c.json({ error: "INVALID_INPUT", message: T.errors.invalidInput[lang] }, 400);
@@ -53,13 +53,15 @@ app.post("/api/check", async (c) => {
 });
 
 app.post("/api/pqc/domain", async (c) => {
+  const lang = getPreferredLang(c.req.raw, c.env);
   const ip = clientIp(c.req.raw);
-  if (!limiter.take(ip)) return c.json({ error: "RATE_LIMITED" }, 429);
-  const body = (await c.req.json().catch(() => ({}))) as { domain?: string };
+  if (!limiter.take(ip)) return c.json({ error: "RATE_LIMITED", message: T.errors.rateLimited[lang] }, 429);
+  const body = (await c.req.json().catch(() => ({}))) as { domain?: string; lang?: string };
   const domain = (body.domain ?? "").trim();
+  const noteLang = body.lang === "en" || body.lang === "zh" ? body.lang : lang;
   if (!isValidPublicHostname(domain)) return c.json({ error: "INVALID_HOSTNAME" }, 400);
   try {
-    const res = await handleDomainCheck(c.env, { domain });
+    const res = await handleDomainCheck(c.env, { domain, lang: noteLang });
     return c.json(res);
   } catch (e: any) {
     if (e?.message === "INVALID_HOSTNAME") return c.json({ error: "INVALID_HOSTNAME" }, 400);
@@ -68,13 +70,15 @@ app.post("/api/pqc/domain", async (c) => {
 });
 
 app.post("/api/pqc/github", async (c) => {
+  const lang = getPreferredLang(c.req.raw, c.env);
   const ip = clientIp(c.req.raw);
-  if (!limiter.take(ip)) return c.json({ error: "RATE_LIMITED" }, 429);
-  const body = (await c.req.json().catch(() => ({}))) as { repo?: string };
+  if (!limiter.take(ip)) return c.json({ error: "RATE_LIMITED", message: T.errors.rateLimited[lang] }, 429);
+  const body = (await c.req.json().catch(() => ({}))) as { repo?: string; lang?: string };
   const repo = (body.repo ?? "").trim();
+  const noteLang = body.lang === "en" || body.lang === "zh" ? body.lang : lang;
   if (!repo) return c.json({ error: "INVALID_REPO" }, 400);
   try {
-    const res = await handleGithubScan(c.env, { repo });
+    const res = await handleGithubScan(c.env, { repo, lang: noteLang });
     return c.json(res);
   } catch (e: any) {
     if (e?.message === "INVALID_REPO") return c.json({ error: "INVALID_REPO" }, 400);
@@ -101,14 +105,14 @@ app.post("/api/telegram/webhook", async (c) => {
       await telegramReply(
         c.env,
         chatId,
-        "*欢迎使用公钥暴露自查*\\n使用 /check `<地址>` 或 /domain `<域名>` 开始。\\nWeb: " + dashboard
+        "*查公钥*\\n/check `<地址>` 或 /domain `<域名>`\\n网页: " + dashboard
       );
       break;
     case "help":
       await telegramReply(
         c.env,
         chatId,
-        "命令：\\n- /check `<地址>`\\n- /domain `<域名>`\\n直接粘贴地址也可。\\nWeb: " + dashboard
+        "/check `<地址>`\\n/domain `<域名>`\\n也可以直接贴地址\\n网页: " + dashboard
       );
       break;
     case "check": {
@@ -123,7 +127,7 @@ app.post("/api/telegram/webhook", async (c) => {
       await telegramReply(
         c.env,
         chatId,
-        `地址: \`${a}\`\\n链: ${item?.chain}\\n结论: *${item?.verdict}*\\n仪表盘: ${dashboard}`
+        `地址: \`${a}\`\\n链: ${item?.chain}\\n结论: *${item?.verdict}*\\n网页: ${dashboard}`
       );
       break;
     }
@@ -138,9 +142,9 @@ app.post("/api/telegram/webhook", async (c) => {
       await telegramReply(
         c.env,
         chatId,
-        `域名: \`${d}\`\\nCT 条目: ${data.ctEntriesChecked}\\n算法: ${(data.algorithms || [])
+        `域名: \`${d}\`\\nCT: ${data.ctEntriesChecked}\\n算法: ${(data.algorithms || [])
           .map((a: any) => `${a.alg}${a.keyBits ? `-${a.keyBits}` : ""}`)
-          .join(", ") || "未知"}\\n仪表盘: ${dashboard}`
+          .join(", ") || "没读到"}\\n网页: ${dashboard}`
       );
       break;
     }
@@ -156,12 +160,12 @@ app.post("/api/telegram/webhook", async (c) => {
       await telegramReply(
         c.env,
         chatId,
-        `地址: \`${a}\`\\n链: ${item?.chain}\\n结论: *${item?.verdict}*\\n仪表盘: ${dashboard}`
+        `地址: \`${a}\`\\n链: ${item?.chain}\\n结论: *${item?.verdict}*\\n网页: ${dashboard}`
       );
       break;
     }
     default:
-      await telegramReply(c.env, chatId, "无法识别指令，发送 /help 查看帮助。");
+      await telegramReply(c.env, chatId, "看不懂。发 /help。");
   }
 
   return c.json({ ok: true });
