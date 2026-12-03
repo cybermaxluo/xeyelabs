@@ -26,6 +26,7 @@ const COPY = {
     filterEmpty: "这一档是空的。",
     invalid: "格式不对", dropped: "有几行格式不对，跳过了。",
     needAddr: "先贴一个能认出的地址。", needDomain: "先填域名。", needRepo: "先填 owner/repo。",
+    tooMany: "一次最多 25 个地址。",
     noCbom: "还没有 CBOM。", downloaded: "开始下载",
     histCleared: "记录清掉了", upstream: "上游挂了或限流了。过会儿再试。",
     why: "原因", next: "下一步",
@@ -52,6 +53,7 @@ const COPY = {
     filterEmpty: "Nothing in this filter.",
     invalid: "Bad format", dropped: "Some lines were not addresses. Skipped.",
     needAddr: "Paste at least one address this tool recognizes.", needDomain: "Enter a domain.", needRepo: "Enter owner/repo.",
+    tooMany: "At most 25 addresses.",
     noCbom: "No CBOM yet.", downloaded: "Download started",
     histCleared: "History cleared", upstream: "Upstream is down or rate-limited. Try again in a bit.",
     why: "Why", next: "Next",
@@ -210,7 +212,10 @@ function btcKind(a) {
   return "BTC";
 }
 function splitLines(text) {
-  return text.split(/\r?\n/).map((x) => x.trim()).filter(Boolean).slice(0, 25);
+  const parts = text.split(/[\s,;]+/).map((x) => x.trim()).filter(Boolean);
+  const unique = [];
+  for (const part of parts) if (!unique.includes(part)) unique.push(part);
+  return unique;
 }
 function recognized(lines) {
   return lines.filter((v) => isBTC(v) || isEVM(v) || isSOL(v));
@@ -444,6 +449,7 @@ function skeletons(n) {
 
 $("#check-btn").onclick = async () => {
   const lines = splitLines($("#addr-input").value);
+  if (lines.length > 25) { toast(t().tooMany); return; }
   const ok = recognized(lines);
   if (!ok.length) { toast(t().needAddr); return; }
   if (ok.length !== lines.length) toast(t().dropped);

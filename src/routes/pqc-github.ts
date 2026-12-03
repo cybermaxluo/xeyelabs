@@ -84,18 +84,20 @@ export type RepoScanResult = {
 };
 
 async function gh<T>(env: Env, url: string): Promise<T> {
-  const headers: HeadersInit = { "user-agent": "xeye-key/0.1" };
+  const headers: HeadersInit = { "user-agent": "xeye-key/0.1", accept: "application/vnd.github+json" };
   if (env.GITHUB_TOKEN) headers["authorization"] = `Bearer ${env.GITHUB_TOKEN}`;
   const res = await fetchWithTimeout(url, { headers }, 8000);
+  if (res.status === 403 || res.status === 429) throw new Error("GITHUB_RATE_LIMIT");
   if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
   return json<T>(res);
 }
 
 async function fetchTextFile(env: Env, owner: string, repo: string, path: string, ref: string): Promise<string | null> {
-  const headers: HeadersInit = { "user-agent": "xeye-key/0.1" };
+  const headers: HeadersInit = { "user-agent": "xeye-key/0.1", accept: "application/vnd.github+json" };
   if (env.GITHUB_TOKEN) headers["authorization"] = `Bearer ${env.GITHUB_TOKEN}`;
   const api = `https://api.github.com/repos/${owner}/${repo}/contents/${encodeURIComponent(path)}?ref=${encodeURIComponent(ref)}`;
   const res = await fetchWithTimeout(api, { headers }, 8000);
+  if (res.status === 403 || res.status === 429) throw new Error("GITHUB_RATE_LIMIT");
   if (!res.ok) return null;
   const data = await json<{ encoding: string; content: string }>(res);
   if (data.encoding === "base64") {
@@ -125,7 +127,13 @@ export async function handleGithubScan(env: Env, input: GitHubInput): Promise<Re
   const pqcFindings: string[] = [];
   for (const f of budgetFiles) {
     if (f.size && f.size > 250_000) continue; // skip huge files
-    const content = await fetchTextFile(env, owner, repo, f.path, branch);
+    let content: string | null = null;
+    try {
+      content = await fetchTextFile(env, owner, repo, f.path, branch);
+    } catch (err) {
+      if (String((err as Error)?.message) === "GITHUB_RATE_LIMIT") break;
+      continue;
+    }
     if (!content) continue;
     filesScanned++;
     for (const re of WEAK_CRYPTO_PATTERNS) {

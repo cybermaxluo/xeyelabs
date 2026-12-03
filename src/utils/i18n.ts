@@ -28,6 +28,7 @@ export const T = {
   errors: {
     rateLimited: { zh: "太频繁了，等一下再试。", en: "Too many requests. Wait and try again." },
     invalidInput: { zh: "地址不对。", en: "Bad input." },
+    tooMany: { zh: "一次最多 25 个地址。", en: "At most 25 addresses." },
   },
 } as const;
 

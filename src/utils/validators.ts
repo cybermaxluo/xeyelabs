@@ -44,14 +44,14 @@ export function isLikelySolanaAddress(addr: string): boolean {
 }
 
 export function normalizeAddressesInput(text: string): string[] {
-  const lines = text
-    .split(/\r?\n/)
+  const parts = text
+    .split(/[\s,;]+/)
     .map((l) => l.trim())
     .filter(Boolean);
   const unique: string[] = [];
-  for (const l of lines) {
-    if (!unique.includes(l)) unique.push(l);
+  for (const part of parts) {
+    if (!unique.includes(part)) unique.push(part);
   }
-  return unique.slice(0, 25);
+  return unique;
 }
 

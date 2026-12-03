@@ -21,26 +21,33 @@ export async function handleDomainCheck(env: Env, input: DomainCheckInput): Prom
   let ctEntriesChecked = 0;
   const algorithms: DomainCheckResult["algorithms"] = [];
   // CT search
-  try {
-    const res = await fetchWithTimeout(
-      `https://crt.sh/?q=${encodeURIComponent(domain)}&output=json`,
-      { headers: { "user-agent": "xeye-key/0.1" } },
-      7000
-    );
-    if (res.ok) {
+  let ctStatus = 0;
+  let ctReached = false;
+  for (let attempt = 0; attempt < 3 && !ctReached; attempt++) {
+    if (attempt > 0) await new Promise((r) => setTimeout(r, 1200));
+    try {
+      const res = await fetchWithTimeout(
+        `https://crt.sh/?q=${encodeURIComponent(domain)}&output=json`,
+        { headers: { "user-agent": "xeye-key/0.1" } },
+        18000
+      );
+      ctStatus = res.status;
+      if (!res.ok) continue;
       const arr = await json<any[]>(res);
       ctEntriesChecked = Array.isArray(arr) ? arr.length : 0;
-      // crt.sh json does not include public key algorithm; record limitation
-      if (!ctEntriesChecked) {
-        notes.push(en ? "crt.sh has no rows for this name." : "crt.sh 没有这条域名。");
-      } else {
-        notes.push(en ? "crt.sh has rows. The JSON has no public-key algorithm." : "crt.sh 有记录，但 JSON 里没有公钥算法。");
-      }
-    } else {
-      notes.push(en ? `crt.sh failed, HTTP ${res.status}` : `crt.sh 失败，HTTP ${res.status}`);
+      ctReached = true;
+    } catch {
+      ctStatus = 0;
     }
-  } catch {
+  }
+  if (!ctReached && ctStatus === 0) {
     notes.push(en ? "crt.sh did not respond." : "crt.sh 没连上。");
+  } else if (!ctReached) {
+    notes.push(en ? `crt.sh failed, HTTP ${ctStatus}` : `crt.sh 失败，HTTP ${ctStatus}`);
+  } else if (!ctEntriesChecked) {
+    notes.push(en ? "crt.sh has no rows for this name." : "crt.sh 没有这条域名。");
+  } else {
+    notes.push(en ? "crt.sh has rows. The JSON has no public-key algorithm." : "crt.sh 有记录，但 JSON 里没有公钥算法。");
   }
 
   // Optional deep probe

@@ -17,10 +17,12 @@ describe("Hostname SSRF validation", () => {
 });
 
 describe("Address parsing", () => {
-  it("normalizes and caps at 25", () => {
-    const arr = normalizeAddressesInput("a\nb\nb\n" + Array.from({ length: 30 }, (_, i) => "x" + i).join("\n"));
+  it("splits commas and spaces, and keeps duplicates out", () => {
+    const arr = normalizeAddressesInput("a, b b\n" + Array.from({ length: 30 }, (_, i) => "x" + i).join(" "));
     expect(arr[0]).toBe("a");
-    expect(arr.length).toBe(25);
+    expect(arr[1]).toBe("b");
+    expect(arr).toHaveLength(32);
+    expect(new Set(arr).size).toBe(32);
   });
   it("chain heuristics", () => {
     expect(isLikelyBitcoinMainnet("bc1qxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz")).toBe(true);

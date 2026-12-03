@@ -18,6 +18,16 @@ type AddressVerdict =
 
 const DEFAULT_APP_URL = "https://key.xeye.io";
 
+function dedupe(items: string[]): string[] {
+  const out: string[] = [];
+  for (const raw of items) {
+    const item = raw.trim();
+    if (!item || out.includes(item)) continue;
+    out.push(item);
+  }
+  return out;
+}
+
 function appUrl(env: Env): string {
   const raw = env.APP_URL?.trim();
   if (!raw) return DEFAULT_APP_URL;
@@ -54,7 +64,10 @@ app.post("/api/check", async (c) => {
   const ip = clientIp(c.req.raw);
   if (!limiter.take(ip)) return c.json({ error: "RATE_LIMITED", message: T.errors.rateLimited[lang] }, 429);
   const body = (await c.req.json().catch(() => ({}))) as { text?: string; addresses?: string[] };
-  const list = (Array.isArray(body.addresses) ? body.addresses : normalizeAddressesInput(body.text ?? "")).slice(0, 25);
+  const list = Array.isArray(body.addresses)
+    ? dedupe(body.addresses.map((a) => String(a)))
+    : normalizeAddressesInput(typeof body.text === "string" ? body.text : "");
+  if (list.length > 25) return c.json({ error: "TOO_MANY", message: T.errors.tooMany[lang] }, 400);
   if (!list.length) return c.json({ error: "INVALID_INPUT", message: T.errors.invalidInput[lang] }, 400);
 
   const results: AddressVerdict[] = [];
@@ -107,7 +120,10 @@ app.post("/api/pqc/github", async (c) => {
     const res = await handleGithubScan(c.env, { repo, lang: noteLang });
     return c.json(res);
   } catch (e: any) {
-    if (e?.message === "INVALID_REPO") return c.json({ error: "INVALID_REPO" }, 400);
+    const msg = String(e?.message || "");
+    if (msg === "INVALID_REPO") return c.json({ error: "INVALID_REPO" }, 400);
+    if (/GitHub HTTP 404/.test(msg)) return c.json({ error: "NOT_FOUND" }, 404);
+    if (msg === "GITHUB_RATE_LIMIT") return c.json({ error: "UPSTREAM_ERROR", reason: "RATE_LIMIT" }, 502);
     return c.json({ error: "UPSTREAM_ERROR" }, 502);
   }
 });

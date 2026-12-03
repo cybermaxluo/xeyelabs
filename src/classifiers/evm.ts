@@ -19,7 +19,7 @@ export type EvmChainResult = {
 };
 
 export const EVM_ENDPOINTS: Record<EvmChain, string[]> = {
-  ethereum: ["https://cloudflare-eth.com"],
+  ethereum: ["https://ethereum-rpc.publicnode.com", "https://cloudflare-eth.com"],
   base: ["https://mainnet.base.org"],
   arbitrum: ["https://arb1.arbitrum.io/rpc"],
   optimism: ["https://mainnet.optimism.io"],
@@ -49,9 +49,9 @@ export async function queryEvmAcrossChains(address: string): Promise<EvmChainRes
     for (const ep of endpoints) {
       try {
         const [nonceHex, code, balanceHex] = await Promise.all([
-          rpcCall(ep, "eth_getTransactionCount", [address, "latest"]).catch(() => "0x0"),
-          rpcCall(ep, "eth_getCode", [address, "latest"]).catch(() => "0x"),
-          rpcCall(ep, "eth_getBalance", [address, "latest"]).catch(() => "0x0"),
+          rpcCall(ep, "eth_getTransactionCount", [address, "latest"]),
+          rpcCall(ep, "eth_getCode", [address, "latest"]),
+          rpcCall(ep, "eth_getBalance", [address, "latest"]),
         ]);
         const nonce = parseInt(nonceHex ?? "0x0", 16);
         const balance = balanceHex ?? "0x0";
