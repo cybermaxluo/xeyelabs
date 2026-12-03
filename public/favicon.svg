@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <style>
+    .mark { stroke: #09090b; }
+    @media (prefers-color-scheme: dark) {
+      .mark { stroke: #fafafa; }
+    }
+  </style>
+  <g class="mark" stroke-width="2" stroke-linecap="square">
+    <path d="M19.91 27.35A12 12 0 0 1 12.09 27.35" />
+    <path d="M4.65 19.91A12 12 0 0 1 4.65 12.09" />
+    <path d="M12.09 4.65A12 12 0 0 1 19.91 4.65" />
+    <path d="M27.35 12.09A12 12 0 0 1 27.35 19.91" />
+    <path d="M10.8 10.8 21.2 21.2M21.2 10.8 10.8 21.2" />
+  </g>
+</svg>

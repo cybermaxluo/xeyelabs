@@ -78,7 +78,9 @@ button, input, textarea { font: inherit; color: inherit; }
   border-bottom: 1px solid var(--line);
 }
 .top-inner { display: flex; align-items: center; gap: 20px; min-height: 56px; }
-.brand { display: flex; align-items: baseline; gap: 6px; min-width: 0; line-height: 1.15; white-space: nowrap; }
+.brand { display: flex; align-items: center; gap: 6px; min-width: 0; line-height: 1.15; white-space: nowrap; }
+.brand-mark { display: inline-flex; color: var(--ink); width: 28px; height: 28px; }
+.brand-mark svg { width: 28px; height: 28px; display: block; }
 .brand-xeye { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; }
 .brand-xeye:hover { color: var(--ink); }
 .brand-key { color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
@@ -258,6 +260,9 @@ table.data td.mono, .mono { font-family: var(--mono); font-variant-numeric: tabu
 .report { border: 1px solid var(--ink); padding: 16px; }
 .report h3 { margin: 0 0 4px; font-size: 16px; }
 .report pre { margin: 10px 0 0; white-space: pre-wrap; font-family: var(--mono); font-size: 12px; }
+.report-foot { margin: 12px 0 0; font-family: var(--mono); font-size: 12px; }
+.report-foot a { color: var(--muted); text-decoration: none; }
+.report-foot a:hover { color: var(--ink); }
 .toasts { position: fixed; right: 16px; bottom: 16px; display: grid; gap: 8px; z-index: 50; }
 .toast { background: var(--ink); color: var(--bg); padding: 8px 12px; border-radius: 4px; font-size: 13px; }
 footer.site { padding: 20px 0 40px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); }
