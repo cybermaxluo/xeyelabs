@@ -1,205 +1,366 @@
 <!doctype html>
-<html lang="zh">
+<html lang="zh" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>PQC 暴露自查 · Security</title>
-    <link rel="stylesheet" href="/styles.css?v=history2" />
+    <title>公钥暴露自查</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2309090B'/%3E%3Cpath d='M3 8h10M8 3v10' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/styles.css?v=swiss1" />
   </head>
   <body>
-    <header class="nav">
-      <div class="container nav-inner">
-        <div class="brand">
-          <svg class="brand-mark" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="10" stroke="url(#g1)" stroke-width="2"/><path d="M7 13l3 3 7-7" stroke="url(#g2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            <defs>
-              <linearGradient id="g1" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#6366F1"/><stop offset="1" stop-color="#38BDF8"/></linearGradient>
-              <linearGradient id="g2" x1="7" y1="13" x2="17" y2="9"><stop stop-color="#38BDF8"/><stop offset="1" stop-color="#6366F1"/></linearGradient>
-            </defs>
-          </svg>
-          <div>
-            <div class="title">Post‑AI / PQC Self‑Check</div>
-            <div class="subtitle">Pure Read‑Only · Zero Private Key</div>
+    <header class="top">
+      <div class="wrap top-inner">
+        <a class="brand" href="#tool">
+          <b>公钥暴露自查</b>
+          <span data-en="Read-only public-key check">只读 · 不连接钱包</span>
+        </a>
+        <nav class="nav-links" aria-label="页面">
+          <a href="#tool" data-en="Tool">自查工具</a>
+          <a href="#networks" data-en="Networks">支持网络</a>
+          <a href="#risk" data-en="Risk">风险原理</a>
+          <a href="#playbook" data-en="Playbook">迁移指南</a>
+        </nav>
+        <div class="controls">
+          <div class="seg" role="group" aria-label="language">
+            <button type="button" id="lang-zh" aria-pressed="true">中文</button>
+            <button type="button" id="lang-en" aria-pressed="false">EN</button>
           </div>
-          <span class="badge">Read‑Only</span>
-        </div>
-        <div style="display:flex; align-items:center; gap:12px;">
-          <div class="seg" id="tabs">
-            <button id="tab1" class="active">链上公钥暴露自查</button>
-            <button id="tab2">域名 & 代码库 CBOM 盘点</button>
-          </div>
-          <div class="lang">
-            <button id="lang-zh" class="active">中文</button>
-            <button id="lang-en">EN</button>
-          </div>
+          <button type="button" class="text-btn" id="theme-toggle" data-en="Dark">深色</button>
         </div>
       </div>
     </header>
 
-    <main class="container" style="margin-top:16px;">
-      <div class="workspace">
-      <div class="workspace-main stack">
-      <!-- Module 1 -->
-      <section id="panel1" class="stack">
-        <div class="card">
-          <div class="card-inner stack">
-            <div class="title">链上地址输入</div>
-            <div class="subtitle">仅输入公开地址（最多 25 行）。不连接钱包，不触碰私钥或助记词。</div>
-            <textarea id="addr-input" class="textarea mono" placeholder="0x..., bc1q..., 1..., 3..., bc1p..., 或 Solana 地址（每行一个）"></textarea>
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-              <div class="chips" id="addr-chips"></div>
-              <div style="display:flex; align-items:center; gap:8px;">
-                <span id="addr-counter" class="badge">0 / 25</span>
-                <span class="kbd">⌘/Ctrl + Enter</span>
-                <button id="clear-addrs" class="btn ghost">清空</button>
-                <button id="check-btn" class="btn">开始检测</button>
-              </div>
-            </div>
-            <div id="detected" class="detected-lines"></div>
-            <div class="progress"><div class="bar" id="scan-progress"></div></div>
+    <main>
+      <section id="tool">
+        <div class="wrap hero">
+          <p class="kicker">Post-AI / PQC</p>
+          <h1 data-en="Check whether a public key is already on-chain">检查公钥是否已经暴露在链上</h1>
+          <p class="lede" data-en="Read-only check for Bitcoin, EVM, and Solana addresses, plus a lightweight certificate and public-repo CBOM. This tool never connects a wallet, reads a private key, or asks for a signature.">只读检查比特币、六条 EVM 网络和 Solana 地址是否已经把公钥留在链上，并给出域名证书与公开仓库的轻量 CBOM。不连接钱包，不读取私钥，不要求签名。</p>
+          <div class="hero-actions">
+            <a class="primary" href="#workbench" style="text-decoration:none" data-en="Start a check">开始自查</a>
+            <a class="ghost" href="#guide" style="text-decoration:none" data-en="How to use">使用说明</a>
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-inner stack">
-            <div style="display:flex; align-items:center; justify-content:space-between;">
-              <div class="title">扫描结果</div>
-              <div style="display:flex; gap:8px;">
-                <button id="gen-share" class="btn ghost">生成分享卡片</button>
+        <div class="wrap workbench" id="workbench">
+          <div class="panel">
+            <div class="tabs" role="tablist">
+              <button type="button" id="tab-chain" role="tab" aria-selected="true" aria-controls="panel-chain" data-en="1. On-chain public keys">① 链上公钥暴露自查</button>
+              <button type="button" id="tab-pqc" role="tab" aria-selected="false" aria-controls="panel-pqc" data-en="2. Domain and GitHub CBOM">② 域名与 GitHub CBOM</button>
+            </div>
+
+            <div id="panel-chain" role="tabpanel" class="pad stack">
+              <label class="field">
+                <span data-en="Public addresses, one per line, up to 25. No seed phrase.">公开地址，每行一个，最多 25 个。不要粘贴助记词或私钥。</span>
+                <textarea id="addr-input" spellcheck="false" placeholder="bc1q… / bc1p… / 1… / 3… / 0x… / Solana"></textarea>
+              </label>
+              <div class="row-between">
+                <div class="chips" id="addr-chips"></div>
+                <div class="row-between" style="gap:8px">
+                  <span class="count" id="addr-counter">0 / 25</span>
+                  <span class="kbd">⌘/Ctrl + Enter</span>
+                  <button type="button" class="ghost" id="clear-addrs" data-en="Clear">清空</button>
+                  <button type="button" class="primary" id="check-btn" data-en="Scan">开始检测</button>
+                </div>
+              </div>
+              <div id="detected" class="detect"></div>
+              <div class="progress" id="scan-progress"></div>
+              <div class="kpis" id="kpis">
+                <button type="button" class="kpi" data-filter="all" aria-pressed="true"><strong id="k-total">0</strong><em data-en="All">全部</em></button>
+                <button type="button" class="kpi" data-filter="exposed" aria-pressed="false"><strong id="k-exposed">0</strong><em data-en="Exposed">已暴露</em></button>
+                <button type="button" class="kpi" data-filter="protected" aria-pressed="false"><strong id="k-protected">0</strong><em data-en="Protected">安全</em></button>
+                <button type="button" class="kpi" data-filter="contract" aria-pressed="false"><strong id="k-contracts">0</strong><em data-en="Contract">合约</em></button>
+              </div>
+              <div id="result-banner" class="banner" hidden></div>
+              <div class="row-between">
+                <strong data-en="Results">扫描结果</strong>
+                <button type="button" class="ghost" id="gen-share" data-en="Share card">生成分享卡片</button>
+              </div>
+              <div id="addr-result"></div>
+            </div>
+
+            <div id="panel-pqc" role="tabpanel" class="pad stack" hidden>
+              <div class="subtabs">
+                <button type="button" class="chip" id="sub-domain" aria-pressed="true" data-en="Certificate pre-check">域名证书预检</button>
+                <button type="button" class="chip" id="sub-repo" aria-pressed="false" data-en="GitHub CBOM">GitHub 仓库 CBOM</button>
+              </div>
+              <div id="subpanel-domain" class="stack">
+                <div class="chips" id="domain-chips"></div>
+                <input id="domain-input" class="input" placeholder="cloudflare.com" />
+                <button type="button" class="primary" id="domain-btn" data-en="Check domain">检查域名</button>
+                <div class="meter">
+                  <b id="domain-score">–</b>
+                  <div class="bar" aria-hidden="true"><span id="domain-bar"></span></div>
+                  <span class="grade" id="domain-grade" data-en="Score / grade">分数 / 等级</span>
+                </div>
+                <div class="table-wrap"><table class="data" id="alg-table"></table></div>
+                <div id="domain-notes" class="muted"></div>
+              </div>
+              <div id="subpanel-repo" class="stack" hidden>
+                <div class="chips" id="repo-chips"></div>
+                <input id="repo-input" class="input" placeholder="owner/repo" />
+                <div class="row-between">
+                  <button type="button" class="primary" id="repo-btn" data-en="Scan repository">扫描仓库</button>
+                  <button type="button" class="ghost" id="download-cbom" data-en="Download CycloneDX 1.6">下载 CycloneDX 1.6</button>
+                  <button type="button" class="ghost" id="copy-cbom" data-en="Copy JSON">复制 JSON</button>
+                </div>
+                <div class="meter">
+                  <b id="repo-score">–</b>
+                  <div class="bar" aria-hidden="true"><span id="repo-bar"></span></div>
+                  <span class="grade" id="repo-grade"></span>
+                </div>
+                <p class="muted" id="repo-meta"></p>
+                <div class="table-wrap"><table class="data" id="finding-table"></table></div>
+                <div id="checklist" class="stack"></div>
               </div>
             </div>
-            <div class="kpis" id="kpis">
-              <div class="kpi active" data-filter="all"><div class="val" id="k-total">0</div><div class="lbl">全部</div></div>
-              <div class="kpi" data-filter="exposed"><div class="val" id="k-exposed">0</div><div class="lbl">已暴露</div></div>
-              <div class="kpi" data-filter="protected"><div class="val" id="k-protected">0</div><div class="lbl">安全</div></div>
-              <div class="kpi" data-filter="contract"><div class="val" id="k-contracts">0</div><div class="lbl">合约/多签</div></div>
-            </div>
-            <div id="result-banner" class="result-banner" style="display:none;"></div>
-            <div id="addr-result">
-              <div class="empty-state">
-                <div class="title">还没有本次结果</div>
-                <div class="subtitle">扫描完成后，结论会留在这里，并自动写入右侧历史。历史只存在这台浏览器，不会上传。</div>
+          </div>
+
+          <aside class="rail pad stack" aria-labelledby="history-title">
+            <div class="row-between">
+              <div>
+                <h2 id="history-title" data-en="Scan history">扫描历史</h2>
+                <p class="muted" data-en="Stored only in this browser. Times are Singapore (SGT).">只保存在这台浏览器。时间为新加坡时间（SGT）。</p>
               </div>
+              <button type="button" class="ghost" id="history-clear" data-en="Clear">清空</button>
             </div>
+            <input id="history-search" class="input" data-en-placeholder="Search address, domain, or repo" placeholder="搜索地址、域名或仓库" />
+            <div class="chips" id="history-filters">
+              <button type="button" class="chip" data-hfilter="all" aria-pressed="true" data-en="All">全部</button>
+              <button type="button" class="chip" data-hfilter="chain" aria-pressed="false" data-en="On-chain">链上</button>
+              <button type="button" class="chip" data-hfilter="domain" aria-pressed="false" data-en="Domain">域名</button>
+              <button type="button" class="chip" data-hfilter="github" aria-pressed="false" data-en="Repo">仓库</button>
+            </div>
+            <div id="history-list" class="hlist"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section" id="guide">
+        <div class="wrap">
+          <h2 data-en="How to use">使用说明</h2>
+          <p class="intro" data-en="Three steps. The check uses public data only.">三步完成。检测只使用公开数据。</p>
+          <div class="steps">
+            <article class="step">
+              <b>01</b>
+              <strong data-en="Paste a public address, domain, or repository">粘贴公开地址，或域名 / 仓库</strong>
+              <p data-en="One address per line, up to 25. Or switch to the domain and GitHub tab.">地址每行一个，最多 25 个。也可以切换到域名与 GitHub 标签。</p>
+            </article>
+            <article class="step">
+              <b>02</b>
+              <strong data-en="We query public explorers, RPCs, CT logs, or GitHub">自动查询公开浏览器、RPC、CT 日志或 GitHub</strong>
+              <p data-en="Bitcoin uses Esplora. EVM chains are queried together. Nothing is signed.">比特币走 Esplora。六条 EVM 一起查。全程没有签名。</p>
+            </article>
+            <article class="step">
+              <b>03</b>
+              <strong data-en="Read the grade and the migration list">看风险分级和迁移清单</strong>
+              <p data-en="Each exposed row includes what to do next. History stays in this browser.">每一条已暴露结果都附带下一步。历史留在这台浏览器里。</p>
+            </article>
+          </div>
+          <div class="callout">
+            <h3 data-en="Why there is no wallet connection">为什么不需要连接钱包？</h3>
+            <p data-en="Whether a public key is exposed can be read from the address format and from public transactions. A signature or a seed phrase would only create more exposure.">公钥是否暴露，可以从地址格式和已经公开的交易只读判断。签名或助记词不会让判断更准确，只会增加暴露面。</p>
+          </div>
+          <pre class="cmd" data-en="Telegram
+/start
+/help
+/check &lt;address&gt;
+/domain &lt;hostname&gt;
+You can also paste an address into the chat.">Telegram
+/start
+/help
+/check &lt;地址&gt;
+/domain &lt;域名&gt;
+也可以直接把地址粘贴到对话里</pre>
+        </div>
+      </section>
+
+      <section class="section" id="networks">
+        <div class="wrap">
+          <h2 data-en="Supported networks and detection rules">支持哪些链与检测逻辑</h2>
+          <p class="intro" data-en="Eight networks. Same EVM key is one key: a signature on any of the six EVM chains exposes that key on all of them.">八个网络。同一把 EVM 密钥在任意一条链上签名，等于在全部六条 EVM 链上暴露。</p>
+          <div class="table-wrap">
+            <table class="data">
+              <thead>
+                <tr>
+                  <th data-en="Network">网络</th>
+                  <th data-en="Address format">地址格式</th>
+                  <th data-en="Curve">曲线</th>
+                  <th data-en="Rule">判定</th>
+                  <th data-en="Public source">公开数据源</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Bitcoin</td>
+                  <td class="mono">bc1p / bc1q / 1… / 3…</td>
+                  <td class="mono">secp256k1</td>
+                  <td data-en="bc1p is exposed by design (tweaked key). 1 / 3 / bc1q become exposed once spent_txo_count or mempool spent is above 0. Received but never spent stays hash-only. Zero transactions: no activity.">bc1p 按设计暴露（调整后的公钥在链上）。1 / 3 / bc1q 一旦 chain 或 mempool 的 spent_txo_count &gt; 0 即暴露。只收过、从未花出为仅哈希。没有任何交易为无活动。</td>
+                  <td class="mono">mempool.space<br />blockstream.info</td>
+                </tr>
+                <tr>
+                  <td>Ethereum</td>
+                  <td class="mono">0x + 40 hex</td>
+                  <td class="mono">secp256k1</td>
+                  <td data-en="EOA with nonce &gt; 0 on any EVM chain is exposed on all of them. eth_getCode other than 0x (except EIP-7702 0xef0100) means a contract: check owner EOAs. Nonce 0 everywhere: likely hidden, with an off-chain signature caveat.">任意一条 EVM 链上 nonce &gt; 0 的 EOA，在全部 EVM 链上视为已暴露。eth_getCode 不是 0x（EIP-7702 的 0xef0100 除外）视为合约，应检查 Owner。各链 nonce 都是 0：可能仍隐藏，但链下签名看不到。</td>
+                  <td class="mono">cloudflare-eth.com</td>
+                </tr>
+                <tr>
+                  <td>Base</td>
+                  <td class="mono">0x…</td>
+                  <td class="mono">secp256k1</td>
+                  <td data-en="Same EVM rule. Counted together with the other five chains.">与其他五条 EVM 使用同一规则，合并判定。</td>
+                  <td class="mono">mainnet.base.org</td>
+                </tr>
+                <tr>
+                  <td>Arbitrum</td>
+                  <td class="mono">0x…</td>
+                  <td class="mono">secp256k1</td>
+                  <td data-en="Same EVM rule.">同一 EVM 规则。</td>
+                  <td class="mono">arb1.arbitrum.io/rpc</td>
+                </tr>
+                <tr>
+                  <td>Optimism</td>
+                  <td class="mono">0x…</td>
+                  <td class="mono">secp256k1</td>
+                  <td data-en="Same EVM rule.">同一 EVM 规则。</td>
+                  <td class="mono">mainnet.optimism.io</td>
+                </tr>
+                <tr>
+                  <td>Polygon</td>
+                  <td class="mono">0x…</td>
+                  <td class="mono">secp256k1</td>
+                  <td data-en="Same EVM rule.">同一 EVM 规则。</td>
+                  <td class="mono">polygon-rpc.com</td>
+                </tr>
+                <tr>
+                  <td>BNB Chain</td>
+                  <td class="mono">0x…</td>
+                  <td class="mono">secp256k1</td>
+                  <td data-en="Same EVM rule.">同一 EVM 规则。</td>
+                  <td class="mono">bsc-dataseed.binance.org</td>
+                </tr>
+                <tr>
+                  <td>Solana</td>
+                  <td class="mono">Base58, 32–44</td>
+                  <td class="mono">Ed25519</td>
+                  <td data-en="A standard address is the raw Ed25519 public key, so it is exposed by design. This MVP does not yet separate off-curve PDAs.">标准地址就是 Ed25519 公钥本身，按设计暴露。当前版本还不区分曲线外的 PDA。</td>
+                  <td data-en="Address form. No signature is requested.">地址格式本身。不请求签名。</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </section>
 
-      <!-- Module 2 -->
-      <section id="panel2" class="stack" style="display:none;">
-        <div class="card">
-          <div class="card-inner stack">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-              <div class="seg" id="subtabs">
-                <button id="sub1" class="active">域名 TLS / CT 预检</button>
-                <button id="sub2">GitHub 公开库 CBOM 扫描</button>
-              </div>
-              <div class="chips" id="sub-chips"></div>
-            </div>
+      <section class="section" id="risk">
+        <div class="wrap">
+          <h2 data-en="What public-key exposure actually means">公钥暴露到底有什么风险？</h2>
+          <p class="intro" data-en="A hash hides the key behind a preimage. A published public key lets an attacker work on that key directly, offline, without waiting for you to spend again.">哈希把密钥挡在原像后面。公钥一旦上链，攻击者可以对着这把密钥离线计算，不必再等你花出。</p>
+          <div class="table-wrap">
+            <table class="data compare">
+              <thead>
+                <tr>
+                  <th data-en="State">状态</th>
+                  <th data-en="What is public">链上能看见什么</th>
+                  <th data-en="What an attacker still needs">攻击者还缺什么</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-en="Hash-protected">仅哈希保护</td>
+                  <td data-en="A hash of the public key or script (unspent P2PKH, P2SH, P2WPKH), or an EVM address that has never sent a transaction.">公钥或脚本的哈希（未花出的 P2PKH / P2SH / P2WPKH），或从未发出过交易的 EVM 地址。</td>
+                  <td data-en="Both the hash preimage and a later break of the signature scheme. Off-chain permits can remove this advantage without a visible nonce.">先找到哈希原像，再攻破签名算法。链下 Permit / EIP-712 可以在 nonce 不变的情况下丢掉这层保护。</td>
+                </tr>
+                <tr>
+                  <td data-en="Public key exposed">公钥已上链</td>
+                  <td data-en="The raw secp256k1 key from a spend or EVM signature, a Taproot tweaked key, or a Solana address.">花费或 EVM 签名里的 secp256k1 公钥、Taproot 调整后公钥，或 Solana 地址本身。</td>
+                  <td data-en="A break or future cryptanalysis of secp256k1 / Ed25519. The key can be targeted offline now. RSA and ECC used by TLS and repos have the same shape of problem.">攻破或未来可实用的 secp256k1 / Ed25519 分析。密钥现在就可以被点名。TLS 和代码库里的 RSA / ECC 是同一类问题。</td>
+                </tr>
+                <tr>
+                  <td data-en="Contract / multisig">智能合约 / 多签</td>
+                  <td data-en="Bytecode. The contract has no private key.">合约字节码。合约本身没有私钥。</td>
+                  <td data-en="The owner EOAs. Paste those addresses into this tool. A Safe is only as unexposed as its signers.">控制它的 Owner EOA。把那些地址贴进本工具。Safe 的暴露程度等于签名者的暴露程度。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <ul class="limits">
+            <li data-en="Off-chain EIP-712 and Permit signatures are not visible in nonce or transaction lists.">链下 EIP-712 和 Permit 签名不会出现在 nonce 或交易列表里。</li>
+            <li data-en="EIP-7702 delegation (code starting 0xef0100) is still an EOA. It is not classified as a contract.">EIP-7702 委托（字节码以 0xef0100 开头）仍然是 EOA，不按合约计算。</li>
+            <li data-en="The domain check on workerd reads Certificate Transparency and optional metadata. Raw ClientHello / ML-KEM (X25519MLKEM768) needs DEEP_TLS_PROBE_URL.">workerd 上的域名检查读取证书透明度日志和可选元数据。原始 ClientHello 与 ML-KEM（X25519MLKEM768）需要配置 DEEP_TLS_PROBE_URL。</li>
+            <li data-en="A zero balance does not mean the key was never exposed. Exposure follows a signature, not the current balance.">余额为零不代表密钥没暴露过。暴露跟签名走，不跟当前余额走。</li>
+          </ul>
+        </div>
+      </section>
 
-            <div id="subpanel1" class="stack">
-              <input id="domain-input" class="input mono" placeholder="cloudflare.com" />
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button id="domain-btn" class="btn">检查域名</button>
+      <section class="section" id="playbook">
+        <div class="wrap">
+          <h2 data-en="What to do after a finding">查出风险后怎么做</h2>
+          <p class="intro" data-en="Check off steps as you finish them. The ticks stay in this browser.">做完一步就勾上。勾选只留在这台浏览器。</p>
+          <div class="play">
+            <article>
+              <h3 data-en="Bitcoin already spent, or a Taproot address">BTC 已花出 / Taproot 地址</h3>
+              <div class="checks">
+                <label><input type="checkbox" data-check="btc-1" /><span data-en="Create a brand-new, never-spent Native SegWit (bc1q) cold address.">新建一个从未花出的 Native SegWit（bc1q）冷地址。</span></label>
+                <label><input type="checkbox" data-check="btc-2" /><span data-en="Move funds in one payment. Do not send change back to the exposed address.">一次性转入，不要把找零打回已暴露地址。</span></label>
+                <label><input type="checkbox" data-check="btc-3" /><span data-en="Watch for hardware-wallet firmware that adds a post-quantum spend path. Do not keep signing on the old key.">关注硬件钱包的抗量子固件，不要继续用旧密钥签名。</span></label>
               </div>
-              <div class="grid-2">
-                <div class="card"><div class="card-inner" style="display:flex; gap:16px; align-items:center;">
-                  <svg class="gauge" viewBox="0 0 120 120" id="domain-gauge"></svg>
-                  <div>
-                    <div class="title">PQC 准备度</div>
-                    <div class="subtitle">分数 / 等级 / 风险标签</div>
-                    <div class="mono" id="domain-grade" style="font-size:24px; margin-top:6px;">–</div>
-                  </div>
-                </div></div>
-                <div class="card"><div class="card-inner stack">
-                  <div class="title">算法盘点</div>
-                  <div class="grid-tags" id="alg-grid"></div>
-                </div></div>
+            </article>
+            <article>
+              <h3 data-en="EVM EOA that has sent a transaction">EVM 已暴露的 EOA</h3>
+              <div class="checks">
+                <label><input type="checkbox" data-check="evm-1" /><span data-en="Create a receive-only address that has never broadcast a transaction, or move to a multisig / account-abstraction wallet.">新建一个从未广播过交易的纯接收地址，或迁到多签 / 支持账户抽象升级的钱包。</span></label>
+                <label><input type="checkbox" data-check="evm-2" /><span data-en="Keep long-term storage separate from a hot wallet used for daily signatures.">长期存储和日常签名的热钱包分开。</span></label>
+                <label><input type="checkbox" data-check="evm-3" /><span data-en="Avoid Permit / EIP-712 signatures from the cold address.">不要用冷地址去做 Permit 或 EIP-712 签名。</span></label>
               </div>
-              <div class="card"><div class="card-inner stack">
-                <div class="title">结果与备注</div>
-                <div id="domain-result" class="stack"></div>
-                <div class="banner">说明：workerd 侧进行 CT/元数据轻量查询；可选的 ML‑KEM 深度 TLS 探针（DEEP_TLS_PROBE_URL）保持接口不变。</div>
-              </div></div>
-            </div>
-
-            <div id="subpanel2" class="stack" style="display:none;">
-              <input id="repo-input" class="input mono" placeholder="expressjs/express 或 GitHub URL" />
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button id="repo-btn" class="btn">扫描仓库</button>
-                <button id="download-cbom" class="btn secondary">下载 CycloneDX 1.6</button>
-                <button id="copy-cbom" class="btn ghost">复制 JSON</button>
+            </article>
+            <article>
+              <h3 data-en="Safe or other smart-contract wallet">Safe / 智能合约钱包</h3>
+              <div class="checks">
+                <label><input type="checkbox" data-check="safe-1" /><span data-en="The contract address has no private key. List every owner EOA.">合约地址没有私钥。列出每一个 Owner EOA。</span></label>
+                <label><input type="checkbox" data-check="safe-2" /><span data-en="Paste those owners into this tool and read each verdict.">把 Owner 地址批量贴进本工具，逐一看结论。</span></label>
+                <label><input type="checkbox" data-check="safe-3" /><span data-en="Replace exposed signers before you treat the Safe as cold storage.">在把它当作冷存储之前，先换掉已暴露的签名者。</span></label>
               </div>
-              <div class="grid-3">
-                <div class="card"><div class="card-inner" style="display:flex; gap:16px; align-items:center;">
-                  <svg class="gauge" viewBox="0 0 120 120" id="repo-gauge"></svg>
-                  <div>
-                    <div class="title">PQC Readiness</div>
-                    <div class="subtitle">Score / Grade / Risk</div>
-                    <div class="mono" id="repo-grade" style="font-size:24px; margin-top:6px;">–</div>
-                  </div>
-                </div></div>
-                <div class="card"><div class="card-inner stack">
-                  <div class="title">弱算法/传统依赖</div>
-                  <div id="weak-grid" class="grid-tags"></div>
-                </div></div>
-                <div class="card"><div class="card-inner stack">
-                  <div class="title">PQC 相关发现</div>
-                  <div id="pqc-grid" class="grid-tags"></div>
-                </div></div>
+            </article>
+            <article>
+              <h3 data-en="Solana address">Solana 地址</h3>
+              <div class="checks">
+                <label><input type="checkbox" data-check="sol-1" /><span data-en="The address is the Ed25519 public key. Hiding the address is not possible.">地址就是 Ed25519 公钥，无法靠“不公开地址”来隐藏。</span></label>
+                <label><input type="checkbox" data-check="sol-2" /><span data-en="Split large long-term holdings across isolated accounts.">大额长期持仓拆到相互隔离的账户。</span></label>
+                <label><input type="checkbox" data-check="sol-3" /><span data-en="Track Solana post-quantum signature work such as Winternitz Vault proposals.">关注 Solana 抗量子签名路线，例如 Winternitz Vault 等社区方案。</span></label>
               </div>
-              <div class="card"><div class="card-inner stack">
-                <div class="title">CNSA 2.0 迁移清单</div>
-                <div id="checklist-cards" class="stack"></div>
-              </div></div>
-              <div id="repo-result" class="card"><div class="card-inner stack"></div></div>
-              <div class="banner">说明：GitHub 扫描受 API 速率与文件大小限制。建议配合离线分析与 CI CBOM 产出。</div>
-            </div>
+            </article>
+            <article>
+              <h3 data-en="Domain or repository still on RSA / ECC">域名 / 代码库仍依赖 RSA 或 ECC</h3>
+              <div class="checks">
+                <label><input type="checkbox" data-check="pqc-1" /><span data-en="Download the CycloneDX 1.6 CBOM from the GitHub tab.">在 GitHub 标签页下载 CycloneDX 1.6 CBOM。</span></label>
+                <label><input type="checkbox" data-check="pqc-2" /><span data-en="Order work P0, then P1, then P2, following NIST and CNSA 2.0.">按 P0、P1、P2 排序，对照 NIST 与 CNSA 2.0。</span></label>
+                <label><input type="checkbox" data-check="pqc-3" /><span data-en="Plan a hybrid TLS key exchange such as X25519MLKEM768, and replace MD5, SHA-1, and RSA-2048 dependencies.">规划混合 TLS 密钥交换（如 X25519MLKEM768），并替换 MD5、SHA-1 和 RSA-2048 依赖。</span></label>
+              </div>
+            </article>
           </div>
         </div>
       </section>
-      </div>
-      <aside class="history-rail card" id="history-rail">
-        <div class="card-inner stack">
-          <div class="history-head">
-            <div>
-              <div class="title" id="history-title">扫描历史</div>
-              <div class="subtitle" id="history-sub">仅保存在这台浏览器 · 新加坡时间</div>
-            </div>
-            <button id="history-clear" class="btn ghost" type="button">清空</button>
-          </div>
-          <input id="history-search" class="input" placeholder="搜索地址、域名或仓库" />
-          <div class="chips" id="history-filters">
-            <button type="button" class="chip active" data-hfilter="all">全部</button>
-            <button type="button" class="chip" data-hfilter="chain">链上</button>
-            <button type="button" class="chip" data-hfilter="domain">域名</button>
-            <button type="button" class="chip" data-hfilter="github">仓库</button>
-          </div>
-          <div id="history-list" class="history-list"></div>
-        </div>
-      </aside>
-      </div>
     </main>
 
-    <!-- Share Modal -->
-    <div class="modal-backdrop" id="share-modal">
-      <div class="modal">
-        <div class="modal-header">
-          <div class="title">生成分享卡片</div>
-          <button id="close-share" class="btn ghost">关闭</button>
-        </div>
-        <div class="modal-body stack">
-          <div class="share-card" id="share-card"></div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button id="copy-share" class="btn">复制文字摘要</button>
-          </div>
+    <footer class="site">
+      <div class="wrap" data-en="Public data only. Results are a self-check, not a custody or audit attestation.">只使用公开数据。结果是自查，不是托管证明，也不是审计结论。</div>
+    </footer>
+
+    <div class="modal-back" id="share-modal">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="share-title">
+        <header>
+          <strong id="share-title" data-en="Share card">分享卡片</strong>
+          <button type="button" class="ghost" id="close-share" data-en="Close">关闭</button>
+        </header>
+        <div class="body stack">
+          <div class="report" id="share-card"></div>
+          <button type="button" class="primary" id="copy-share" data-en="Copy text summary">复制文字摘要</button>
         </div>
       </div>
     </div>
-
     <div class="toasts" id="toasts"></div>
-
-    <script type="module" src="/app.js?v=history2"></script>
+    <script type="module" src="/app.js?v=swiss1"></script>
   </body>
 </html>
-

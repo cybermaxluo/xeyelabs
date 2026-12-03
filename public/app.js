@@ -12,109 +12,490 @@ import {
   writeHistory,
 } from "./history.js";
 
-const $ = (s, el = document) => el.querySelector(s);
-const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
-const T = {
+const COPY = {
   zh: {
-    tab1: "链上公钥暴露自查",
-    tab2: "域名 & 代码库 CBOM 盘点",
-    inputPlaceholder: "0x..., bc1q..., 1..., 3..., bc1p..., 或 Solana 地址（每行一个）",
-    clear: "清空",
-    scan: "开始检测",
-    share: "生成分享卡片",
-    total: "全部",
-    exposed: "已暴露",
-    protected: "安全",
-    contract: "合约/多签",
-    copied: "已复制",
-    copyFailed: "复制失败",
-    invalid: "格式错误",
-    demoBatch: "批量示例",
-    domainCheck: "检查域名",
-    repoScan: "扫描仓库",
-    downloadCdx: "下载 CycloneDX 1.6",
-    copyJson: "复制 JSON",
-    scopeBanner1: "说明：workerd 侧进行 CT/元数据轻量查询；可选的 ML‑KEM 深度 TLS 探针保持接口不变。",
-    scopeBanner2: "说明：GitHub 扫描受 API 速率与文件大小限制。建议配合离线分析与 CI CBOM 产出。",
+    theme: "深色", themeBack: "浅色", clear: "清空", confirm: "确认清空",
+    scan: "开始检测", scanning: "查询公开节点…", copied: "已复制", copyFail: "复制失败",
+    saved: "已写入扫描历史", replay: "正在回看，未重新请求", rescan: "重新扫描",
+    first: "这是该查询的第一次记录。", same: "与上次相同查询相比，结论没有变化。",
+    emptyHist: "还没有记录。完成一次检测后会出现在这里。",
+    emptyRes: "还没有结果。粘贴地址或点示例，然后开始检测。",
+    filterEmpty: "这个筛选下没有地址。",
+    invalid: "格式无法识别", dropped: "有无法识别的行，已跳过。",
+    needAddr: "请先输入可识别的地址。", needDomain: "请输入域名。", needRepo: "请输入 owner/repo。",
+    noCbom: "还没有 CBOM。", downloaded: "已开始下载",
+    histCleared: "历史已清空", upstream: "上游暂时不可用或被限流。请稍后再试。",
+    why: "这是什么意思", next: "接下来可以做",
+    open: "展开",
+    cols: ["地址", "网络", "结论", "余额 / 备注", ""],
+    algCols: ["类别", "算法或位置", "说明"],
+    kinds: { chain: "链上", domain: "域名", github: "仓库" },
+    stats: (s) => `${s.total || 0} 个 · 暴露 ${s.exposed || 0} · 安全 ${s.protected || 0}`,
+    scoreLine: (n) => `准备度 ${n}`,
+    names: { exposed: "暴露", protected: "安全", contract: "合约", total: "数量", score: "分数" },
+    demo: "批量示例",
+    shareTitle: "公钥暴露自查",
+    ct: (n) => `CT 日志条目 ${n}。workerd 读到的是公开日志，不是原始 ClientHello。`,
+    branch: (b, n) => `默认分支 ${b} · 已读文件 ${n}`,
   },
   en: {
-    tab1: "On-Chain Public-Key Exposure",
-    tab2: "Domain & Repo CBOM / PQC",
-    inputPlaceholder: "0x..., bc1q..., 1..., 3..., bc1p..., or Solana address (one per line)",
-    clear: "Clear",
-    scan: "Scan",
-    share: "Share Card",
-    total: "All",
-    exposed: "Exposed",
-    protected: "Protected",
-    contract: "Contract/Multisig",
-    copied: "Copied",
-    copyFailed: "Copy failed",
-    invalid: "Invalid",
-    demoBatch: "Batch Demo",
-    domainCheck: "Check Domain",
-    repoScan: "Scan Repo",
-    downloadCdx: "Download CycloneDX 1.6",
-    copyJson: "Copy JSON",
-    scopeBanner1: "Note: workerd does CT/metadata checks; optional ML‑KEM deep TLS probe keeps API stable.",
-    scopeBanner2: "Note: GitHub scan is limited by API rate and file size. Consider CI CBOM as well.",
-  }
+    theme: "Dark", themeBack: "Light", clear: "Clear", confirm: "Confirm clear",
+    scan: "Scan", scanning: "Querying public nodes…", copied: "Copied", copyFail: "Copy failed",
+    saved: "Saved to history", replay: "Replay only, no new request", rescan: "Scan again",
+    first: "First record for this query.", same: "Unchanged versus the previous scan of this query.",
+    emptyHist: "No scans yet. A finished check will show up here.",
+    emptyRes: "No results yet. Paste an address or use a demo, then scan.",
+    filterEmpty: "Nothing in this filter.",
+    invalid: "Unrecognized", dropped: "Unrecognized lines were skipped.",
+    needAddr: "Enter at least one recognized address.", needDomain: "Enter a domain.", needRepo: "Enter owner/repo.",
+    noCbom: "No CBOM yet.", downloaded: "Download started",
+    histCleared: "History cleared", upstream: "The upstream API is unavailable or rate-limited.",
+    why: "What this means", next: "What to do",
+    open: "Details",
+    cols: ["Address", "Network", "Verdict", "Balance / note", ""],
+    algCols: ["Class", "Algorithm or path", "Note"],
+    kinds: { chain: "On-chain", domain: "Domain", github: "Repo" },
+    stats: (s) => `${s.total || 0} · exposed ${s.exposed || 0} · safe ${s.protected || 0}`,
+    scoreLine: (n) => `Readiness ${n}`,
+    names: { exposed: "exposed", protected: "safe", contract: "contracts", total: "count", score: "score" },
+    demo: "Batch",
+    shareTitle: "Public-key exposure check",
+    ct: (n) => `${n} CT log entries. workerd read public logs, not a raw ClientHello.`,
+    branch: (b, n) => `Default branch ${b} · files read ${n}`,
+  },
 };
 
-let lang = (new URL(location.href).searchParams.get("lang")) || localStorage.getItem("lang") || "zh";
-function setLang(l) {
-  lang = l;
-  localStorage.setItem("lang", l);
-  $("#lang-zh").classList.toggle("active", l === "zh");
-  $("#lang-en").classList.toggle("active", l === "en");
-  $("#tab1").textContent = T[l].tab1;
-  $("#tab2").textContent = T[l].tab2;
-  $("#addr-input").placeholder = T[l].inputPlaceholder;
-  $("#clear-addrs").textContent = T[l].clear;
-  $("#check-btn").textContent = T[l].scan;
-  $("#gen-share").textContent = T[l].share;
-  $$("#kpis .kpi .lbl")[0].textContent = T[l].total;
-  $$("#kpis .kpi .lbl")[1].textContent = T[l].exposed;
-  $$("#kpis .kpi .lbl")[2].textContent = T[l].protected;
-  $$("#kpis .kpi .lbl")[3].textContent = T[l].contract;
-  $("#history-title").textContent = l === "zh" ? "扫描历史" : "Scan history";
-  $("#history-sub").textContent = l === "zh" ? "仅保存在这台浏览器 · 新加坡时间" : "Stored only in this browser · Singapore time";
-  $("#history-clear").textContent = l === "zh" ? "清空" : "Clear";
-  $("#history-search").placeholder = l === "zh" ? "搜索地址、域名或仓库" : "Search address, domain, or repo";
-  $$("#history-filters [data-hfilter]").forEach((btn) => {
-    const k = btn.getAttribute("data-hfilter");
-    const map = l === "zh"
-      ? { all: "全部", chain: "链上", domain: "域名", github: "仓库" }
-      : { all: "All", chain: "On-chain", domain: "Domain", github: "Repo" };
-    btn.textContent = map[k];
-  });
-  try { renderHistory(); } catch { /* history store initializes just below the first language paint */ }
-}
-$("#lang-zh").onclick = () => { setLang("zh"); updateUrlLang("zh"); };
-$("#lang-en").onclick = () => { setLang("en"); updateUrlLang("en"); };
-function updateUrlLang(l) { const u = new URL(location.href); u.searchParams.set("lang", l); history.replaceState({}, "", u.toString()); }
-setLang(lang);
+const VERDICT = {
+  zh: {
+    EXPOSED_BY_DESIGN: "按设计公开",
+    EXPOSED_SPENT: "已暴露",
+    PROTECTED_HASH_ONLY: "仅哈希",
+    CONTRACT_CHECK_OWNERS: "合约 / 多签",
+    NO_ACTIVITY: "无活动",
+  },
+  en: {
+    EXPOSED_BY_DESIGN: "Exposed by design",
+    EXPOSED_SPENT: "Exposed",
+    PROTECTED_HASH_ONLY: "Hash only",
+    CONTRACT_CHECK_OWNERS: "Contract",
+    NO_ACTIVITY: "No activity",
+  },
+};
 
-// Tabs
-$("#tab1").onclick = () => { $("#panel1").style.display = ""; $("#panel2").style.display = "none"; $("#tab1").classList.add("active"); $("#tab2").classList.remove("active"); };
-$("#tab2").onclick = () => { $("#panel2").style.display = ""; $("#panel1").style.display = "none"; $("#tab2").classList.add("active"); $("#tab1").classList.remove("active"); };
+const WHY = {
+  zh: {
+    btc_taproot: "bc1p 是 Taproot。调整后的公钥直接记在链上，不需要先花出。",
+    btc_spent: "这个地址已经花出过 UTXO。花费时的签名公开了 secp256k1 公钥。",
+    btc_hash: "只收到过币，还没有花出。链上目前是公钥哈希，不是公钥本身。第一次签名会改变这一点。",
+    btc_none: "公开浏览器上看不到入账或花费。不能据此声称密钥安全，只能说明还没有链上活动。",
+    evm_spent: "至少一条 EVM 链上的 nonce 大于 0。一次 secp256k1 签名会在全部 EVM 链上暴露同一把公钥。",
+    evm_hash: "六条链的 nonce 都是 0，也没有合约字节码。地址看起来还没广播过交易。链下 Permit 仍然可能已经签过。",
+    contract: "eth_getCode 不是空的。合约没有私钥，风险在 Owner 和签名者的 EOA 上。",
+    sol: "Solana 地址就是 Ed25519 公钥，按设计公开。",
+  },
+  en: {
+    btc_taproot: "bc1p is Taproot. The tweaked public key is on-chain without a prior spend.",
+    btc_spent: "This address has spent a UTXO. That signature published the secp256k1 public key.",
+    btc_hash: "Coins were received and never spent. The chain currently has a hash, not the raw key. The first signature changes that.",
+    btc_none: "Explorers show no funding and no spend. That is absence of activity, not a proof the key is safe.",
+    evm_spent: "Nonce is above zero on at least one EVM chain. One secp256k1 signature exposes that key on every EVM chain.",
+    evm_hash: "Nonce is zero on all six chains and there is no contract code. No broadcast transaction is visible. An off-chain Permit can still exist.",
+    contract: "eth_getCode is not empty. The contract has no private key. Risk sits with the owner EOAs.",
+    sol: "A Solana address is the Ed25519 public key.",
+  },
+};
 
-// Subtabs
-$("#sub1").onclick = () => { $("#subpanel1").style.display = ""; $("#subpanel2").style.display = "none"; $("#sub1").classList.add("active"); $("#sub2").classList.remove("active"); renderDomainChips(); };
-$("#sub2").onclick = () => { $("#subpanel2").style.display = ""; $("#subpanel1").style.display = "none"; $("#sub2").classList.add("active"); $("#sub1").classList.remove("active"); renderRepoChips(); };
+const NEXT = {
+  zh: {
+    btc_taproot: ["新建从未花出的 bc1q 冷地址。", "一次性转入，找零不要回到这个 bc1p。", "不要继续用这把密钥签名。"],
+    btc_spent: ["停用这个已花费地址。", "新建 bc1q，一次性转入，不复用找零。", "以后每个收款地址只用一次。"],
+    evm_spent: ["新建从未发过交易的接收地址，或迁到多签。", "日常签名用单独的热钱包。", "不要从冷地址签 Permit。"],
+    contract: ["列出 Safe / 合约的全部 Owner。", "把 Owner 地址贴进本工具再查。", "换掉已经暴露的签名者。"],
+    sol: ["接受公钥已经公开这一事实。", "大额持仓拆到隔离账户。", "关注 Winternitz Vault 一类抗量子方案。"],
+    hash: ["在第一次花费前，哈希仍多挡一层。", "不要为了授权去链下签名。", "大额资金可迁到新的未花费地址。"],
+    none: ["如果这是冷地址，保持零交易。", "不要为了“试一次”去签名。", "收款可以继续，花费会改变结论。"],
+  },
+  en: {
+    btc_taproot: ["Create a never-spent bc1q cold address.", "Move funds once. Do not send change back to this bc1p.", "Stop signing with this key."],
+    btc_spent: ["Retire the spent address.", "Use a new bc1q and do not reuse change.", "Use each receive address once."],
+    evm_spent: ["Create a never-sent receive address, or move to a multisig.", "Use a separate hot wallet for daily signatures.", "Do not sign Permits from the cold address."],
+    contract: ["List every owner of the Safe or contract.", "Paste those owners into this tool.", "Replace signers that are already exposed."],
+    sol: ["Treat the public key as already public.", "Split large holdings across isolated accounts.", "Track post-quantum vault designs such as Winternitz Vault."],
+    hash: ["Until the first spend, the hash is an extra barrier.", "Do not sign off-chain authorizations from it.", "Large balances can move to a fresh unspent address."],
+    none: ["If this is cold storage, keep the transaction count at zero.", "Do not sign just to test.", "Receiving is fine. Spending changes the verdict."],
+  },
+};
 
-// Toast
-function toast(msg) {
-  const t = document.createElement("div");
-  t.className = "toast";
-  t.textContent = msg;
-  $("#toasts").appendChild(t);
-  setTimeout(() => { t.remove(); }, 2200);
-}
+let lang = new URL(location.href).searchParams.get("lang") || localStorage.getItem("lang") || "zh";
+if (lang !== "en" && lang !== "zh") lang = "zh";
+const t = () => COPY[lang];
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function toast(msg) {
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.textContent = msg;
+  $("#toasts").appendChild(el);
+  setTimeout(() => el.remove(), 2200);
+}
+
+function applyLang() {
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  $$("[data-en]").forEach((el) => {
+    if (!el.dataset.zh) el.dataset.zh = el.textContent.trim();
+    el.textContent = lang === "en" ? el.dataset.en : el.dataset.zh;
+  });
+  $$("[data-en-placeholder]").forEach((el) => {
+    if (!el.dataset.zhPlaceholder) el.dataset.zhPlaceholder = el.getAttribute("placeholder") || "";
+    el.placeholder = lang === "en" ? el.dataset.enPlaceholder : el.dataset.zhPlaceholder;
+  });
+  $("#lang-zh").setAttribute("aria-pressed", String(lang === "zh"));
+  $("#lang-en").setAttribute("aria-pressed", String(lang === "en"));
+  const dark = document.documentElement.dataset.theme === "dark";
+  $("#theme-toggle").textContent = dark ? t().themeBack : t().theme;
+  localStorage.setItem("lang", lang);
+  renderChips();
+  renderHistory();
+  if (currentResults.length) renderResults(currentResults);
+}
+
+function setTheme(next) {
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem("theme", next);
+  $("#theme-toggle").textContent = next === "dark" ? t().themeBack : t().theme;
+}
+const savedTheme = localStorage.getItem("theme");
+if (savedTheme === "dark" || savedTheme === "light") document.documentElement.dataset.theme = savedTheme;
+$("#theme-toggle").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+$("#lang-zh").onclick = () => { lang = "zh"; applyLang(); };
+$("#lang-en").onclick = () => { lang = "en"; applyLang(); };
+
+function showTab(which) {
+  const chain = which === "chain";
+  $("#panel-chain").hidden = !chain;
+  $("#panel-pqc").hidden = chain;
+  $("#tab-chain").setAttribute("aria-selected", String(chain));
+  $("#tab-pqc").setAttribute("aria-selected", String(!chain));
+}
+$("#tab-chain").onclick = () => showTab("chain");
+$("#tab-pqc").onclick = () => showTab("pqc");
+
+function showSub(which) {
+  const domain = which === "domain";
+  $("#subpanel-domain").hidden = !domain;
+  $("#subpanel-repo").hidden = domain;
+  $("#sub-domain").setAttribute("aria-pressed", String(domain));
+  $("#sub-repo").setAttribute("aria-pressed", String(!domain));
+}
+$("#sub-domain").onclick = () => showSub("domain");
+$("#sub-repo").onclick = () => showSub("repo");
+
+function isBTC(a) { return /^(1|3|bc1q|bc1p)[a-z0-9]{20,}$/i.test(a); }
+function isEVM(a) { return /^0x[a-f0-9]{40}$/i.test(a); }
+function isSOL(a) { return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a); }
+function btcKind(a) {
+  if (/^bc1p/i.test(a)) return "BTC Taproot";
+  if (/^bc1q/i.test(a)) return "BTC SegWit";
+  if (/^1/.test(a)) return "BTC P2PKH";
+  if (/^3/.test(a)) return "BTC P2SH";
+  return "BTC";
+}
+function splitLines(text) {
+  return text.split(/\r?\n/).map((x) => x.trim()).filter(Boolean).slice(0, 25);
+}
+function recognized(lines) {
+  return lines.filter((v) => isBTC(v) || isEVM(v) || isSOL(v));
+}
+
+const DEMOS = () => [
+  { label: "BTC Taproot", value: "bc1p5cyxnuxmeuwuvkwfem96lxxss9mds5t9w3xv2s" },
+  { label: "BTC SegWit", value: "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh" },
+  { label: "EVM", value: "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+  { label: "Solana", value: "So11111111111111111111111111111111111111112" },
+  { label: t().demo, value: "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh\n0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045\nSo11111111111111111111111111111111111111112" },
+];
+const DOMAIN_DEMOS = ["cloudflare.com", "github.com", "vercel.com"];
+const REPO_DEMOS = ["expressjs/express", "open-quantum-safe/liboqs"];
+
+function renderChips() {
+  const box = $("#addr-chips");
+  box.innerHTML = "";
+  DEMOS().forEach((demo) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.textContent = demo.label;
+    b.onclick = () => {
+      $("#addr-input").value = demo.value;
+      $("#addr-input").dispatchEvent(new Event("input"));
+      $("#addr-input").focus();
+    };
+    box.appendChild(b);
+  });
+  fillChipRow($("#domain-chips"), DOMAIN_DEMOS, (v) => { $("#domain-input").value = v; });
+  fillChipRow($("#repo-chips"), REPO_DEMOS, (v) => { $("#repo-input").value = v; });
+}
+function fillChipRow(box, values, onClick) {
+  box.innerHTML = "";
+  values.forEach((v) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.textContent = v;
+    b.onclick = () => onClick(v);
+    box.appendChild(b);
+  });
+}
+
+$("#addr-input").addEventListener("input", () => {
+  const lines = splitLines($("#addr-input").value);
+  $("#addr-counter").textContent = `${lines.length} / 25`;
+  const det = $("#detected");
+  det.innerHTML = "";
+  lines.forEach((v, i) => {
+    let label = t().invalid;
+    let cls = "warn";
+    if (isBTC(v)) { label = btcKind(v); cls = /Taproot/.test(label) ? "bad" : ""; }
+    else if (isEVM(v)) { label = "EVM"; cls = ""; }
+    else if (isSOL(v)) { label = "Solana"; cls = "bad"; }
+    const row = document.createElement("div");
+    row.className = "detect-line";
+    row.innerHTML = `<span>${i + 1}. ${esc(v)}</span><span class="badge ${cls}">${esc(label)}</span>`;
+    det.appendChild(row);
+  });
+});
+$("#clear-addrs").onclick = () => {
+  $("#addr-input").value = "";
+  $("#addr-input").dispatchEvent(new Event("input"));
+};
+document.addEventListener("keydown", (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+    const active = document.activeElement;
+    if (active === $("#addr-input") || active === $("#domain-input") || active === $("#repo-input") || active === document.body) {
+      if (!$("#panel-chain").hidden) $("#check-btn").click();
+      else if (!$("#subpanel-domain").hidden) $("#domain-btn").click();
+      else $("#repo-btn").click();
+    }
+  }
+});
+
+let currentResults = [];
+let currentFilter = "all";
+let currentEntry = null;
+
+function category(r) {
+  if (r.verdict === "CONTRACT_CHECK_OWNERS") return "contract";
+  if (r.verdict === "EXPOSED_BY_DESIGN" || r.verdict === "EXPOSED_SPENT") return "exposed";
+  return "protected";
+}
+function badgeClass(r) {
+  const c = category(r);
+  if (c === "exposed") return "bad";
+  if (c === "contract") return "warn";
+  return "ok";
+}
+function whyKey(r) {
+  if (r.chain === "sol") return "sol";
+  if (r.chain === "btc" && r.verdict === "EXPOSED_BY_DESIGN") return "btc_taproot";
+  if (r.chain === "btc" && r.verdict === "EXPOSED_SPENT") return "btc_spent";
+  if (r.chain === "btc" && r.verdict === "PROTECTED_HASH_ONLY") return "btc_hash";
+  if (r.chain === "btc") return "btc_none";
+  if (r.verdict === "CONTRACT_CHECK_OWNERS") return "contract";
+  if (r.verdict === "EXPOSED_SPENT" || r.verdict === "EXPOSED_BY_DESIGN") return "evm_spent";
+  if (r.verdict === "NO_ACTIVITY") return "none";
+  return "evm_hash";
+}
+function nextKey(r) {
+  const w = whyKey(r);
+  if (w === "btc_taproot" || w === "btc_spent" || w === "evm_spent" || w === "contract" || w === "sol") return w === "evm_spent" ? "evm_spent" : w;
+  if (w === "btc_none" || w === "none") return "none";
+  return "hash";
+}
+function chainLabel(r) {
+  if (r.chain === "btc") return /^bc1p/i.test(r.address) ? "BTC Taproot" : /^bc1q/i.test(r.address) ? "BTC SegWit" : "Bitcoin";
+  if (r.chain === "sol") return "Solana";
+  return "EVM";
+}
+function noteFor(r) {
+  if (r.chain === "btc" && r.confirmedBtc != null) return `${Number(r.confirmedBtc).toFixed(8)} BTC`;
+  if (r.chain === "evm") return "6 chains";
+  return "Ed25519";
+}
+function formatEth(hex) {
+  try {
+    if (!hex || hex === "0x") return "0";
+    const v = BigInt(hex);
+    const base = 10n ** 18n;
+    const whole = v / base;
+    const frac = (v % base).toString().padStart(18, "0").slice(0, 4);
+    return `${whole}.${frac}`;
+  } catch {
+    return "–";
+  }
+}
+function checkState() {
+  try { return JSON.parse(localStorage.getItem("pqc.checks.v1") || "{}"); } catch { return {}; }
+}
+function setCheck(id, on) {
+  const all = checkState();
+  all[id] = on;
+  localStorage.setItem("pqc.checks.v1", JSON.stringify(all));
+}
+
+function renderResults(results) {
+  currentResults = results.slice();
+  const totals = chainStats(results);
+  $("#k-total").textContent = String(totals.total);
+  $("#k-exposed").textContent = String(totals.exposed);
+  $("#k-protected").textContent = String(totals.protected);
+  $("#k-contracts").textContent = String(totals.contract);
+  const wrap = $("#addr-result");
+  const filtered = currentFilter === "all" ? results : results.filter((r) => category(r) === currentFilter);
+  if (!results.length) {
+    wrap.innerHTML = `<div class="empty"><strong>${esc(t().emptyRes)}</strong></div>`;
+    return;
+  }
+  if (!filtered.length) {
+    wrap.innerHTML = `<div class="empty">${esc(t().filterEmpty)}</div>`;
+    return;
+  }
+  const head = t().cols.map((c) => `<span>${esc(c)}</span>`).join("");
+  wrap.innerHTML = `<div class="rtable"><div class="rhead">${head}</div>${filtered.map((r, i) => rowHtml(r, i)).join("")}</div>`;
+  $$(".rrow", wrap).forEach((btn) => {
+    btn.onclick = () => {
+      const detail = btn.nextElementSibling;
+      const open = detail.classList.toggle("open");
+      btn.setAttribute("aria-expanded", String(open));
+    };
+  });
+  $$("[data-copy]", wrap).forEach((btn) => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      navigator.clipboard.writeText(btn.getAttribute("data-copy") || "").then(() => toast(t().copied)).catch(() => toast(t().copyFail));
+    };
+  });
+  $$("[data-step]", wrap).forEach((box) => {
+    const saved = checkState();
+    box.checked = Boolean(saved[box.dataset.step]);
+    box.onchange = () => setCheck(box.dataset.step, box.checked);
+  });
+}
+function rowHtml(r, i) {
+  const label = VERDICT[lang][r.verdict] || r.verdict;
+  const why = WHY[lang][whyKey(r)] || "";
+  const steps = NEXT[lang][nextKey(r)] || [];
+  const stepHtml = steps.map((step, n) => {
+    const id = `${r.address}:${n}`;
+    return `<label><input type="checkbox" data-step="${esc(id)}" /><span>${esc(step)}</span></label>`;
+  }).join("");
+  const detail = r.chain === "evm" ? evmTable(r) : btcOrSol(r);
+  return `<button type="button" class="rrow" aria-expanded="false">
+      <span class="addr" title="${esc(r.address)}">${esc(r.address)}</span>
+      <span class="net">${esc(chainLabel(r))}</span>
+      <span><span class="badge ${badgeClass(r)}">${esc(label)}</span></span>
+      <span class="bal num">${esc(noteFor(r))}</span>
+      <span class="x" data-copy="${esc(r.address)}" title="${esc(t().copied)}">⧉</span>
+    </button>
+    <div class="detail">
+      <p class="why"><strong>${esc(t().why)}</strong><br />${esc(why)}</p>
+      ${detail}
+      <div><strong>${esc(t().next)}</strong><div class="checks">${stepHtml}</div></div>
+    </div>`;
+}
+function evmTable(r) {
+  const names = ["ethereum", "base", "arbitrum", "optimism", "polygon", "bsc"];
+  const rows = names.map((name) => {
+    const info = (r.evmDetails || []).find((x) => x.chain === name) || {};
+    const delegated = typeof info.code === "string" && info.code.toLowerCase().startsWith("0xef0100");
+    const code = info.error ? info.error : delegated ? "EIP-7702" : info.code && info.code !== "0x" ? "contract" : "0x";
+    const nonce = typeof info.nonce === "number" ? String(info.nonce) : "–";
+    const bal = info.balance ? formatEth(info.balance) : "–";
+    return `<tr><td>${esc(name)}</td><td class="num">${esc(nonce)}</td><td class="num">${esc(code)}</td><td class="num">${esc(bal)}</td></tr>`;
+  }).join("");
+  return `<table class="mini"><thead><tr><th>Chain</th><th>nonce</th><th>code</th><th>ETH-equiv</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+function btcOrSol(r) {
+  if (r.chain === "btc") {
+    return `<table class="mini"><tbody><tr><td>confirmed</td><td class="num">${esc(r.confirmedBtc != null ? Number(r.confirmedBtc).toFixed(8) : "–")} BTC</td></tr><tr><td>verdict</td><td class="num">${esc(r.verdict)}</td></tr></tbody></table>`;
+  }
+  return `<table class="mini"><tbody><tr><td>curve</td><td class="num">Ed25519</td></tr><tr><td>verdict</td><td class="num">${esc(r.verdict)}</td></tr></tbody></table>`;
+}
+
+$("#kpis").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-filter]");
+  if (!btn) return;
+  currentFilter = btn.dataset.filter;
+  $$("#kpis .kpi").forEach((k) => k.setAttribute("aria-pressed", String(k === btn)));
+  renderResults(currentResults);
+});
+
+function skeletons(n) {
+  $("#addr-result").innerHTML = Array.from({ length: Math.min(n, 4) }, () => `<div class="skel"></div>`).join("");
+}
+
+$("#check-btn").onclick = async () => {
+  const lines = splitLines($("#addr-input").value);
+  const ok = recognized(lines);
+  if (!ok.length) { toast(t().needAddr); return; }
+  if (ok.length !== lines.length) toast(t().dropped);
+  const btn = $("#check-btn");
+  btn.disabled = true;
+  btn.textContent = t().scanning;
+  $("#scan-progress").classList.add("on");
+  skeletons(ok.length);
+  try {
+    const res = await fetch(`/api/check?lang=${lang}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ addresses: ok }),
+    });
+    const data = await res.json();
+    if (!res.ok || data.error) {
+      $("#addr-result").innerHTML = `<div class="empty">${esc(data.message || data.error || t().upstream)}</div>`;
+      return;
+    }
+    const results = data.results || [];
+    renderResults(results);
+    const entry = recordHistory({
+      kind: "chain",
+      title: chainTitle(ok),
+      query: ok.join("\n"),
+      stats: chainStats(results),
+      payload: { results },
+    });
+    showBanner(entry, true);
+    toast(t().saved);
+  } catch {
+    $("#addr-result").innerHTML = `<div class="empty">${esc(t().upstream)}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = t().scan;
+    $("#scan-progress").classList.remove("on");
+  }
+};
+
+function showBanner(entry, live) {
+  currentEntry = entry;
+  const prev = findPreviousSameQuery(historyItems, entry);
+  const changes = diffStats(prev?.stats, entry.stats);
+  const delta = !prev ? t().first : changes.length
+    ? changes.map((c) => `${t().names[c.key] || c.key} ${c.from} → ${c.to}`).join(" · ")
+    : t().same;
+  const time = formatScanTime(entry.at, lang);
+  const banner = $("#result-banner");
+  banner.hidden = false;
+  banner.innerHTML = `<div><strong>${esc(live ? t().saved : t().replay)}</strong> · ${esc(time.abs)}<p>${esc(delta)}</p></div><button type="button" class="ghost" id="rescan-history">${esc(t().rescan)}</button>`;
+  $("#rescan-history").onclick = () => {
+    $("#addr-input").value = entry.query;
+    $("#addr-input").dispatchEvent(new Event("input"));
+    showTab("chain");
+    $("#check-btn").click();
+  };
 }
 
 let historyItems = readHistory(localStorage);
@@ -123,14 +504,12 @@ let historyFilter = "all";
 let historyQuery = "";
 
 function persistHistory() {
-  try {
-    historyItems = writeHistory(localStorage, historyItems);
-  } catch {
+  try { historyItems = writeHistory(localStorage, historyItems); }
+  catch {
     historyItems = historyItems.slice(0, 8);
-    try { writeHistory(localStorage, historyItems); } catch { /* ignore quota */ }
+    try { writeHistory(localStorage, historyItems); } catch { /* quota */ }
   }
 }
-
 function recordHistory(partial) {
   const entry = createEntry(partial);
   historyItems = upsertHistory(historyItems, entry);
@@ -139,74 +518,30 @@ function recordHistory(partial) {
   renderHistory();
   return entry;
 }
-
-function kindLabel(kind) {
-  const map = lang === "zh"
-    ? { chain: "链上", domain: "域名", github: "仓库" }
-    : { chain: "On-chain", domain: "Domain", github: "Repo" };
-  return map[kind] || kind;
-}
-
-function statLine(item) {
-  const s = item.stats || {};
-  if (item.kind === "chain") {
-    return lang === "zh"
-      ? `${s.total || 0} 个 · 暴露 ${s.exposed || 0} · 安全 ${s.protected || 0}`
-      : `${s.total || 0} · exposed ${s.exposed || 0} · safe ${s.protected || 0}`;
-  }
-  if (typeof s.score === "number") return lang === "zh" ? `准备度 ${s.score}` : `Readiness ${s.score}`;
-  return "";
-}
-
 function renderHistory() {
   const list = $("#history-list");
   const filtered = historyItems.filter((item) => (historyFilter === "all" || item.kind === historyFilter) && matchesHistoryQuery(item, historyQuery));
   if (!filtered.length) {
-    list.innerHTML = `<div class="history-empty"><div class="title">${lang === "zh" ? "还没有扫描记录" : "No scans yet"}</div><div class="subtitle">${lang === "zh" ? "完成一次链上、域名或仓库检测后，会出现在这里。可以回看，不会再次请求上游。记录不会离开这台浏览器。" : "A chain, domain, or repo scan will land here. Reopening it does not call upstream again. Nothing leaves this browser."}</div></div>`;
+    list.innerHTML = `<div class="empty">${esc(t().emptyHist)}</div>`;
     return;
   }
   list.innerHTML = filtered.map((item) => {
     const time = formatScanTime(item.at, lang);
-    return `<div class="history-item ${item.id === activeHistoryId ? "active" : ""}" data-hid="${esc(item.id)}" role="button" tabindex="0">
-      <div class="row"><span class="pill ${item.kind === "chain" ? "info" : item.kind === "domain" ? "safe" : "warn"}">${kindLabel(item.kind)}</span></div>
-      <div class="when" title="${esc(time.abs)}">${esc(time.rel)} · ${esc(time.abs)}</div>
-      <div class="q mono" title="${esc(item.query)}">${esc(item.title)}</div>
-      <div class="meta"><span class="subtitle">${esc(statLine(item))}</span><span class="icon-btn" data-del="${esc(item.id)}" title="${lang === "zh" ? "删除" : "Delete"}">✕</span></div>
+    const stat = item.kind === "chain" ? t().stats(item.stats || {}) : t().scoreLine(item.stats?.score ?? "–");
+    return `<div class="hitem ${item.id === activeHistoryId ? "active" : ""}" data-hid="${esc(item.id)}" role="button" tabindex="0">
+      <span class="badge">${esc(t().kinds[item.kind] || item.kind)}</span>
+      <span class="when">${esc(time.rel)} · ${esc(time.abs)}</span>
+      <span class="q" title="${esc(item.query)}">${esc(item.title)}</span>
+      <span class="hmeta"><span>${esc(stat)}</span><button type="button" class="x" data-del="${esc(item.id)}">×</button></span>
     </div>`;
   }).join("");
 }
-
-function showChainBanner(entry, live) {
-  const prev = findPreviousSameQuery(historyItems, entry);
-  const changes = diffStats(prev?.stats, entry.stats);
-  const names = lang === "zh"
-    ? { exposed: "暴露", protected: "安全", contract: "合约", total: "总数", score: "分数" }
-    : { exposed: "exposed", protected: "safe", contract: "contracts", total: "total", score: "score" };
-  const delta = !prev
-    ? (lang === "zh" ? "这是该组地址的第一次记录。" : "First record for this address set.")
-    : changes.length
-      ? changes.map((c) => `${names[c.key] || c.key} ${c.from} → ${c.to}`).join(" · ")
-      : (lang === "zh" ? "与上一次相同查询相比，结论没有变化。" : "Unchanged versus the previous scan of this query.");
-  const time = formatScanTime(entry.at, lang);
-  const banner = $("#result-banner");
-  banner.style.display = "flex";
-  banner.innerHTML = `<div><div>${live ? (lang === "zh" ? "已写入扫描历史" : "Saved to scan history") : (lang === "zh" ? "正在回看历史，未重新请求链上" : "Replaying history, no new chain request")} · ${esc(time.abs)}</div><div class="delta">${esc(delta)}</div></div><button type="button" class="btn ghost" id="rescan-history">${lang === "zh" ? "重新扫描" : "Scan again"}</button>`;
-  $("#rescan-history").onclick = () => {
-    $("#addr-input").value = entry.query;
-    $("#addr-input").dispatchEvent(new Event("input"));
-    $("#check-btn").click();
-  };
-}
-
-$("#history-search").addEventListener("input", () => {
-  historyQuery = $("#history-search").value;
-  renderHistory();
-});
+$("#history-search").addEventListener("input", () => { historyQuery = $("#history-search").value; renderHistory(); });
 $("#history-filters").addEventListener("click", (e) => {
   const btn = e.target.closest("[data-hfilter]");
   if (!btn) return;
-  historyFilter = btn.getAttribute("data-hfilter");
-  $$("#history-filters .chip").forEach((x) => x.classList.toggle("active", x === btn));
+  historyFilter = btn.dataset.hfilter;
+  $$("#history-filters .chip").forEach((c) => c.setAttribute("aria-pressed", String(c === btn)));
   renderHistory();
 });
 let clearArmed = false;
@@ -214,24 +549,20 @@ $("#history-clear").onclick = () => {
   if (!historyItems.length) return;
   if (!clearArmed) {
     clearArmed = true;
-    $("#history-clear").textContent = lang === "zh" ? "确认清空" : "Confirm";
-    setTimeout(() => {
-      clearArmed = false;
-      $("#history-clear").textContent = lang === "zh" ? "清空" : "Clear";
-    }, 2500);
+    $("#history-clear").textContent = t().confirm;
+    setTimeout(() => { clearArmed = false; $("#history-clear").textContent = t().clear; }, 2500);
     return;
   }
   historyItems = [];
   activeHistoryId = null;
   persistHistory();
   renderHistory();
-  toast(lang === "zh" ? "历史已清空" : "History cleared");
+  toast(t().histCleared);
 };
 $("#history-list").addEventListener("click", (e) => {
   const del = e.target.closest("[data-del]");
   if (del) {
-    e.stopPropagation();
-    const id = del.getAttribute("data-del");
+    const id = del.dataset.del;
     historyItems = removeHistory(historyItems, id);
     if (activeHistoryId === id) activeHistoryId = null;
     persistHistory();
@@ -240,399 +571,158 @@ $("#history-list").addEventListener("click", (e) => {
   }
   const itemEl = e.target.closest("[data-hid]");
   if (!itemEl) return;
-  const item = historyItems.find((x) => x.id === itemEl.getAttribute("data-hid"));
+  const item = historyItems.find((x) => x.id === itemEl.dataset.hid);
   if (item) openHistory(item);
 });
-
 function openHistory(item) {
   activeHistoryId = item.id;
   renderHistory();
   if (item.kind === "chain") {
-    $("#tab1").click();
+    showTab("chain");
     $("#addr-input").value = item.query;
     $("#addr-input").dispatchEvent(new Event("input"));
     renderResults(item.payload?.results || []);
-    showChainBanner(item, false);
-    $("#addr-result").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    showBanner(item, false);
     return;
   }
-  $("#tab2").click();
+  showTab("pqc");
   if (item.kind === "domain") {
-    $("#sub1").click();
+    showSub("domain");
     $("#domain-input").value = item.query;
     paintDomain(item.payload || {}, false);
   } else {
-    $("#sub2").click();
+    showSub("repo");
     $("#repo-input").value = item.query;
     paintRepo(item.payload || {}, false);
   }
 }
 
-// Address helpers
-function splitLines(text) {
-  return text.split(/\r?\n/).map(x => x.trim()).filter(Boolean).slice(0,25);
+function grade(score) {
+  if (score >= 90) return { g: "A", label: lang === "zh" ? "高" : "High" };
+  if (score >= 75) return { g: "B", label: lang === "zh" ? "较好" : "Good" };
+  if (score >= 60) return { g: "C", label: lang === "zh" ? "一般" : "Fair" };
+  return { g: "D", label: lang === "zh" ? "偏低" : "Low" };
 }
-function isBTC(a){ return /^(1|3|bc1q|bc1p)[a-z0-9]{20,}$/i.test(a); }
-function isEVM(a){ return /^0x[a-f0-9]{40}$/i.test(a); }
-function isSOL(a){ return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a); }
-function btcKind(a){
-  if(/^bc1p/i.test(a)) return "BTC Taproot";
-  if(/^bc1q/i.test(a)) return "BTC SegWit";
-  if(/^1/.test(a)) return "BTC P2PKH";
-  if(/^3/.test(a)) return "BTC P2SH";
-  return "BTC";
+function setMeter(scoreId, barId, gradeId, score) {
+  const s = Math.max(0, Math.min(100, Number(score) || 0));
+  const g = grade(s);
+  $(scoreId).textContent = String(s);
+  $(barId).style.width = `${s}%`;
+  $(gradeId).textContent = `${g.g} · ${g.label}`;
 }
-
-// Demo chips
-function renderAddrChips(){
-  const chips = [
-    { label: "BTC Taproot", value: "bc1p5cyxnuxmeuwuvkwfem96lxxss9mds5t9w3xv2s" },
-    { label: "EVM Vitalik", value: "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
-    { label: "Solana", value: "So11111111111111111111111111111111111111112" },
-    { label: T[lang].demoBatch, value: "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh\n0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045\nSo11111111111111111111111111111111111111112" }
-  ];
-  const wrap = $("#addr-chips"); wrap.innerHTML = "";
-  chips.forEach(c=>{
-    const el = document.createElement("div");
-    el.className = "chip";
-    el.textContent = c.label;
-    el.onclick = () => {
-      const ta = $("#addr-input");
-      ta.value = (ta.value ? (ta.value.trim()+ "\n") : "") + c.value;
-      ta.dispatchEvent(new Event("input"));
-    };
-    wrap.appendChild(el);
-  });
-}
-renderAddrChips();
-
-// Live detection
-$("#addr-input").addEventListener("input", ()=>{
-  const vals = splitLines($("#addr-input").value);
-  $("#addr-counter").textContent = `${vals.length} / 25`;
-  const det = $("#detected");
-  det.innerHTML = "";
-  vals.forEach((v,i)=>{
-    let badge = "", cls="info";
-    if(isBTC(v)) { badge = btcKind(v); cls = /Taproot/.test(badge) ? "crit" : "info"; }
-    else if(isEVM(v)) { badge = "EVM"; cls="info"; }
-    else if(isSOL(v)) { badge = "Solana"; cls="crit"; }
-    else { badge = T[lang].invalid; cls="warn"; }
-    const row = document.createElement("div");
-    row.className = "line";
-    row.innerHTML = `<div class="mono" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${i+1}. ${v}</div><span class="pill ${cls}">${badge}</span>`;
-    det.appendChild(row);
-  });
-});
-
-// Shortcuts
-document.addEventListener("keydown",(e)=>{
-  if((e.ctrlKey || e.metaKey) && e.key === "Enter") { $("#check-btn").click(); }
-});
-$("#clear-addrs").onclick = ()=>{ $("#addr-input").value = ""; $("#addr-input").dispatchEvent(new Event("input")); };
-
-// Progress control
-let progTimer = null;
-function startProgress() {
-  const bar = $("#scan-progress");
-  let p = 0;
-  bar.style.width = "0%";
-  clearInterval(progTimer);
-  progTimer = setInterval(()=>{
-    p = Math.min(85, p + Math.random()*12);
-    bar.style.width = `${p}%`;
-  }, 250);
-}
-function finishProgress() {
-  const bar = $("#scan-progress");
-  clearInterval(progTimer);
-  bar.style.width = "100%";
-  setTimeout(()=>{ bar.style.width = "0%"; }, 800);
-}
-
-// Render skeletons
-function renderSkeletons(n) {
-  const wrap = $("#addr-result");
-  wrap.innerHTML = "";
-  for(let i=0;i<Math.max(1,n);i++){
-    const card = document.createElement("div");
-    card.className = "card";
-    card.innerHTML = `<div class="card-inner">
-      <div class="skeleton" style="height:18px; width:40%; margin-bottom:8px;"></div>
-      <div class="skeleton" style="height:12px; width:70%;"></div>
-    </div>`;
-    wrap.appendChild(card);
-  }
-}
-
-// KPI + filter
-let currentResults = [];
-let currentFilter = "all";
-$("#kpis").addEventListener("click",(e)=>{
-  const k = e.target.closest(".kpi");
-  if(!k) return;
-  $$("#kpis .kpi").forEach(x=>x.classList.remove("active"));
-  k.classList.add("active");
-  currentFilter = k.getAttribute("data-filter");
-  renderResults(currentResults);
-});
-
-function verdictCategory(r){
-  if(r.chain==="evm" && r.verdict==="CONTRACT_CHECK_OWNERS") return "contract";
-  if(r.verdict==="EXPOSED_BY_DESIGN" || r.verdict==="EXPOSED_SPENT") return "exposed";
-  return "protected";
-}
-
-function iconForChain(chain){
-  if(chain==="btc") return "₿";
-  if(chain==="evm") return "◎";
-  if(chain==="sol") return "Ｓ";
-  return "∎";
-}
-
-function renderResults(results){
-  currentResults = results.slice();
-  const wrap = $("#addr-result");
-  wrap.innerHTML = "";
-  const totals = {
-    total: results.length,
-    exposed: results.filter(r=>verdictCategory(r)==="exposed").length,
-    protected: results.filter(r=>verdictCategory(r)==="protected").length,
-    contract: results.filter(r=>verdictCategory(r)==="contract").length,
-  };
-  $("#k-total").textContent = String(totals.total);
-  $("#k-exposed").textContent = String(totals.exposed);
-  $("#k-protected").textContent = String(totals.protected);
-  $("#k-contracts").textContent = String(totals.contract);
-
-  const filtered = currentFilter==="all" ? results : results.filter(r=>verdictCategory(r)===currentFilter);
-  if (!filtered.length) {
-    wrap.innerHTML = `<div class="empty-state"><div class="title">${lang === "zh" ? "这个筛选下没有地址" : "Nothing in this filter"}</div><div class="subtitle">${lang === "zh" ? "换一个 KPI，或再扫一组地址。" : "Pick another KPI, or scan another set."}</div></div>`;
-    return;
-  }
-
-  filtered.forEach((r, idx)=>{
-    const card = document.createElement("div"); card.className = "card";
-    const riskCls = verdictCategory(r)==="exposed" ? "crit" : (verdictCategory(r)==="protected" ? "safe" : "warn");
-    const summary = document.createElement("div");
-    summary.className = "addr-row";
-    summary.innerHTML = `
-      <div class="mono" title="${r.chain}">${iconForChain(r.chain)}</div>
-      <div class="mono" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${r.address}</div>
-      <div style="display:flex; align-items:center; gap:8px;">
-        ${r.confirmedBtc!=null ? `<span class="pill info mono">${r.confirmedBtc} BTC</span>` : ""}
-        <span class="pill ${riskCls} mono">${r.verdict}</span>
-        <span class="copy pill" data-copy="${r.address}">复制</span>
-      </div>
-    `;
-    const acc = document.createElement("div");
-    acc.className = "accordion";
-    if(r.chain==="evm"){
-      const chains = ["ethereum","base","arbitrum","optimism","polygon","bsc"];
-      const m = document.createElement("div");
-      m.className = "mini-grid";
-      chains.forEach(name=>{
-        const info = (r.evmDetails||[]).find(x=>x.chain===name) || {};
-        const delegated = typeof info.code === "string" && info.code.toLowerCase().startsWith("0xef0100");
-        const val = delegated ? `7702 · nonce ${info.nonce ?? "–"}` : ((info.code && info.code!=="0x") ? "Contract" : (typeof info.nonce==="number" ? `nonce ${info.nonce}` : "–"));
-        const mini = document.createElement("div");
-        mini.className="mini";
-        mini.innerHTML = `<div class="label">${name}</div><div class="val mono">${val}</div>`;
-        m.appendChild(mini);
-      });
-      acc.appendChild(m);
-    } else {
-      const p = document.createElement("div");
-      p.className="subtitle";
-      p.textContent = "说明：展开以查看更多链级状态与迁移建议。";
-      acc.appendChild(p);
-    }
-    summary.onclick = () => { summary.classList.toggle("open"); };
-    wrap.appendChild(card);
-    card.appendChild(summary);
-    card.appendChild(acc);
-  });
-
-  // Copy
-  $$(".copy", wrap).forEach(el=>{
-    el.onclick = (e)=>{ e.stopPropagation(); const v = el.getAttribute("data-copy")||""; navigator.clipboard.writeText(v).then(()=>toast(T[lang].copied)).catch(()=>toast(T[lang].copyFailed)); };
-  });
-}
-
-// Share modal
-$("#gen-share").onclick = ()=>{
-  const modal = $("#share-modal");
-  const list = currentResults.map(r=>`${r.address} [${r.chain}] => ${r.verdict}`).join("\n");
-  $("#share-card").innerHTML = `<div class="title">链上公钥暴露自查战报</div><div class="subtitle" style="margin:6px 0 10px;">${new Date().toLocaleString()}</div><pre class="mono" style="white-space:pre-wrap;">${list}</pre>`;
-  modal.style.display = "flex";
-};
-$("#close-share").onclick = ()=>{ $("#share-modal").style.display = "none"; };
-$("#copy-share").onclick = ()=>{
-  const list = currentResults.map(r=>`${r.address} [${r.chain}] => ${r.verdict}`).join("\n");
-  navigator.clipboard.writeText(`链上公钥暴露自查（${new Date().toLocaleString()}）\n${list}`).then(()=>toast(T[lang].copied)).catch(()=>toast(T[lang].copyFailed));
-};
-
-// Scan action
-$("#check-btn").onclick = async ()=>{
-  const vals = splitLines($("#addr-input").value);
-  if(!vals.length) return;
-  startProgress();
-  renderSkeletons(vals.length);
-  try{
-    const res = await fetch(`/api/check?lang=${lang}`, { method: "POST", headers: { "content-type":"application/json" }, body: JSON.stringify({ addresses: vals }) });
-    const data = await res.json();
-    if(data.error){ $("#addr-result").innerHTML = `<div class="subtitle">${data.message||data.error}</div>`; finishProgress(); return; }
-    finishProgress();
-    const results = data.results || [];
-    renderResults(results);
-    const stats = chainStats(results);
-    const entry = recordHistory({
-      kind: "chain",
-      title: chainTitle(vals),
-      query: vals.join("\n"),
-      stats,
-      payload: { results },
-    });
-    showChainBanner(entry, true);
-    toast(lang === "zh" ? "扫描已记入历史" : "Scan saved to history");
-  } catch {
-    $("#addr-result").innerHTML = `<div class="subtitle">上游接口暂不可用，请稍后重试。</div>`;
-    finishProgress();
-  }
-};
-
-// Module 2 domain
-function renderDomainChips(){
-  const c = $("#sub-chips"); c.innerHTML = "";
-  ["cloudflare.com","github.com","vercel.com","openai.com"].forEach(d=>{
-    const el = document.createElement("div"); el.className="chip"; el.textContent=d; el.onclick=()=>{ $("#domain-input").value=d; }; c.appendChild(el);
-  });
-}
-renderDomainChips();
-
-function gradeFromScore(s){
-  if(s>=90) return { g:"A", label:"Excellent", color:"safe" };
-  if(s>=75) return { g:"B", label:"Good", color:"info" };
-  if(s>=60) return { g:"C", label:"Fair", color:"warn" };
-  return { g:"D", label:"Risk", color:"crit" };
-}
-function drawGauge(el, score, color){
-  const svg = el; svg.innerHTML="";
-  const r = 50, cx=60, cy=60, circ=2*Math.PI*r;
-  const bg = document.createElementNS("http://www.w3.org/2000/svg","circle");
-  bg.setAttribute("cx",cx); bg.setAttribute("cy",cy); bg.setAttribute("r",r); bg.setAttribute("fill","none"); bg.setAttribute("stroke","rgba(255,255,255,0.08)"); bg.setAttribute("stroke-width","10");
-  const fg = document.createElementNS("http://www.w3.org/2000/svg","circle");
-  fg.setAttribute("cx",cx); fg.setAttribute("cy",cy); fg.setAttribute("r",r); fg.setAttribute("fill","none");
-  const col = color==="safe" ? "#10B981" : color==="info" ? "#38BDF8" : color==="warn" ? "#F59E0B" : "#F43F5E";
-  fg.setAttribute("stroke", col); fg.setAttribute("stroke-width","10"); fg.setAttribute("stroke-dasharray", String(circ)); fg.setAttribute("stroke-dashoffset", String(circ*(1 - Math.max(0,Math.min(100,score))/100))); fg.setAttribute("transform","rotate(-90 60 60)");
-  const txt = document.createElementNS("http://www.w3.org/2000/svg","text");
-  txt.setAttribute("x","60"); txt.setAttribute("y","64"); txt.setAttribute("text-anchor","middle"); txt.setAttribute("fill","#fff"); txt.setAttribute("font-size","20"); txt.textContent=String(score);
-  svg.append(bg, fg, txt);
-}
-
-function domainScore(data){
-  let score = 50;
-  if((data.ctEntriesChecked||0)>0) score += 10;
-  if((data.algorithms||[]).some(a=>/ML-|Kyber|Dilithium|oqs/i.test(a.alg))) score += 30;
+function domainScore(data) {
+  let score = 40;
+  if ((data.ctEntriesChecked || 0) > 0) score += 10;
+  if ((data.algorithms || []).some((a) => /ML-|Kyber|Dilithium|oqs/i.test(a.alg || ""))) score += 35;
+  if ((data.algorithms || []).some((a) => /RSA|ECDSA|Ed25519/i.test(a.alg || ""))) score -= 15;
   return Math.max(0, Math.min(100, score));
 }
-function paintDomain(data, live){
+function paintDomain(data, live) {
   const score = typeof data.readinessScore === "number" ? data.readinessScore : domainScore(data);
-  const gr = gradeFromScore(score);
-  drawGauge($("#domain-gauge"), score, gr.color);
-  $("#domain-grade").textContent = `${score} / ${gr.g} · ${gr.label}`;
-  const algs = (data.algorithms||[]).map(a=>a.alg + (a.keyBits?`-${a.keyBits}`:""));
-  const cats = {
-    vulnerable: algs.filter(a=>/RSA|ECDSA|Ed25519/i.test(a)),
-    weak: algs.filter(a=>/MD5|SHA-1/i.test(a)),
-    pqc: algs.filter(a=>/ML-|Kyber|Dilithium|oqs/i.test(a)),
-  };
-  const grid = $("#alg-grid"); grid.innerHTML = "";
-  [["Quantum‑Vulnerable", cats.vulnerable], ["Weak/Deprecated", cats.weak], ["PQC‑Ready", cats.pqc]].forEach(([name, list])=>{
-    const line = document.createElement("div"); line.innerHTML = `<span class="pill-cat">${name}</span> ` + (list.length ? list.map(x=>`<span class="pill info mono">${esc(x)}</span>`).join(" ") : `<span class="subtitle">–</span>`);
-    grid.appendChild(line);
-  });
-  const replay = live ? "" : `<div class="subtitle">${lang === "zh" ? "来自本地历史，未重新查询 CT。" : "Opened from local history. CT was not queried again."}</div>`;
-  $("#domain-result").innerHTML = `${replay}<div class="subtitle">Notes:</div><ul class="stack">${(data.notes||[]).map(n=>`<li class="subtitle">• ${esc(n)}</li>`).join("")}</ul>`;
+  setMeter("#domain-score", "#domain-bar", "#domain-grade", score);
+  const algs = data.algorithms || [];
+  const rows = [
+    ["PQC", algs.filter((a) => /ML-|Kyber|Dilithium|oqs/i.test(a.alg || "")).map((a) => a.alg).join(", ") || "–", live ? "" : ""],
+    ["RSA / ECC", algs.filter((a) => /RSA|ECDSA|Ed25519|P-256|secp256k1/i.test(a.alg || "")).map((a) => a.alg).join(", ") || "–", ""],
+  ];
+  $("#alg-table").innerHTML = `<thead><tr>${t().algCols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+  const notes = (data.notes || []).map((n) => `<div>${esc(n)}</div>`).join("");
+  const replay = live ? "" : `<div>${esc(t().replay)}</div>`;
+  $("#domain-notes").innerHTML = `${replay}<div>${esc(t().ct(data.ctEntriesChecked || 0))}</div>${notes}`;
   return score;
 }
-$("#domain-btn").onclick = async ()=>{
+$("#domain-btn").onclick = async () => {
   const domain = $("#domain-input").value.trim();
-  if(!domain) return;
-  $("#domain-result").innerHTML = `<div class="subtitle">${lang === "zh" ? "查询中…" : "Checking…"}</div>`;
-  try{
-    const r = await fetch("/api/pqc/domain", { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify({ domain }) });
-    const data = await r.json();
-    if(data.error){ $("#domain-result").innerHTML = `<div class="subtitle">${esc(data.error)}</div>`; return; }
+  if (!domain) { toast(t().needDomain); return; }
+  $("#domain-btn").disabled = true;
+  try {
+    const res = await fetch("/api/pqc/domain", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ domain }) });
+    const data = await res.json();
+    if (!res.ok || data.error) { $("#domain-notes").textContent = data.error || t().upstream; return; }
     const score = paintDomain(data, true);
     recordHistory({ kind: "domain", title: domain, query: domain, stats: { score, total: data.ctEntriesChecked || 0 }, payload: { ...data, readinessScore: score } });
-    toast(lang === "zh" ? "域名检查已记入历史" : "Domain check saved to history");
+    toast(t().saved);
   } catch {
-    $("#domain-result").innerHTML = `<div class="subtitle">${lang === "zh" ? "查询失败。" : "Lookup failed."}</div>`;
+    $("#domain-notes").textContent = t().upstream;
+  } finally {
+    $("#domain-btn").disabled = false;
   }
 };
 
-// Module 2 repo
 let lastCbom = null;
-function renderRepoChips(){
-  const c = $("#sub-chips"); c.innerHTML = "";
-  [["expressjs/express"],["cloudflare/workers-sdk"],["open-quantum-safe/liboqs"],["zlib-ng/minizip-ng"]].forEach(([d])=>{
-    const el = document.createElement("div"); el.className="chip"; el.textContent=d; el.onclick=()=>{ $("#repo-input").value=d; }; c.appendChild(el);
-  });
-}
-
-function paintRepo(data, live){
+function paintRepo(data, live) {
   lastCbom = data.cbom || null;
-  const gr = gradeFromScore(data.readinessScore||0);
-  drawGauge($("#repo-gauge"), data.readinessScore||0, gr.color);
-  $("#repo-grade").textContent = `${data.readinessScore||0} / ${gr.g} · ${gr.label}`;
-  const wg = $("#weak-grid"); wg.innerHTML = (data.weakFindings||[]).slice(0,30).map(s=>`<span class="pill warn mono">${esc(String(s).split(" :: ")[0])}</span>`).join(" ") || `<span class="subtitle">–</span>`;
-  const pg = $("#pqc-grid"); pg.innerHTML = (data.pqcFindings||[]).slice(0,30).map(s=>`<span class="pill info mono">${esc(String(s).split(" :: ")[0])}</span>`).join(" ") || `<span class="subtitle">–</span>`;
-  const cards = $("#checklist-cards"); cards.innerHTML = "";
-  (data.checklist||[]).forEach((txt,i)=>{
-    const pri = i<2 ? "P0" : i<4 ? "P1" : "P2";
-    const col = i<2 ? "crit" : i<4 ? "warn" : "info";
-    const el = document.createElement("div");
-    el.className = "card"; el.innerHTML = `<div class="card-inner"><div class="pill ${col}">${pri}</div><div style="height:8px"></div><div>${esc(txt)}</div></div>`;
-    cards.appendChild(el);
-  });
-  const out = $("#repo-result .card-inner");
-  const replay = live ? "" : (lang === "zh" ? "来自本地历史，未重新请求 GitHub。 " : "Opened from local history. GitHub was not queried again. ");
-  out.innerHTML = `<div class="mono subtitle">${esc(replay)}默认分支: ${esc(data.defaultBranch || "–")} · 扫描文件: ${esc(data.filesScanned ?? "–")}</div>`;
+  setMeter("#repo-score", "#repo-bar", "#repo-grade", data.readinessScore || 0);
+  $("#repo-meta").textContent = `${live ? "" : `${t().replay}. `}${t().branch(data.defaultBranch || "–", data.filesScanned ?? "–")}`;
+  const weak = (data.weakFindings || []).slice(0, 40);
+  const pqc = (data.pqcFindings || []).slice(0, 40);
+  const body = [
+    ...weak.map((s) => ["RSA / ECC / weak", String(s).split(" :: ")[0], String(s).split(" :: ")[1] || ""]),
+    ...pqc.map((s) => ["PQC", String(s).split(" :: ")[0], String(s).split(" :: ")[1] || ""]),
+  ];
+  $("#finding-table").innerHTML = `<thead><tr>${t().algCols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${body.length ? body.map((r) => `<tr>${r.map((c) => `<td class="mono">${esc(c)}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="3">–</td></tr>`}</tbody>`;
+  $("#checklist").innerHTML = (data.checklist || []).map((text, i) => {
+    const pri = i < 2 ? "P0" : i < 4 ? "P1" : "P2";
+    const cls = i < 2 ? "bad" : i < 4 ? "warn" : "ok";
+    return `<div class="banner"><span class="badge ${cls}">${pri}</span><span>${esc(text)}</span></div>`;
+  }).join("");
 }
-$("#repo-btn").onclick = async ()=>{
+$("#repo-btn").onclick = async () => {
   const repo = $("#repo-input").value.trim();
-  if(!repo) return;
-  const out = $("#repo-result .card-inner"); out.innerHTML = `<div class="subtitle">${lang === "zh" ? "扫描中…" : "Scanning…"}</div>`;
-  try{
-    const r = await fetch("/api/pqc/github", { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify({ repo }) });
-    const data = await r.json();
-    if(data.error){ out.innerHTML = `<div class="subtitle">${esc(data.error)}</div>`; return; }
+  if (!repo) { toast(t().needRepo); return; }
+  $("#repo-btn").disabled = true;
+  $("#repo-meta").textContent = t().scanning;
+  try {
+    const res = await fetch("/api/pqc/github", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ repo }) });
+    const data = await res.json();
+    if (!res.ok || data.error) { $("#repo-meta").textContent = data.error || t().upstream; return; }
     paintRepo(data, true);
-    recordHistory({
-      kind: "github",
-      title: repo,
-      query: repo,
-      stats: { score: data.readinessScore || 0, total: data.filesScanned || 0 },
-      payload: data,
-    });
-    toast(lang === "zh" ? "仓库扫描已记入历史" : "Repo scan saved to history");
+    recordHistory({ kind: "github", title: repo, query: repo, stats: { score: data.readinessScore || 0, total: data.filesScanned || 0 }, payload: data });
+    toast(t().saved);
   } catch {
-    out.innerHTML = `<div class="subtitle">${lang === "zh" ? "GitHub API 暂不可用。" : "GitHub API is unavailable."}</div>`;
+    $("#repo-meta").textContent = t().upstream;
+  } finally {
+    $("#repo-btn").disabled = false;
   }
 };
-
-$("#download-cbom").onclick = ()=>{
-  if(!lastCbom){ toast("尚未生成 CBOM"); return; }
+$("#download-cbom").onclick = () => {
+  if (!lastCbom) { toast(t().noCbom); return; }
   const blob = new Blob([JSON.stringify(lastCbom, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement("a"); a.href=url; a.download="cbom.cdx.json"; a.click(); URL.revokeObjectURL(url);
-  toast("已下载");
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "cbom.cdx.json";
+  a.click();
+  URL.revokeObjectURL(url);
+  toast(t().downloaded);
 };
-$("#copy-cbom").onclick = ()=>{
-  if(!lastCbom){ toast("尚未生成 CBOM"); return; }
-  navigator.clipboard.writeText(JSON.stringify(lastCbom, null, 2)).then(()=>toast(T[lang].copied)).catch(()=>toast(T[lang].copyFailed));
+$("#copy-cbom").onclick = () => {
+  if (!lastCbom) { toast(t().noCbom); return; }
+  navigator.clipboard.writeText(JSON.stringify(lastCbom, null, 2)).then(() => toast(t().copied)).catch(() => toast(t().copyFail));
 };
 
-renderHistory();
+function summaryText() {
+  const lines = currentResults.map((r) => `${r.address} [${chainLabel(r)}] ${r.verdict}`);
+  return `${t().shareTitle}\n${lines.join("\n")}`;
+}
+$("#gen-share").onclick = () => {
+  if (!currentResults.length) { toast(t().emptyRes); return; }
+  const time = formatScanTime(Date.now(), lang);
+  $("#share-card").innerHTML = `<h3>${esc(t().shareTitle)}</h3><p class="muted">${esc(time.abs)}</p><pre>${esc(summaryText())}</pre>`;
+  $("#share-modal").classList.add("open");
+};
+$("#close-share").onclick = () => $("#share-modal").classList.remove("open");
+$("#share-modal").onclick = (e) => { if (e.target.id === "share-modal") $("#share-modal").classList.remove("open"); };
+$("#copy-share").onclick = () => {
+  navigator.clipboard.writeText(summaryText()).then(() => toast(t().copied)).catch(() => toast(t().copyFail));
+};
 
+$$("#playbook input[data-check]").forEach((box) => {
+  const saved = checkState();
+  box.checked = Boolean(saved[box.dataset.check]);
+  box.onchange = () => setCheck(box.dataset.check, box.checked);
+});
+
+applyLang();
+$("#addr-input").dispatchEvent(new Event("input"));
+renderResults([]);
