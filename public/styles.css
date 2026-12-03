@@ -313,6 +313,10 @@ table.data td.mono, .mono { font-family: var(--mono); font-variant-numeric: tabu
 .compare-grid p strong { display: block; color: var(--ink); font-size: 12px; font-weight: 600; margin-bottom: 2px; }
 .play article { border: 1px solid var(--line); border-radius: 6px; background: var(--card); padding: 14px; }
 .play h3 { margin: 0 0 8px; font-size: 15px; }
+.wallets { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.wallets li { font-size: 13px; line-height: 1.45; }
+.wallets a { text-decoration: underline; text-underline-offset: 2px; }
+.play .fine { margin: 10px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
 .modal-back { position: fixed; inset: 0; background: rgba(9,9,11,0.45); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 40; }
 .modal-back.open { display: flex; }
 .modal { width: min(560px, 100%); background: var(--card); color: var(--ink); border-radius: 8px; border: 1px solid var(--line); }
