@@ -131,6 +131,28 @@ describe("page metadata", () => {
     expect(html).not.toContain("noindex");
   });
 
+  it("points every X card at a real status URL and defaults to official embeds", () => {
+    const urls = [...html.matchAll(/data-x-url="([^"]+)"/g)].map((match) => match[1]);
+    expect(urls).toEqual([
+      "https://x.com/AnthropicAI/status/2128328091781226844",
+      "https://x.com/elonmusk/status/2128358091607642482",
+      "https://x.com/eastdakota/status/2128381823898337691",
+      "https://x.com/Cloudflare/status/2128465067951665343",
+      "https://x.com/adam3us/status/2128378072122695864",
+      "https://x.com/n1ckler/status/2128251420768166204",
+    ]);
+    const js = read("public/app.js");
+    expect(js).toContain("https://platform.twitter.com/widgets.js");
+    expect(js).toContain("createTweet");
+    expect(js).toContain('conversation: "none"');
+    expect(js).toContain("dnt: true");
+    expect(js).toContain('align: "center"');
+    expect(js).toContain('localStorage.setItem(X_PREF, xMode)');
+    expect(js).not.toContain("localStorage.setItem(X_PREF, \"embed\")");
+    expect(html).toContain('data-en="Compact cards"');
+    expect(html).toContain(">极简卡片<");
+  });
+
   it("switches the document title with the language", () => {
     const js = read("public/app.js");
     expect(html).toContain('data-title-zh="Xeye Key — 链上公钥暴露与抗量子加密检测"');

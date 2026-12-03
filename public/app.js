@@ -192,6 +192,7 @@ function setTheme(next) {
   document.documentElement.dataset.theme = next;
   localStorage.setItem("theme", next);
   $("#theme-toggle").textContent = next === "dark" ? t().themeBack : t().theme;
+  if (xMode === "embed") renderXFeed();
 }
 const savedTheme = localStorage.getItem("theme");
 if (savedTheme === "dark" || savedTheme === "light") document.documentElement.dataset.theme = savedTheme;
@@ -762,9 +763,112 @@ $$("#playbook input[data-check]").forEach((box) => {
   box.onchange = () => setCheck(box.dataset.check, box.checked);
 });
 
-let xEmbedsRequested = false;
+const X_PREF = "xeye.xfeed";
+function readXMode() {
+  try {
+    return localStorage.getItem(X_PREF) === "native" ? "native" : "embed";
+  } catch {
+    return "embed";
+  }
+}
+let xMode = readXMode();
+let xWidgetsPromise = null;
+let xRenderGen = 0;
 let feedKind = "all";
 let feedOpen = false;
+
+function tweetIdFromUrl(url) {
+  const match = String(url || "").match(/status\/(\d+)/);
+  return match ? match[1] : "";
+}
+function xTheme() {
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+}
+function loadXWidgets() {
+  if (window.twttr?.widgets?.createTweet) return Promise.resolve(window.twttr);
+  if (xWidgetsPromise) return xWidgetsPromise;
+  xWidgetsPromise = new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("timeout")), 5000);
+    const ok = () => {
+      clearTimeout(timer);
+      if (window.twttr?.widgets?.createTweet) resolve(window.twttr);
+      else reject(new Error("missing"));
+    };
+    const fail = () => {
+      clearTimeout(timer);
+      script?.remove();
+      reject(new Error("blocked"));
+    };
+    let script = document.querySelector("script[data-x-widgets]");
+    if (!script) {
+      script = document.createElement("script");
+      script.src = "https://platform.twitter.com/widgets.js";
+      script.async = true;
+      script.dataset.xWidgets = "1";
+      script.onload = ok;
+      script.onerror = fail;
+      document.body.appendChild(script);
+    } else {
+      script.addEventListener("load", ok, { once: true });
+      script.addEventListener("error", fail, { once: true });
+    }
+  }).catch((err) => {
+    xWidgetsPromise = null;
+    throw err;
+  });
+  return xWidgetsPromise;
+}
+function clearXSlot(card) {
+  card.classList.remove("x-embedded");
+  delete card.dataset.xMounting;
+  const slot = card.querySelector(".x-slot");
+  if (slot) slot.replaceChildren();
+}
+async function mountTweet(card, gen) {
+  const id = tweetIdFromUrl(card.dataset.xUrl);
+  const slot = card.querySelector(".x-slot");
+  if (!id || !slot) return;
+  const started = Date.now();
+  const remain = () => Math.max(0, 5000 - (Date.now() - started));
+  slot.replaceChildren();
+  const host = document.createElement("div");
+  slot.appendChild(host);
+  try {
+    const twttr = await Promise.race([
+      loadXWidgets(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), remain())),
+    ]);
+    if (gen !== xRenderGen || xMode !== "embed") return;
+    const rendered = await Promise.race([
+      twttr.widgets.createTweet(id, host, {
+        theme: xTheme(),
+        dnt: true,
+        conversation: "none",
+        align: "center",
+      }),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), remain())),
+    ]);
+    if (gen !== xRenderGen || xMode !== "embed") return;
+    if (!rendered) throw new Error("empty");
+    card.classList.add("x-embedded");
+  } catch {
+    if (gen === xRenderGen) clearXSlot(card);
+  }
+}
+function mountVisibleEmbeds() {
+  if (xMode !== "embed") return;
+  const gen = xRenderGen;
+  $$("#feed-list .src[data-kind='x']").forEach((card) => {
+    if (card.hidden || card.classList.contains("x-embedded") || card.dataset.xMounting === String(gen)) return;
+    card.dataset.xMounting = String(gen);
+    mountTweet(card, gen);
+  });
+}
+function renderXFeed() {
+  xRenderGen += 1;
+  $$("#feed-list .src[data-kind='x']").forEach((card) => clearXSlot(card));
+  mountVisibleEmbeds();
+}
 function applyFeedView() {
   const mobile = window.matchMedia("(max-width: 1023px)").matches;
   const cards = $$("#feed-list .src");
@@ -780,6 +884,7 @@ function applyFeedView() {
     card.hidden = fold;
     if (!fold) shown += 1;
   });
+  mountVisibleEmbeds();
   $$("#feed-filters button").forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.ff === feedKind)));
   const more = $("#feed-more");
   if (!more) return;
@@ -795,36 +900,12 @@ function applyFeedView() {
 }
 function applyFeedButton() {
   const btn = $("#load-x");
-  if (!btn || !xEmbedsRequested) return;
-  btn.setAttribute("aria-pressed", "true");
-  btn.textContent = lang === "en" ? "Embeds requested" : "已请求卡片";
-}
-function loadXEmbeds() {
-  if (xEmbedsRequested) return;
-  xEmbedsRequested = true;
-  const theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-  $$("#feed-list .src[data-kind='x']").forEach((card) => {
-    const slot = card.querySelector(".x-slot");
-    if (!slot || slot.querySelector(".twitter-tweet")) return;
-    const quote = document.createElement("blockquote");
-    quote.className = "twitter-tweet";
-    quote.setAttribute("data-dnt", "true");
-    quote.setAttribute("data-theme", theme);
-    const link = document.createElement("a");
-    link.href = card.dataset.xUrl || "";
-    quote.appendChild(link);
-    slot.appendChild(quote);
-  });
-  if (!document.querySelector("script[data-x-widgets]")) {
-    const script = document.createElement("script");
-    script.src = "https://platform.twitter.com/widgets.js";
-    script.async = true;
-    script.dataset.xWidgets = "1";
-    document.body.appendChild(script);
-  } else if (window.twttr && window.twttr.widgets) {
-    window.twttr.widgets.load();
-  }
-  applyFeedButton();
+  if (!btn) return;
+  const embed = xMode === "embed";
+  btn.setAttribute("aria-pressed", embed ? "true" : "false");
+  btn.dataset.zh = embed ? "极简卡片" : "X 原生嵌入";
+  btn.dataset.en = embed ? "Compact cards" : "Official X embeds";
+  btn.textContent = lang === "en" ? btn.dataset.en : btn.dataset.zh;
 }
 $$("#feed-filters button").forEach((btn) => {
   btn.onclick = () => {
@@ -840,7 +921,12 @@ if (feedMore) feedMore.onclick = () => {
 };
 window.addEventListener("resize", () => applyFeedView());
 const loadX = $("#load-x");
-if (loadX) loadX.onclick = loadXEmbeds;
+if (loadX) loadX.onclick = () => {
+  xMode = xMode === "embed" ? "native" : "embed";
+  try { localStorage.setItem(X_PREF, xMode); } catch { /* ignore quota */ }
+  applyFeedButton();
+  renderXFeed();
+};
 
 const navHw = $("#nav-hw");
 if (navHw) navHw.onclick = (e) => {
