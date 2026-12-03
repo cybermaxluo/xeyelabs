@@ -735,8 +735,8 @@ function applyFeedFilter(kind) {
 function applyFeedButton() {
   const btn = $("#load-x");
   if (!btn || !xEmbedsRequested) return;
-  btn.disabled = true;
-  btn.textContent = lang === "en" ? "Embeds requested" : "已请求嵌入";
+  btn.setAttribute("aria-pressed", "true");
+  btn.textContent = lang === "en" ? "Embeds requested" : "已请求卡片";
 }
 function loadXEmbeds() {
   if (xEmbedsRequested) return;
