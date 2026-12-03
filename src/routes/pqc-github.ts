@@ -79,6 +79,7 @@ export type RepoScanResult = {
   weakFindings: string[];
   pqcFindings: string[];
   readinessScore: number; // 0-100
+  checklist: string[];
   cbom: Cbom;
 };
 
@@ -140,6 +141,14 @@ export async function handleGithubScan(env: Env, input: GitHubInput): Promise<Re
   readinessScore += Math.min(40, pqcFindings.length * 4);
   readinessScore = Math.max(0, Math.min(100, readinessScore));
 
+  const checklist: string[] = [];
+  if (weakFindings.some((s) => /sha-?1/i.test(s))) checklist.push("移除 SHA-1；使用 SHA-256+/SHA-3。");
+  if (weakFindings.some((s) => /\baes-?128\b/i.test(s))) checklist.push("升级到 AES-256-GCM 或等强度方案。");
+  if (weakFindings.some((s) => /rsa[-_ ]?2048/i.test(s))) checklist.push("为长期保密性升级至 RSA-3072/4096 或椭圆曲线/PQC 过渡。");
+  if (weakFindings.some((s) => /\bed25519\b/i.test(s))) checklist.push("规划 PQC 兼容签名（例如 ML-DSA）以应对后量子风险。");
+  if (pqcFindings.length === 0) checklist.push("引入 PQC 库（如 ML-KEM/ML-DSA/Kyber/Dilithium/OQS）进行混合迁移评估。");
+  checklist.push("参考 CNSA 2.0 / NIST 指南，制定密钥轮换与协议升级计划。");
+
   function filenameFromFinding(s: string): string {
     const parts = s.split(" :: ");
     const left = parts.length > 0 ? parts[0]! : s;
@@ -166,6 +175,6 @@ export async function handleGithubScan(env: Env, input: GitHubInput): Promise<Re
     ],
   };
 
-  return { owner, repo, defaultBranch: branch, filesScanned, weakFindings, pqcFindings, readinessScore, cbom };
+  return { owner, repo, defaultBranch: branch, filesScanned, weakFindings, pqcFindings, readinessScore, checklist, cbom };
 }
 

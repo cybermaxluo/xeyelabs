@@ -32,6 +32,7 @@
         <p class="text-sm opacity-80">仅输入公开地址（最多 25 行），不连接钱包，不收集私钥/助记词。</p>
         <textarea id="addr-input" class="w-full h-40 mt-2 p-2 rounded bg-white dark:bg-gray-800 border" placeholder="0x..., bc1q..., 1..., 3..., bc1p..., Solana 地址"></textarea>
         <button id="check-btn" class="mt-2 px-4 py-2 bg-indigo-600 text-white rounded">开始检测</button>
+        <button id="share-btn" class="mt-2 ml-2 px-3 py-2 border rounded">复制分享摘要</button>
         <div id="addr-result" class="mt-4 space-y-2"></div>
       </section>
 
@@ -109,6 +110,7 @@
             <div>默认分支: <b>${data.defaultBranch}</b></div>
             <div>扫描文件: <b>${data.filesScanned}</b></div>
             <div>Readiness: <b>${data.readinessScore}</b></div>
+            <div class="mt-1"><b>迁移清单（优先级）：</b><ul class="list-disc ml-5">${(data.checklist||[]).map(i=>`<li>${i}</li>`).join('')}</ul></div>
             <div class="mt-1"><b>弱加密发现:</b><pre class="bg-gray-100 dark:bg-gray-800 p-2 rounded overflow-auto">${(data.weakFindings||[]).join('\\n')||'-'}</pre></div>
             <div class="mt-1"><b>PQC 相关发现:</b><pre class="bg-gray-100 dark:bg-gray-800 p-2 rounded overflow-auto">${(data.pqcFindings||[]).join('\\n')||'-'}</pre></div>
           `;
@@ -124,6 +126,20 @@
         a.href = url; a.download = "cbom.cdx.json";
         a.click();
         URL.revokeObjectURL(url);
+      };
+
+      $("#share-btn").onclick = ()=>{
+        const blocks = Array.from(document.querySelectorAll("#addr-result .border"));
+        if (!blocks.length) { alert("请先执行检测"); return; }
+        const lines = blocks.map(b=>{
+          const addr = b.querySelector("b")?.textContent || "";
+          const chain = b.querySelector("span.opacity-70")?.textContent?.replace(/\[|\]/g,"") || "";
+          const verdictMatch = b.textContent.match(/Verdict:\s*(\S+)/i);
+          const verdict = verdictMatch ? verdictMatch[1] : "";
+          return `${addr} [${chain}] => ${verdict}`;
+        });
+        const summary = `链上公钥暴露自查结果（${new Date().toLocaleString()}）：\n` + lines.join("\n");
+        navigator.clipboard.writeText(summary).then(()=>alert("已复制分享摘要")).catch(()=>alert("复制失败"));
       };
     </script>
   </body>
