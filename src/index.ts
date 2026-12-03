@@ -5,7 +5,7 @@ import { getPreferredLang, T } from "./utils/i18n";
 import { MemoryRateLimiter, clientIp } from "./utils/rateLimiter";
 import { normalizeAddressesInput, isLikelyBitcoinMainnet, isLikelyEvmAddress, isLikelySolanaAddress, isValidPublicHostname } from "./utils/validators";
 import { fetchBtcAddressStats, classifyBitcoinAddress } from "./classifiers/btc";
-import { classifyEvm, queryEvmAcrossChains } from "./classifiers/evm";
+import { classifyEvm, queryEvmAcrossChains, type EvmChainResult } from "./classifiers/evm";
 import { classifySolanaAddress } from "./classifiers/solana";
 import { handleDomainCheck } from "./routes/pqc-domain";
 import { handleGithubScan } from "./routes/pqc-github";
@@ -13,7 +13,7 @@ import { parseTelegramCommand, verifyTelegramSecret, telegramReply } from "./rou
 
 type AddressVerdict =
   | { chain: "btc"; address: string; verdict: "EXPOSED_BY_DESIGN" | "EXPOSED_SPENT" | "PROTECTED_HASH_ONLY" | "NO_ACTIVITY"; confirmedBtc?: number }
-  | { chain: "evm"; address: string; verdict: "EXPOSED_SPENT" | "PROTECTED_HASH_ONLY" | "CONTRACT_CHECK_OWNERS" }
+  | { chain: "evm"; address: string; verdict: "EXPOSED_SPENT" | "PROTECTED_HASH_ONLY" | "CONTRACT_CHECK_OWNERS"; evmDetails?: EvmChainResult[] }
   | { chain: "sol"; address: string; verdict: "EXPOSED_BY_DESIGN" };
 
 const app = new Hono<{ Bindings: Env }>();
@@ -41,7 +41,7 @@ app.post("/api/check", async (c) => {
       } else if (isLikelyEvmAddress(addr)) {
         const evmResults = await queryEvmAcrossChains(addr);
         const verdict = classifyEvm(evmResults);
-        results.push({ chain: "evm", address: addr, verdict });
+        results.push({ chain: "evm", address: addr, verdict, evmDetails: evmResults });
       } else if (isLikelySolanaAddress(addr)) {
         const r = classifySolanaAddress(addr);
         results.push({ chain: "sol", address: addr, verdict: r.verdict });

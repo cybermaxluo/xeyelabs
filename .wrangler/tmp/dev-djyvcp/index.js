@@ -2649,7 +2649,7 @@ app.post("/api/check", async (c) => {
       } else if (isLikelyEvmAddress(addr)) {
         const evmResults = await queryEvmAcrossChains(addr);
         const verdict = classifyEvm(evmResults);
-        results.push({ chain: "evm", address: addr, verdict });
+        results.push({ chain: "evm", address: addr, verdict, evmDetails: evmResults });
       } else if (isLikelySolanaAddress(addr)) {
         const r = classifySolanaAddress(addr);
         results.push({ chain: "sol", address: addr, verdict: r.verdict });
