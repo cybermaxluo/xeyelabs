@@ -12,9 +12,9 @@ const PUBLIC_TLDS_BLOCKLIST = [
 ];
 
 const ipV4Regex =
-  /^(?:25[0-5]|2[0-4]\\d|[0-1]?\\d?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|[0-1]?\\d?\\d)){3}$/;
+  /^(?:25[0-5]|2[0-4]\d|[0-1]?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|[0-1]?\d?\d)){3}$/;
 const ipV6Regex = /^(?:[A-F0-9]{1,4}:){7}[A-F0-9]{1,4}$/i;
-const hostnameRegex = /^(?=.{1,253}$)(?!-)[A-Za-z0-9-]{1,63}(?<!-)(\\.(?!-)[A-Za-z0-9-]{1,63}(?<!-))*\\.[A-Za-z]{2,}$/;
+const hostnameRegex = /^(?=.{1,253}$)(?!-)[A-Za-z0-9-]{1,63}(?<!-)(\.(?!-)[A-Za-z0-9-]{1,63}(?<!-))*\.[A-Za-z]{2,}$/;
 
 export function isValidPublicHostname(input: string): boolean {
   const trimmed = input.trim().toLowerCase();
@@ -27,7 +27,7 @@ export function isValidPublicHostname(input: string): boolean {
   // no single-label hostnames
   if (!trimmed.includes(".")) return false;
   // disallow obvious local names
-  if (/(^|\\.)localhost$/.test(trimmed)) return false;
+  if (/(^|\.)localhost$/.test(trimmed)) return false;
   return true;
 }
 
@@ -45,7 +45,7 @@ export function isLikelySolanaAddress(addr: string): boolean {
 
 export function normalizeAddressesInput(text: string): string[] {
   const lines = text
-    .split(/\\r?\\n/)
+    .split(/\r?\n/)
     .map((l) => l.trim())
     .filter(Boolean);
   const unique: string[] = [];
