@@ -142,7 +142,7 @@ export async function handleGithubScan(env: Env, input: GitHubInput): Promise<Re
 
   function filenameFromFinding(s: string): string {
     const parts = s.split(" :: ");
-    const left = parts.length > 0 ? parts[0] : s;
+    const left = parts.length > 0 ? parts[0]! : s;
     const idx = left.lastIndexOf("/");
     const name = idx >= 0 ? left.slice(idx + 1) : left;
     return name || "component";
