@@ -1,0 +1,24 @@
+name = "pqc-exposure-self-check"
+main = "src/index.ts"
+compatibility_date = "2024-11-21"
+
+[assets]
+directory = "public"
+
+[observability]
+enabled = true
+
+[vars]
+# Default language for UI and API messages
+DEFAULT_LANG = "zh"
+
+# Optional external deep TLS probe service (maintain API contract)
+# DEEP_TLS_PROBE_URL = ""
+
+# Optional GitHub token to increase rate limit
+# GITHUB_TOKEN = ""
+
+# Telegram integration
+# TELEGRAM_BOT_TOKEN = ""
+# TELEGRAM_WEBHOOK_SECRET = ""
+
