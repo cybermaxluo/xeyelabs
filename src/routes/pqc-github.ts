@@ -6,9 +6,9 @@ export type GitHubInput = { repo: string }; // owner/repo or URL
 function parseRepo(input: string): { owner: string; repo: string } | null {
   const t = input.trim();
   const m = t.match(/^https?:\/\/github\.com\/([^\/]+)\/([^\/#?]+)(?:$|[?#\/])/i);
-  if (m) return { owner: m[1], repo: m[2] };
+  if (m) return { owner: m[1]!, repo: m[2]! };
   const m2 = t.match(/^([^\/]+)\/([^\/]+)$/);
-  if (m2) return { owner: m2[1], repo: m2[2] };
+  if (m2) return { owner: m2[1]!, repo: m2[2]! };
   return null;
 }
 
@@ -150,7 +150,7 @@ export async function handleGithubScan(env: Env, input: GitHubInput): Promise<Re
     },
     components: [
       ...new Set(
-        [...weakFindings, ...pqcFindings].map((s) => s.split(" :: ")[0].split("/").pop() || "component")
+        [...weakFindings, ...pqcFindings].map((s) => (s.split(" :: ")[0].split("/").pop() || "component") as string)
       ),
     ].map((name) => ({ type: "library", name })),
     properties: [

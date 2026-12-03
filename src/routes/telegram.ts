@@ -39,7 +39,7 @@ export function parseTelegramCommand(text: string): ParsedCommand {
 }
 
 export async function telegramReply(env: Env, chatId: number, text: string, markdown = true) {
-  const token = env.TELEGRAM_BOT_TOKEN;
+  const token: string | undefined = env.TELEGRAM_BOT_TOKEN;
   if (!token) {
     // No token provided; skip sending but pretend success
     return;
