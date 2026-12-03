@@ -159,6 +159,15 @@ html.hwbar-off .announce { display: none; }
   padding: 6px 8px; border-radius: 4px;
 }
 .nav-links a:hover { color: var(--ink); background: var(--hover); }
+.nav-hw { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); border: 1px solid transparent; }
+.nav-hw svg { display: block; flex: none; }
+.nav-hw:hover { border-color: var(--line-strong); }
+#hw-strip, #hw-play { scroll-margin-top: 72px; }
+.hw-pulse { animation: hw-pulse 1.2s ease; }
+@keyframes hw-pulse {
+  0%, 35% { outline: 1px solid var(--ink); outline-offset: 4px; }
+  100% { outline: 1px solid transparent; outline-offset: 8px; }
+}
 .controls { display: flex; align-items: center; gap: 6px; }
 .seg, .text-btn, .primary, .ghost {
   border: 1px solid var(--line-strong);

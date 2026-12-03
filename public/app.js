@@ -832,6 +832,20 @@ window.addEventListener("resize", () => applyFeedView());
 const loadX = $("#load-x");
 if (loadX) loadX.onclick = loadXEmbeds;
 
+const navHw = $("#nav-hw");
+if (navHw) navHw.onclick = (e) => {
+  e.preventDefault();
+  const strip = $("#hw-strip");
+  const play = $("#hw-play");
+  const target = strip && !strip.hidden ? strip : play;
+  if (!target || target.hidden) return;
+  target.scrollIntoView({ behavior: "smooth", block: "start" });
+  target.classList.remove("hw-pulse");
+  void target.offsetWidth;
+  target.classList.add("hw-pulse");
+  target.addEventListener("animationend", () => target.classList.remove("hw-pulse"), { once: true });
+};
+
 const announceDismiss = $("#announce-dismiss");
 if (announceDismiss) announceDismiss.onclick = () => {
   try { sessionStorage.setItem("xeye.hwbar", "0"); } catch (e) {}
