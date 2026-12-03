@@ -1,6 +1,9 @@
-name = "pqc-exposure-self-check"
+name = "xeye-key"
 main = "src/index.ts"
 compatibility_date = "2024-11-21"
+
+# Custom domain, after key.xeye.io is on this Cloudflare account:
+# routes = [{ pattern = "key.xeye.io", custom_domain = true }]
 
 [assets]
 directory = "public"
@@ -12,6 +15,7 @@ enabled = true
 [vars]
 # Default language for UI and API messages
 DEFAULT_LANG = "zh"
+APP_URL = "https://key.xeye.io"
 
 # Optional external deep TLS probe service (maintain API contract)
 # DEEP_TLS_PROBE_URL = ""

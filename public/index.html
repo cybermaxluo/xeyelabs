@@ -3,17 +3,24 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>查钱包公钥有没有上链</title>
+    <title>xeye Key · 查钱包公钥有没有上链</title>
+    <meta name="description" content="只读查询公开链上数据，不连钱包、不要私钥。也查域名证书和 GitHub 仓库里的 RSA / ECC。" />
+    <link rel="canonical" href="https://key.xeye.io/" />
+    <meta property="og:title" content="xeye Key" />
+    <meta property="og:description" content="查一下钱包公钥有没有暴露在链上。只读查询公开链上数据，不连钱包、不要私钥。" />
+    <meta property="og:url" content="https://key.xeye.io" />
+    <meta property="og:type" content="website" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2309090B'/%3E%3Cpath d='M3 8h10M8 3v10' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E" />
-    <link rel="stylesheet" href="/styles.css?v=copy2" />
+    <link rel="stylesheet" href="/styles.css?v=brand1" />
   </head>
   <body>
     <header class="top">
       <div class="wrap top-inner">
-        <a class="brand" href="#tool">
-          <b data-en="Key check">查公钥</b>
-          <span data-en="Read-only. No wallet.">只读，不连钱包</span>
-        </a>
+        <div class="brand">
+          <a class="brand-xeye" href="https://xeye.io">xeye</a>
+          <a class="brand-key" href="#tool">Key</a>
+          <span class="brand-sub" data-en="">· 公钥自查</span>
+        </div>
         <nav class="nav-links" aria-label="页面">
           <a href="#tool" data-en="Check">查地址</a>
           <a href="#networks" data-en="Networks">支持哪些链</a>
@@ -340,7 +347,10 @@ Or paste the address.">Telegram
     </main>
 
     <footer class="site">
-      <div class="wrap" data-en="Lookups use public nodes, crt.sh, and GitHub.">查询用的是公开节点、crt.sh 和 GitHub。</div>
+      <div class="wrap foot">
+        <span data-en="Lookups use public nodes, crt.sh, and GitHub.">查询用的是公开节点、crt.sh 和 GitHub。</span>
+        <a href="https://xeye.io">xeye.io</a>
+      </div>
     </footer>
 
     <div class="modal-back" id="share-modal">
@@ -356,6 +366,6 @@ Or paste the address.">Telegram
       </div>
     </div>
     <div class="toasts" id="toasts"></div>
-    <script type="module" src="/app.js?v=copy2"></script>
+    <script type="module" src="/app.js?v=brand1"></script>
   </body>
 </html>

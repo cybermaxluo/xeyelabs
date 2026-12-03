@@ -84,7 +84,7 @@ export type RepoScanResult = {
 };
 
 async function gh<T>(env: Env, url: string): Promise<T> {
-  const headers: HeadersInit = { "user-agent": "pqc-self-check-worker/0.1" };
+  const headers: HeadersInit = { "user-agent": "xeye-key/0.1" };
   if (env.GITHUB_TOKEN) headers["authorization"] = `Bearer ${env.GITHUB_TOKEN}`;
   const res = await fetchWithTimeout(url, { headers }, 8000);
   if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
@@ -92,7 +92,7 @@ async function gh<T>(env: Env, url: string): Promise<T> {
 }
 
 async function fetchTextFile(env: Env, owner: string, repo: string, path: string, ref: string): Promise<string | null> {
-  const headers: HeadersInit = { "user-agent": "pqc-self-check-worker/0.1" };
+  const headers: HeadersInit = { "user-agent": "xeye-key/0.1" };
   if (env.GITHUB_TOKEN) headers["authorization"] = `Bearer ${env.GITHUB_TOKEN}`;
   const api = `https://api.github.com/repos/${owner}/${repo}/contents/${encodeURIComponent(path)}?ref=${encodeURIComponent(ref)}`;
   const res = await fetchWithTimeout(api, { headers }, 8000);
@@ -164,7 +164,7 @@ export async function handleGithubScan(env: Env, input: GitHubInput): Promise<Re
     version: 1,
     metadata: {
       timestamp: new Date().toISOString(),
-      tools: { components: [{ type: "application", name: "pqc-exposure-self-check-worker", version: "0.1.0" }] },
+      tools: { components: [{ type: "application", name: "xeye Key", version: "0.1.0" }] },
     },
     components: [
       ...new Set([...weakFindings, ...pqcFindings].map((s) => filenameFromFinding(s))),

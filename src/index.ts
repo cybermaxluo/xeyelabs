@@ -16,6 +16,32 @@ type AddressVerdict =
   | { chain: "evm"; address: string; verdict: "EXPOSED_SPENT" | "PROTECTED_HASH_ONLY" | "CONTRACT_CHECK_OWNERS"; evmDetails?: EvmChainResult[] }
   | { chain: "sol"; address: string; verdict: "EXPOSED_BY_DESIGN" };
 
+const DEFAULT_APP_URL = "https://key.xeye.io";
+
+function appUrl(env: Env): string {
+  const raw = env.APP_URL?.trim();
+  if (!raw) return DEFAULT_APP_URL;
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== "http:" && u.protocol !== "https:") return DEFAULT_APP_URL;
+    return raw.replace(/\/$/, "");
+  } catch {
+    return DEFAULT_APP_URL;
+  }
+}
+
+function pageLink(env: Env): string {
+  const url = appUrl(env);
+  let host = "key.xeye.io";
+  try {
+    host = new URL(url).host;
+  } catch {
+    host = "key.xeye.io";
+  }
+  const label = host.replace(/[.*_\[\]()~`>#+\-=|{}!]/g, "\\$&");
+  return `[${label}](${url})`;
+}
+
 const app = new Hono<{ Bindings: Env }>();
 const limiter = new MemoryRateLimiter(30, 30); // 30 req capacity, refill 30/s (approx 30 rpm effectively per client)
 
@@ -96,24 +122,14 @@ app.post("/api/telegram/webhook", async (c) => {
   const text: string = msg.text || "";
   const cmd = parseTelegramCommand(text);
 
-  const baseUrl = new URL(c.req.url);
-  baseUrl.pathname = "/";
-  const dashboard = baseUrl.toString();
+  const page = pageLink(c.env);
 
   switch (cmd.kind) {
     case "start":
-      await telegramReply(
-        c.env,
-        chatId,
-        "*查公钥*\\n/check `<地址>` 或 /domain `<域名>`\\n网页: " + dashboard
-      );
+      await telegramReply(c.env, chatId, ["*xeye Key*", "/check `<地址>` 或 /domain `<域名>`", page].join("\n"));
       break;
     case "help":
-      await telegramReply(
-        c.env,
-        chatId,
-        "/check `<地址>`\\n/domain `<域名>`\\n也可以直接贴地址\\n网页: " + dashboard
-      );
+      await telegramReply(c.env, chatId, ["/check `<地址>`", "/domain `<域名>`", "也可以直接贴地址", page].join("\n"));
       break;
     case "check": {
       const a = cmd.arg.trim();
@@ -127,7 +143,7 @@ app.post("/api/telegram/webhook", async (c) => {
       await telegramReply(
         c.env,
         chatId,
-        `地址: \`${a}\`\\n链: ${item?.chain}\\n结论: *${item?.verdict}*\\n网页: ${dashboard}`
+        [`地址: \`${a}\``, `链: ${item?.chain}`, `结论: \`${item?.verdict ?? ""}\``, page].join("\n")
       );
       break;
     }
@@ -142,9 +158,12 @@ app.post("/api/telegram/webhook", async (c) => {
       await telegramReply(
         c.env,
         chatId,
-        `域名: \`${d}\`\\nCT: ${data.ctEntriesChecked}\\n算法: ${(data.algorithms || [])
-          .map((a: any) => `${a.alg}${a.keyBits ? `-${a.keyBits}` : ""}`)
-          .join(", ") || "没读到"}\\n网页: ${dashboard}`
+        [
+          `域名: \`${d}\``,
+          `CT: ${data.ctEntriesChecked}`,
+          `算法: ${(data.algorithms || []).map((a: any) => `${a.alg}${a.keyBits ? `-${a.keyBits}` : ""}`).join(", ") || "没读到"}`,
+          page,
+        ].join("\n")
       );
       break;
     }
@@ -160,7 +179,7 @@ app.post("/api/telegram/webhook", async (c) => {
       await telegramReply(
         c.env,
         chatId,
-        `地址: \`${a}\`\\n链: ${item?.chain}\\n结论: *${item?.verdict}*\\n网页: ${dashboard}`
+        [`地址: \`${a}\``, `链: ${item?.chain}`, `结论: \`${item?.verdict ?? ""}\``, page].join("\n")
       );
       break;
     }

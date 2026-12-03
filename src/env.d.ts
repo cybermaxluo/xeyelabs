@@ -1,6 +1,7 @@
 export interface Env {
   ASSETS: Fetcher;
   DEFAULT_LANG?: "zh" | "en";
+  APP_URL?: string;
   DEEP_TLS_PROBE_URL?: string;
   GITHUB_TOKEN?: string;
   TELEGRAM_BOT_TOKEN?: string;

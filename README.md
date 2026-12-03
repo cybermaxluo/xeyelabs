@@ -1,4 +1,8 @@
-# PQC 暴露自查 Cloudflare Workers（TypeScript, Hono）
+# xeye Key
+
+https://key.xeye.io
+
+查钱包公钥有没有上链。只读，不连钱包。父品牌是 [xeye](https://xeye.io)。
 
 简体中文在上；English below.
 
@@ -10,7 +14,7 @@
   - EVM：并发 `eth_getTransactionCount` / `eth_getCode` / `eth_getBalance`（Ethereum/Base/Arbitrum/Optimism/Polygon/BNB），EOA 且 nonce>0 视为暴露；合约地址提示“检查所有者”；全 0 视为“仅哈希保护”
   - Solana：地址即公钥，视为按设计公开
 - 模块二：PQC 预检  
-  - `POST /api/pqc/domain`：严格校验域名（拒绝 IP/localhost/内网后缀），查询 CT 日志，保留可插拔外部深度 TLS 探针（`DEEP_TLS_PROBE_URL`）
+  - `POST /api/pqc/domain`：严格校验域名（拒绝 IP/localhost/内网后缀），查询 CT 日志。密钥交换要另配 `DEEP_TLS_PROBE_URL`
   - `POST /api/pqc/github`：扫描 GitHub 公库清单/源码（限额），检测传统密码学与 PQC 相关关键词，输出 CycloneDX 1.6 CBOM JSON 与 PQC Readiness Score
 - Telegram Bot Webhook：`/api/telegram/webhook`（支持 `/start` `/help` `/check <addr>` `/domain <host>`；可校验 `X-Telegram-Bot-Api-Secret-Token`）
 - 速率限制与输入校验：基础内存令牌桶 + SSRF 域名校验
@@ -39,6 +43,16 @@ npm run dev
 ```bash
 npm run build
 npm run deploy:dry-run
+```
+
+## 域名
+
+Worker 名是 `xeye-key`。`APP_URL` 默认 `https://key.xeye.io`，Telegram 回复里的链接用这个值。
+
+把 `key.xeye.io` 绑到这个 Worker 后，可以在 `wrangler.toml` 里打开：
+
+```toml
+routes = [{ pattern = "key.xeye.io", custom_domain = true }]
 ```
 
 ## 部署（Cloudflare Workers）
@@ -77,7 +91,7 @@ curl -X POST "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
 
 ## What this is
 
-Cloudflare Workers (TypeScript + Hono) app providing:
+[xeye Key](https://key.xeye.io), part of [xeye](https://xeye.io). Cloudflare Workers (TypeScript + Hono):
 - Light page, Chinese by default, English toggle. Scan history stays in `localStorage`: search, filter, replay, and compare with the previous check of the same query.
 - On-chain lookup for Bitcoin, six EVM chains, and Solana.
 - Domain CT lookup, optional TLS probe, and a GitHub public-repo scan that returns CycloneDX 1.6 CBOM JSON and a 0–100 score.
@@ -93,6 +107,16 @@ npm test
 npm run dev   # http://127.0.0.1:43123
 npm run build
 npm run deploy:dry-run
+```
+
+## Domain
+
+Worker name: `xeye-key`. `APP_URL` defaults to `https://key.xeye.io` and is what Telegram replies link to.
+
+After `key.xeye.io` is attached to the Worker, uncomment in `wrangler.toml`:
+
+```toml
+routes = [{ pattern = "key.xeye.io", custom_domain = true }]
 ```
 
 ## Deploy

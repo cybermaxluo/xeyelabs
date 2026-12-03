@@ -78,9 +78,11 @@ button, input, textarea { font: inherit; color: inherit; }
   border-bottom: 1px solid var(--line);
 }
 .top-inner { display: flex; align-items: center; gap: 20px; min-height: 56px; }
-.brand { display: flex; flex-direction: column; line-height: 1.15; text-decoration: none; min-width: 148px; }
-.brand b { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
-.brand span { font-size: 11px; color: var(--muted); }
+.brand { display: flex; align-items: baseline; gap: 6px; min-width: 0; line-height: 1.15; white-space: nowrap; }
+.brand-xeye { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; }
+.brand-xeye:hover { color: var(--ink); }
+.brand-key { color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+.brand-sub { color: var(--muted); font-size: 12px; font-weight: 400; }
 .nav-links { display: flex; gap: 4px; flex: 1; }
 .nav-links a {
   text-decoration: none; font-size: 13px; color: var(--muted);
@@ -259,6 +261,9 @@ table.data td.mono, .mono { font-family: var(--mono); font-variant-numeric: tabu
 .toasts { position: fixed; right: 16px; bottom: 16px; display: grid; gap: 8px; z-index: 50; }
 .toast { background: var(--ink); color: var(--bg); padding: 8px 12px; border-radius: 4px; font-size: 13px; }
 footer.site { padding: 20px 0 40px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); }
+.foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.foot a { color: var(--muted); text-decoration: none; }
+.foot a:hover { color: var(--ink); }
 
 @media (max-width: 960px) {
   .workbench, .steps { grid-template-columns: 1fr; }

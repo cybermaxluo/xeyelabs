@@ -13,8 +13,8 @@ export function getPreferredLang(request: Request, env: { DEFAULT_LANG?: string 
 
 export const T = {
   title: {
-    zh: "查钱包公钥有没有上链",
-    en: "Check if a public key is already on-chain",
+    zh: "xeye Key · 公钥自查",
+    en: "xeye Key",
   },
   module1: { zh: "查地址", en: "Check an address" },
   module2: { zh: "查域名与仓库", en: "Domain and repo" },

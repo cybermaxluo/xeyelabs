@@ -37,7 +37,7 @@ const COPY = {
     scoreLine: (n) => `分数 ${n}`,
     names: { exposed: "已暴露", protected: "未暴露", contract: "合约", total: "数量", score: "分数" },
     demo: "填入示例",
-    shareTitle: "公钥检查",
+    shareTitle: "xeye Key",
     chains: "六条链",
     ct: (n) => `crt.sh 条目 ${n}。这份 JSON 里没有密钥交换。`,
     branch: (b, n) => `默认分支 ${b} · 读了 ${n} 个文件`,
@@ -63,7 +63,7 @@ const COPY = {
     scoreLine: (n) => `Score ${n}`,
     names: { exposed: "exposed", protected: "not exposed", contract: "contracts", total: "count", score: "score" },
     demo: "Example",
-    shareTitle: "Public key check",
+    shareTitle: "xeye Key",
     chains: "6 chains",
     ct: (n) => `${n} crt.sh rows. This JSON has no key exchange.`,
     branch: (b, n) => `Default branch ${b} · ${n} files read`,
@@ -699,9 +699,10 @@ $("#copy-cbom").onclick = () => {
   navigator.clipboard.writeText(JSON.stringify(lastCbom, null, 2)).then(() => toast(t().copied)).catch(() => toast(t().copyFail));
 };
 
+const SITE = "https://key.xeye.io";
 function summaryText() {
   const lines = currentResults.map((r) => `${r.address} [${chainLabel(r)}] ${r.verdict}`);
-  return `${t().shareTitle}\n${lines.join("\n")}`;
+  return `${t().shareTitle}\n${SITE}\n${lines.join("\n")}`;
 }
 $("#gen-share").onclick = () => {
   if (!currentResults.length) { toast(t().emptyRes); return; }

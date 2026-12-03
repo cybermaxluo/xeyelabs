@@ -24,7 +24,7 @@ export async function handleDomainCheck(env: Env, input: DomainCheckInput): Prom
   try {
     const res = await fetchWithTimeout(
       `https://crt.sh/?q=${encodeURIComponent(domain)}&output=json`,
-      { headers: { "user-agent": "pqc-self-check-worker/0.1" } },
+      { headers: { "user-agent": "xeye-key/0.1" } },
       7000
     );
     if (res.ok) {
