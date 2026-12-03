@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>查钱包公钥有没有上链</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2309090B'/%3E%3Cpath d='M3 8h10M8 3v10' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E" />
-    <link rel="stylesheet" href="/styles.css?v=copy1" />
+    <link rel="stylesheet" href="/styles.css?v=copy2" />
   </head>
   <body>
     <header class="top">
@@ -139,7 +139,6 @@
       <section class="section" id="guide">
         <div class="wrap">
           <h2 data-en="How">怎么用</h2>
-          <p class="intro" data-en="Paste, wait for public data, read the line.">贴进去，等公开数据回来，看那一行结论。</p>
           <div class="steps">
             <article class="step">
               <b>01</b>
@@ -149,17 +148,17 @@
             <article class="step">
               <b>02</b>
               <strong data-en="Look up public data">查公开数据</strong>
-              <p data-en="Bitcoin: mempool.space, then blockstream. EVM: nonce and code on six chains. No signature.">比特币先问 mempool.space，不行再问 blockstream。EVM 六条链一起看 nonce 和代码。不签名。</p>
+              <p data-en="Bitcoin asks mempool.space, then blockstream. EVM reads nonce and code on six chains. No signature is sent.">比特币先问 mempool.space，不行再问 blockstream。EVM 六条链读 nonce 和代码，不会发出签名。</p>
             </article>
             <article class="step">
               <b>03</b>
               <strong data-en="Read the line and the next step">看结论和下一步</strong>
-              <p data-en="Exposed rows say what to move. The list stays in this browser.">暴露的那一行下面写了该怎么搬。记录留在这台浏览器。</p>
+              <p data-en="Open an exposed row. The lines under it are the concrete moves.">点开暴露的那一行，下面写了可以怎么做。</p>
             </article>
           </div>
           <div class="callout">
             <h3 data-en="No wallet">为什么不连钱包</h3>
-            <p data-en="Address format and past transactions are enough. A seed or a signature does not make the check better. It only exposes more.">看地址格式和已经上链的交易就够了。助记词和签名不会让结果更准，只会多一次暴露。</p>
+            <p data-en="A wallet connection asks you to sign. This page uses the address shape and transactions already on-chain.">连钱包会要你签名。这个页面用地址格式，以及链上已经有的交易。</p>
           </div>
           <pre class="cmd" data-en="Telegram
 /check &lt;address&gt;
@@ -252,7 +251,7 @@ Or paste the address.">Telegram
       <section class="section" id="risk">
         <div class="wrap">
           <h2 data-en="Why it matters">为什么有风险</h2>
-          <p class="intro" data-en="A hash still hides the key behind a preimage. Once the raw key is on-chain, someone can work on that exact key offline.">哈希还挡着一层原像。公钥上链之后，别人可以直接对着这把密钥算，不用等你再花一次。</p>
+          <p class="intro" data-en="An unspent address is a hash. After a spend or a signature, the public key sits in the transaction and can be worked on offline.">没花出的地址，链上是哈希。花过或签过名，公钥在交易里，可以离线算。</p>
           <div class="table-wrap">
             <table class="data compare">
               <thead>
@@ -271,12 +270,12 @@ Or paste the address.">Telegram
                 <tr>
                   <td data-en="Key is public">公钥已经在链上</td>
                   <td data-en="secp256k1 key from a spend or EVM signature, a Taproot tweaked key, or a Solana address.">花费或 EVM 签名里的 secp256k1 公钥、Taproot 调整公钥，或 Solana 地址。</td>
-                  <td data-en="Nothing to find first. The key can be named. RSA/ECC in TLS and repos is the same shape.">不用再找原像，密钥可以被点名。TLS 和仓库里的 RSA / ECC 也是这样。</td>
+                  <td data-en="No preimage step left. RSA and ECC in TLS certs and repos are raw public keys too.">原像这步没了。TLS 证书和仓库里的 RSA / ECC 同样是明文公钥。</td>
                 </tr>
                 <tr>
                   <td data-en="Contract">合约</td>
                   <td data-en="Bytecode. No private key on the contract.">字节码。合约没有私钥。</td>
-                  <td data-en="The owner addresses. A Safe is only as hidden as its signers.">去查 owner。Safe 藏不藏得住，看签名者那些地址。</td>
+                  <td data-en="Check the owner addresses. A Safe is exposed when its signers are.">查 owner 的地址。Safe 是否暴露，等于签名者是否暴露。</td>
                 </tr>
               </tbody>
             </table>
@@ -285,7 +284,7 @@ Or paste the address.">Telegram
             <li data-en="EIP-712 and Permit do not change nonce. This page cannot see them.">EIP-712 和 Permit 不改 nonce，这里看不见。</li>
             <li data-en="Code starting with 0xef0100 is EIP-7702. Still an EOA, not a contract.">0xef0100 开头是 EIP-7702，还是 EOA，不当合约。</li>
             <li data-en="Domain checks read CT logs. ClientHello / X25519MLKEM768 needs DEEP_TLS_PROBE_URL.">域名只读 CT 日志。要看 ClientHello 或 X25519MLKEM768，得配 DEEP_TLS_PROBE_URL。</li>
-            <li data-en="A zero balance does not mean the key was never signed. This follows signatures, not balance.">余额是 0 不代表没签过名。看的是签名，不是余额。</li>
+            <li data-en="A zero balance says nothing about past signatures. The check uses nonce and spend records.">余额为 0 说明不了有没有签过名。判定用 nonce 和花费记录。</li>
           </ul>
         </div>
       </section>
@@ -322,7 +321,7 @@ Or paste the address.">Telegram
             <article>
               <h3 data-en="Solana">Solana</h3>
               <div class="checks">
-                <label><input type="checkbox" data-check="sol-1" /><span data-en="The address is the public key. You cannot hide it.">地址就是公钥，藏不住。</span></label>
+                <label><input type="checkbox" data-check="sol-1" /><span data-en="The address string is the Ed25519 public key.">地址字符串就是 Ed25519 公钥。</span></label>
                 <label><input type="checkbox" data-check="sol-2" /><span data-en="Split a large balance across separate accounts.">大额拆开。</span></label>
                 <label><input type="checkbox" data-check="sol-3" /><span data-en="Winternitz Vault and similar ideas are still early. Worth watching if the balance is large.">Winternitz Vault 这类还早。金额大就留意。</span></label>
               </div>
@@ -331,7 +330,7 @@ Or paste the address.">Telegram
               <h3 data-en="Domain or repo still on RSA / ECC">域名或仓库还在用 RSA / ECC</h3>
               <div class="checks">
                 <label><input type="checkbox" data-check="pqc-1" /><span data-en="Download the CBOM JSON from the repo tab.">在「查仓库」里下载 CBOM JSON。</span></label>
-                <label><input type="checkbox" data-check="pqc-2" /><span data-en="Do P0 first, then P1, then P2. NIST and CNSA 2.0 are the references.">先 P0，再 P1，再 P2。对照 NIST 和 CNSA 2.0。</span></label>
+                <label><input type="checkbox" data-check="pqc-2" /><span data-en="In the CBOM, change keys and certs that are still in use first.">CBOM 里列出来的，先改还在用的密钥和证书。</span></label>
                 <label><input type="checkbox" data-check="pqc-3" /><span data-en="TLS can move to X25519MLKEM768. Drop MD5, SHA-1, and RSA-2048.">TLS 可以上 X25519MLKEM768。MD5、SHA-1、RSA-2048 别留着。</span></label>
               </div>
             </article>
@@ -341,7 +340,7 @@ Or paste the address.">Telegram
     </main>
 
     <footer class="site">
-      <div class="wrap" data-en="Public data. A self-check, not custody and not an audit.">公开数据，自己查。不是托管，也不是审计。</div>
+      <div class="wrap" data-en="Lookups use public nodes, crt.sh, and GitHub.">查询用的是公开节点、crt.sh 和 GitHub。</div>
     </footer>
 
     <div class="modal-back" id="share-modal">
@@ -357,6 +356,6 @@ Or paste the address.">Telegram
       </div>
     </div>
     <div class="toasts" id="toasts"></div>
-    <script type="module" src="/app.js?v=copy1"></script>
+    <script type="module" src="/app.js?v=copy2"></script>
   </body>
 </html>

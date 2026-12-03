@@ -69,8 +69,8 @@ export async function handleDomainCheck(env: Env, input: DomainCheckInput): Prom
   if (algorithms && algorithms.length === 0) {
     notes.push(
       en
-        ? "No PQC algorithm in the result. The cert is probably still RSA or ECC. Key exchange needs DEEP_TLS_PROBE_URL."
-        : "没看到 PQC 算法。证书多半还是 RSA 或 ECC。要看密钥交换，得配 DEEP_TLS_PROBE_URL。"
+        ? "No PQC algorithm showed up. crt.sh does not include the key exchange. Set DEEP_TLS_PROBE_URL to read it."
+        : "没看到 PQC 算法。crt.sh 的记录里没有密钥交换。要看的话，配 DEEP_TLS_PROBE_URL。"
     );
   }
 

@@ -4,8 +4,8 @@
 
 ## 功能概览
 
-- 前端：深色安全仪表盘（中/英切换，默认中文）。每次链上 / 域名 / 仓库扫描会写入浏览器本地历史（`localStorage`，不上传），可搜索、筛选、回看，并和上一次相同查询对比结论变化。
-- 模块一：链上公钥暴露自查（只读、无托管）  
+- 前端：浅色页面，默认中文，可切英文。扫描记录在浏览器 `localStorage`，可搜索、筛选、回看，并和上次同一条查询对比。
+- 链上：只读查 Bitcoin、六条 EVM、Solana 的公钥是否已经上链。  
   - Bitcoin：Esplora（mempool.space）+ blockstream.info 兜底；Taproot P2TR 视为按设计公开；已花费视为暴露；仅收未花视为哈希保护；统计确认余额（BTC）
   - EVM：并发 `eth_getTransactionCount` / `eth_getCode` / `eth_getBalance`（Ethereum/Base/Arbitrum/Optimism/Polygon/BNB），EOA 且 nonce>0 视为暴露；合约地址提示“检查所有者”；全 0 视为“仅哈希保护”
   - Solana：地址即公钥，视为按设计公开
@@ -45,7 +45,7 @@ npm run deploy:dry-run
 
 确保你已经登录 wrangler，并在 `wrangler.toml` 中按需设置变量（可选）：
 - `DEFAULT_LANG=zh|en`
-- `DEEP_TLS_PROBE_URL`（可选外部深度 TLS 探针，不改变 API 契约）
+- `DEEP_TLS_PROBE_URL`（可选。外部 TLS 探针，请求方式不变）
 - `GITHUB_TOKEN`（可选，提高 GitHub API 速率）
 - `TELEGRAM_BOT_TOKEN`、`TELEGRAM_WEBHOOK_SECRET`（可选）
 
@@ -67,9 +67,9 @@ curl -X POST "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
   }'
 ```
 
-## 深度 TLS 探针（可选）
+## TLS 探针（可选）
 
-当前 `workerd` 侧只进行 CT 日志与轻量元数据查询。若需获取椭圆/混合/PQC 具体算法与密钥长度，请将外部 Raw ClientHello ML-KEM（例如 `X25519MLKEM768`）探针部署为 HTTP 服务，并将其地址配置到 `DEEP_TLS_PROBE_URL`。本 Worker 会以 `?domain=example.com` 方式请求并消费 JSON（`{ alg?: string, keyBits?: number }`），无需改动现有 API。
+`workerd` 这边查的是 CT 日志。要拿到密钥交换算法和密钥长度，把一个能读 ClientHello（例如 `X25519MLKEM768`）的 HTTP 服务配到 `DEEP_TLS_PROBE_URL`。Worker 会请求 `?domain=example.com`，读 JSON `{ alg?: string, keyBits?: number }`。现有 API 字段不用改。
 
 ---
 
@@ -78,9 +78,9 @@ curl -X POST "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
 ## What this is
 
 Cloudflare Workers (TypeScript + Hono) app providing:
-- Bilingual dashboard (ZH default, EN toggle) with local scan history in the browser (`localStorage` only): search, filter, replay, and compare with the previous scan of the same query
-- Module 1: On-Chain Public-Key Exposure Self-Check (BTC/EVM/Solana; read-only; no custody)
-- Module 2: PQC pre-check for domain certificates (CT lookup + optional deep probe) and GitHub public repo CBOM scan with CycloneDX 1.6 JSON + PQC Readiness Score
+- Light page, Chinese by default, English toggle. Scan history stays in `localStorage`: search, filter, replay, and compare with the previous check of the same query.
+- On-chain lookup for Bitcoin, six EVM chains, and Solana.
+- Domain CT lookup, optional TLS probe, and a GitHub public-repo scan that returns CycloneDX 1.6 CBOM JSON and a 0–100 score.
 - Telegram Bot webhook (`/api/telegram/webhook`) with optional secret header verification
 - Basic rate-limiting and strict hostname validation
 - Vitest unit tests

@@ -39,7 +39,7 @@ const COPY = {
     demo: "填入示例",
     shareTitle: "公钥检查",
     chains: "六条链",
-    ct: (n) => `crt.sh 条目 ${n}。这是公开日志，不是 ClientHello。`,
+    ct: (n) => `crt.sh 条目 ${n}。这份 JSON 里没有密钥交换。`,
     branch: (b, n) => `默认分支 ${b} · 读了 ${n} 个文件`,
   },
   en: {
@@ -65,7 +65,7 @@ const COPY = {
     demo: "Example",
     shareTitle: "Public key check",
     chains: "6 chains",
-    ct: (n) => `${n} crt.sh rows. Public logs, not a ClientHello.`,
+    ct: (n) => `${n} crt.sh rows. This JSON has no key exchange.`,
     branch: (b, n) => `Default branch ${b} · ${n} files read`,
   },
 };
@@ -92,7 +92,7 @@ const WHY = {
     btc_taproot: "bc1p 是 Taproot，调整后的公钥已经在链上，不用先花出。",
     btc_spent: "这个地址花出过 UTXO。那次签名把 secp256k1 公钥写上了链。",
     btc_hash: "只收过，没花过。链上现在是公钥哈希。第一次签名会把公钥带出来。",
-    btc_none: "浏览器上看不到入账或花费。只能说明还没有链上活动。",
+    btc_none: "浏览器上没有入账，也没有花费。",
     evm_spent: "至少一条 EVM 链 nonce > 0。签过一次，六条链上这把 secp256k1 密钥都算暴露。",
     evm_hash: "六条链 nonce 都是 0，也没有合约代码。链上没广播过交易。Permit 不改 nonce，这里看不见。",
     contract: "eth_getCode 不是空的。合约没有私钥，去查 owner。",
@@ -102,7 +102,7 @@ const WHY = {
     btc_taproot: "bc1p is Taproot. The tweaked public key is already on-chain.",
     btc_spent: "This address spent a UTXO. That signature put the secp256k1 key on-chain.",
     btc_hash: "Received, never spent. The chain has a hash. The first signature publishes the key.",
-    btc_none: "No funding and no spend on the explorers. That only means no on-chain activity yet.",
+    btc_none: "The explorers show no incoming coins and no spends.",
     evm_spent: "Nonce is above 0 on at least one EVM chain. One signature exposes that secp256k1 key on all six.",
     evm_hash: "Nonce is 0 on all six chains, and there is no contract code. No broadcast tx. A Permit does not change nonce, so it is invisible here.",
     contract: "eth_getCode is not empty. The contract has no key. Check the owners.",
@@ -116,18 +116,18 @@ const NEXT = {
     btc_spent: ["别再花这个地址。", "新建 bc1q，一次转走，找零别回来。", "收款地址用一次就换。"],
     evm_spent: ["换一个从没发过交易的地址，或改用多签。", "平时签名用另一个热钱包。", "冷地址别签 Permit。"],
     contract: ["把每个 owner 列出来。", "贴进来再查一遍。", "已经暴露的签名者先换掉。"],
-    sol: ["地址就是公钥，藏不住。", "大额拆开。", "金额大就留意 Winternitz Vault，这类还早。"],
-    hash: ["没花过之前，还多一层哈希。", "别为了授权去链下签名。", "金额大就换一个没花过的地址。"],
-    none: ["冷地址就保持零交易。", "别为了试一下去签名。", "收款可以。一花，结论就变。"],
+    sol: ["地址字符串就是 Ed25519 公钥。", "大额拆到不同账户。", "Winternitz Vault 还在早期，金额大可以看一看。"],
+    hash: ["第一次花出前，链上还是哈希。", "别用这个地址做链下签名。", "金额大就换一个新地址再花。"],
+    none: ["这个地址先别签名。", "只收款不会把公钥带上链。", "花出一次，公钥就进交易。"],
   },
   en: {
     btc_taproot: ["Make a new bc1q that has never spent.", "Move once. Do not send change back to this bc1p.", "Stop signing with this key."],
     btc_spent: ["Stop spending from this address.", "Use a new bc1q. Do not send change back.", "Use a receive address once."],
     evm_spent: ["Use a new address that has never sent, or a multisig.", "Daily signatures go to a different hot wallet.", "Do not sign Permits from the cold address."],
     contract: ["List every owner.", "Paste them here.", "Replace signers that are already exposed."],
-    sol: ["The address is the key. You cannot hide it.", "Split a large balance.", "Winternitz Vault is still early. Watch it if the balance is large."],
-    hash: ["Until the first spend, the hash is still in the way.", "Do not sign an off-chain authorization from it.", "A large balance can move to a fresh address."],
-    none: ["If this is cold, keep the tx count at zero.", "Do not sign just to try it.", "Receiving is fine. Spending changes the result."],
+    sol: ["The address string is the Ed25519 public key.", "Split a large balance across accounts.", "Winternitz Vault is still early. Worth a look if the balance is large."],
+    hash: ["Before the first spend, the chain still has a hash.", "Do not sign off-chain with this address.", "For a large balance, spend from a new address."],
+    none: ["Do not sign with this address yet.", "Receiving alone does not put the key on-chain.", "One spend puts the key in a transaction."],
   },
 };
 
@@ -663,11 +663,7 @@ function paintRepo(data, live) {
     ...pqc.map((s) => ["PQC", String(s).split(" :: ")[0], String(s).split(" :: ")[1] || ""]),
   ];
   $("#finding-table").innerHTML = `<thead><tr>${t().algCols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${body.length ? body.map((r) => `<tr>${r.map((c) => `<td class="mono">${esc(c)}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="3">–</td></tr>`}</tbody>`;
-  $("#checklist").innerHTML = (data.checklist || []).map((text, i) => {
-    const pri = i < 2 ? "P0" : i < 4 ? "P1" : "P2";
-    const cls = i < 2 ? "bad" : i < 4 ? "warn" : "ok";
-    return `<div class="banner"><span class="badge ${cls}">${pri}</span><span>${esc(text)}</span></div>`;
-  }).join("");
+  $("#checklist").innerHTML = (data.checklist || []).map((text) => `<div class="banner"><span>${esc(text)}</span></div>`).join("");
 }
 $("#repo-btn").onclick = async () => {
   const repo = $("#repo-input").value.trim();

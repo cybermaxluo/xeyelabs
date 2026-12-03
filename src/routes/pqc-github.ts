@@ -148,7 +148,7 @@ export async function handleGithubScan(env: Env, input: GitHubInput): Promise<Re
   if (weakFindings.some((s) => /rsa[-_ ]?2048/i.test(s))) checklist.push(en ? "RSA-2048: move to 3072/4096, or hybrid ML-KEM." : "RSA-2048 换成 3072/4096，或和 ML-KEM 混用。");
   if (weakFindings.some((s) => /\bed25519\b/i.test(s))) checklist.push(en ? "Add an ML-DSA path next to Ed25519." : "Ed25519 旁边加一条 ML-DSA。");
   if (pqcFindings.length === 0) checklist.push(en ? "No ML-KEM, ML-DSA, Kyber, Dilithium, or OQS in the files read." : "读过的文件里没有 ML-KEM、ML-DSA、Kyber、Dilithium 或 OQS。");
-  checklist.push(en ? "Use CNSA 2.0 and NIST when you rotate keys." : "对照 CNSA 2.0 和 NIST，排一下密钥轮换。");
+  checklist.push(en ? "For key rotation, see CNSA 2.0 and NIST." : "密钥轮换看 CNSA 2.0 和 NIST。");
 
   function filenameFromFinding(s: string): string {
     const parts = s.split(" :: ");
