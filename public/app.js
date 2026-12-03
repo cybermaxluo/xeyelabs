@@ -356,8 +356,20 @@ function setCheck(id, on) {
   localStorage.setItem("pqc.checks.v1", JSON.stringify(all));
 }
 
+function syncHardware() {
+  const leaked = currentResults.some((r) => {
+    const kind = category(r);
+    return kind === "exposed" || kind === "contract";
+  });
+  const play = $("#hw-play");
+  const strip = $("#hw-strip");
+  if (play) play.hidden = !leaked;
+  if (strip) strip.hidden = leaked;
+}
+
 function renderResults(results) {
   currentResults = results.slice();
+  syncHardware();
   const totals = chainStats(results);
   $("#k-total").textContent = String(totals.total);
   $("#k-exposed").textContent = String(totals.exposed);

@@ -11,7 +11,7 @@
     <meta property="og:url" content="https://key.xeye.io" />
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="stylesheet" href="/styles.css?v=mark5" />
+    <link rel="stylesheet" href="/styles.css?v=mark6" />
   </head>
   <body>
     <svg class="sprite" aria-hidden="true" width="0" height="0">
@@ -398,20 +398,6 @@ Or paste the address.">Telegram
               </div>
             </article>
             <article>
-              <h3 data-en="Hardware wallet">硬件钱包</h3>
-              <ul class="wallets">
-                <li>
-                  <a href="https://onekey.so/r/AJRSF2" target="_blank" rel="noopener noreferrer sponsored">OneKey</a>
-                  <span data-en="Open-source firmware. BTC, EVM, and Solana.">开源固件。BTC、EVM、Solana。</span>
-                </li>
-                <li>
-                  <a href="https://keyst.one/?rfsn=9442838.a0eed0&amp;utm_source=refersion&amp;utm_medium=affiliate&amp;utm_campaign=9442838.a0eed0" target="_blank" rel="noopener noreferrer sponsored">Keystone</a>
-                  <span data-en="Air-gapped QR signing. Open-source firmware. PSBT multisig.">二维码离线签名。开源固件。PSBT 多签。</span>
-                </li>
-              </ul>
-              <p class="fine" data-en="Disclosure: affiliate links. Purchases may earn us a commission at no extra cost to you and never affect scan results.">说明：以上为推广链接，通过链接购买硬件钱包我们可能会获得返佣，不影响你的价格，也不影响工具的检测结论。</p>
-            </article>
-            <article>
               <h3 data-en="Domain or repo still on RSA / ECC">域名或仓库还在用 RSA / ECC</h3>
               <div class="checks">
                 <label><input type="checkbox" data-check="pqc-1" /><span data-en="Download the CBOM JSON from the repo tab.">在「查仓库」里下载 CBOM JSON。</span></label>
@@ -420,10 +406,62 @@ Or paste the address.">Telegram
               </div>
             </article>
           </div>
+          <div id="hw-play" class="hw-block" hidden>
+            <h3 data-en="Hardware wallet">硬件钱包</h3>
+            <p class="intro" data-en="Move an exposed key onto a device that signs offline.">暴露的密钥，换到离线设备上签。</p>
+            <div class="hw-grid">
+              <article class="hw-card">
+                <h3>OneKey</h3>
+                <p data-en="Open-source multi-chain flagship">开源多链主力冷钱包</p>
+                <a href="https://onekey.so/r/AJRSF2" target="_blank" rel="noopener noreferrer sponsored"><span data-en="Store">官网</span></a>
+              </article>
+              <article class="hw-card">
+                <h3>ELLIPAL</h3>
+                <p data-en="Full-metal air-gapped cold wallet">全金属气隙离线冷钱包</p>
+                <a href="https://www.ellipal.com/?rfsn=9442876.e21210" target="_blank" rel="noopener noreferrer sponsored"><span data-en="Store">官网</span></a>
+              </article>
+              <article class="hw-card">
+                <h3>Keystone</h3>
+                <p data-en="Pure QR-code air-gapped signing">纯二维码气隙离线签名</p>
+                <a href="https://keyst.one/?rfsn=9442838.a0eed0&amp;utm_source=refersion&amp;utm_medium=affiliate&amp;utm_campaign=9442838.a0eed0" target="_blank" rel="noopener noreferrer sponsored"><span data-en="Store">官网</span></a>
+              </article>
+              <article class="hw-card">
+                <h3>SafePal</h3>
+                <p data-en="Compact budget air-gapped S1">高性价比气隙入门款</p>
+                <a href="https://www.safepal.com/store/s1?ref=nzrkywq" target="_blank" rel="noopener noreferrer sponsored"><span data-en="Store">官网</span></a>
+              </article>
+            </div>
+            <p class="fine" data-en="Disclosure: affiliate links. Purchases may earn us a commission at no extra cost to you and never affect scan results.">说明：以上为推广链接，通过链接购买硬件钱包我们可能会获得返佣，不影响你的价格，也不影响工具的检测结论。</p>
+          </div>
         </div>
       </section>
       </div>
     </main>
+
+    <aside id="hw-strip" class="hw-strip">
+      <div class="wrap">
+        <h2 data-en="Hardware wallet hardening">硬件冷钱包安全加固</h2>
+        <div class="hw-row">
+          <a class="hw-mini" href="https://onekey.so/r/AJRSF2" target="_blank" rel="noopener noreferrer sponsored">
+            <strong>OneKey</strong>
+            <span data-en="Open-source multi-chain flagship">开源多链主力冷钱包</span>
+          </a>
+          <a class="hw-mini" href="https://www.ellipal.com/?rfsn=9442876.e21210" target="_blank" rel="noopener noreferrer sponsored">
+            <strong>ELLIPAL</strong>
+            <span data-en="Full-metal air-gapped cold wallet">全金属气隙离线冷钱包</span>
+          </a>
+          <a class="hw-mini" href="https://keyst.one/?rfsn=9442838.a0eed0&amp;utm_source=refersion&amp;utm_medium=affiliate&amp;utm_campaign=9442838.a0eed0" target="_blank" rel="noopener noreferrer sponsored">
+            <strong>Keystone</strong>
+            <span data-en="Pure QR-code air-gapped signing">纯二维码气隙离线签名</span>
+          </a>
+          <a class="hw-mini" href="https://www.safepal.com/store/s1?ref=nzrkywq" target="_blank" rel="noopener noreferrer sponsored">
+            <strong>SafePal</strong>
+            <span data-en="Compact budget air-gapped S1">高性价比气隙入门款</span>
+          </a>
+        </div>
+        <p class="fine" data-en="Affiliate links included. They do not affect the security assessment.">含推广链接，不影响安全结论。</p>
+      </div>
+    </aside>
 
     <footer class="site">
       <div class="wrap foot">
@@ -445,6 +483,6 @@ Or paste the address.">Telegram
       </div>
     </div>
     <div class="toasts" id="toasts"></div>
-    <script type="module" src="/app.js?v=mark4"></script>
+    <script type="module" src="/app.js?v=mark6"></script>
   </body>
 </html>
