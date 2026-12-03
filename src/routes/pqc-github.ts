@@ -5,9 +5,9 @@ export type GitHubInput = { repo: string }; // owner/repo or URL
 
 function parseRepo(input: string): { owner: string; repo: string } | null {
   const t = input.trim();
-  const m = t.match(/^https?:\\/\\/github\\.com\\/([^\\/]+)\\/([^\\/#?]+)(?:$|[?#\\/])/i);
+  const m = t.match(/^https?:\/\/github\.com\/([^\/]+)\/([^\/#?]+)(?:$|[?#\/])/i);
   if (m) return { owner: m[1], repo: m[2] };
-  const m2 = t.match(/^([^\\/]+)\\/([^\\/]+)$/);
+  const m2 = t.match(/^([^\/]+)\/([^\/]+)$/);
   if (m2) return { owner: m2[1], repo: m2[2] };
   return null;
 }
@@ -46,8 +46,8 @@ const WEAK_CRYPTO_PATTERNS = [
   /secp256k1/i,
   /\bp-?256\b/i,
   /ed25519/i,
-  /jwt[^\\w]?rs256/i,
-  /jwt[^\\w]?es256/i,
+  /jwt[^\w]?rs256/i,
+  /jwt[^\w]?es256/i,
   /\bmd5\b/i,
   /\bsha-?1\b/i,
   /\baes-?128\b/i,
@@ -99,11 +99,9 @@ async function fetchTextFile(env: Env, owner: string, repo: string, path: string
   const data = await json<{ encoding: string; content: string }>(res);
   if (data.encoding === "base64") {
     try {
-      // atob not available; use Buffer from polyfill is not present; use atob-like
       const str = decodeURIComponent(escape(atob(data.content)));
       return str;
     } catch {
-      // Fallback: attempt TextDecoder on Uint8Array from base64
       const raw = Uint8Array.from(atob(data.content), (c) => c.charCodeAt(0));
       return new TextDecoder().decode(raw);
     }
