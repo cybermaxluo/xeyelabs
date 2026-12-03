@@ -11,7 +11,7 @@
     <meta property="og:url" content="https://key.xeye.io" />
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="stylesheet" href="/styles.css?v=feed1" />
+    <link rel="stylesheet" href="/styles.css?v=layout3" />
   </head>
   <body>
     <header class="top">
@@ -33,10 +33,10 @@
           <span class="brand-sub" data-en="">· 公钥自查</span>
         </div>
         <nav class="nav-links" aria-label="页面">
-          <a href="#tool" data-en="Check">查地址</a>
-          <a href="#networks" data-en="Networks">支持哪些链</a>
-          <a href="#risk" data-en="Why">为什么有风险</a>
-          <a href="#playbook" data-en="What to do">查出来怎么处理</a>
+          <a href="#workbench" data-en="Check">查地址</a>
+          <a href="#networks" data-en="Networks">支持网络</a>
+          <a href="#risk" data-en="Risk">风险原理</a>
+          <a href="#playbook" data-en="What to do">怎么处理</a>
         </nav>
         <div class="controls">
           <div class="seg" role="group" aria-label="language">
@@ -49,24 +49,25 @@
     </header>
 
     <main>
-      <div class="layout">
-      <div class="col-scan">
-      <section id="tool">
+      <section class="hero-band" id="tool">
         <div class="wrap hero">
           <p class="kicker">BTC · EVM · Solana</p>
           <h1 data-en="Check if your public key is already exposed on-chain">查一下钱包公钥有没有暴露在链上</h1>
-          <p class="lede" data-en="Read-only lookup from public chain data. No wallet connect, no signatures. Also checks domain CT logs and GitHub repos for RSA/ECC usage.">只读查询公开链上数据，不连钱包、不要私钥。也顺手查域名证书和 GitHub 仓库里的 RSA / ECC 依赖。</p>
+          <p class="lede" data-en="Read-only lookup from public chain data. No wallet connect, no signatures.">只读查询公开链上数据，不连钱包、不要私钥。</p>
+          <p class="trust" data-en="Also checks domain CT logs and GitHub repos for RSA/ECC usage.">也顺手查域名证书和 GitHub 仓库里的 RSA / ECC 依赖。</p>
           <div class="hero-actions">
             <a class="primary" href="#workbench" style="text-decoration:none" data-en="Check">开始检查</a>
             <a class="ghost" href="#guide" style="text-decoration:none" data-en="How">怎么用</a>
           </div>
         </div>
+      </section>
 
-        <div class="wrap workbench" id="workbench">
+      <div class="wrap workspace">
+        <div class="workbench" id="workbench">
           <div class="panel">
             <div class="tabs" role="tablist">
-              <button type="button" id="tab-chain" role="tab" aria-selected="true" aria-controls="panel-chain" data-en="Address">查地址</button>
-              <button type="button" id="tab-pqc" role="tab" aria-selected="false" aria-controls="panel-pqc" data-en="Domain and repo">查域名与仓库</button>
+              <button type="button" id="tab-chain" role="tab" aria-selected="true" aria-controls="panel-chain" data-en="On-chain check">链上公钥自查</button>
+              <button type="button" id="tab-pqc" role="tab" aria-selected="false" aria-controls="panel-pqc" data-en="Domain &amp; GitHub CBOM">域名 &amp; GitHub CBOM</button>
             </div>
 
             <div id="panel-chain" role="tabpanel" class="pad stack">
@@ -154,73 +155,73 @@
             <div id="history-list" class="hlist"></div>
           </aside>
         </div>
-      </section>
+        <aside class="intel" id="advisories" aria-labelledby="feed-title">
+          <div class="feed-head">
+            <div class="feed-tools">
+              <h2 id="feed-title" data-en="Advisories &amp; X Feed">近期预警与动态</h2>
+              <button type="button" class="ghost" id="load-x" data-en="Native cards" aria-pressed="false">原生卡片</button>
+            </div>
+            <div class="chips" id="feed-filters">
+              <button type="button" class="chip" data-ff="all" aria-pressed="true" data-en="All">全部</button>
+              <button type="button" class="chip" data-ff="official" aria-pressed="false" data-en="Official">官方</button>
+              <button type="button" class="chip" data-ff="x" aria-pressed="false">X</button>
+            </div>
+          </div>
+          <div class="feed-scroll">
+            <div class="feed-list" id="feed-list">
+              <article class="src" data-kind="official">
+                <header><span class="badge">NSA</span><span class="tag" data-en="Official">官方</span><time datetime="2026-12-02">2026-12-02</time></header>
+                <p class="excerpt" data-en="Advises NSS operators and vendors to immediately accelerate CNSA 2.0 post-quantum transition and inventory public-key dependencies.">要求国家安全系统立即加速向 CNSA 2.0 后量子密码迁移，优先盘点公钥依赖与固件签名。</p>
+                <p class="src-more"><a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/" target="_blank" rel="noopener noreferrer" title="NSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security Systems" data-en="Source ↗">原文 ↗</a><a href="https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF" target="_blank" rel="noopener noreferrer">PDF</a></p>
+              </article>
+              <article class="src" data-kind="official">
+                <header><span class="badge" data-en="ONCD · NSA · CISA">白宫 ONCD · NSA · CISA</span><span class="tag" data-en="Official">官方</span><time datetime="2026-12-02">2026-12-02</time></header>
+                <p class="excerpt" data-en="Frontier AI firms disclosed discoveries affecting some current cryptography; no immediate widespread threat assessed, but urges expedited upgrades.">前沿 AI 公司披露了影响现有部分密码体系的新发现；当前暂无即刻广泛威胁，但需政企加速升级基础设施。</p>
+                <p class="src-more"><a href="https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities" target="_blank" rel="noopener noreferrer" title="Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities" data-en="Source ↗">原文 ↗</a></p>
+              </article>
+              <article class="src" data-kind="x" data-x-url="https://x.com/AnthropicAI/status/2128328091781226844">
+                <header><span class="badge">@AnthropicAI</span><span class="tag">X</span><time datetime="2026-12-03">2026-12-03</time></header>
+                <p class="excerpt">Joint statement from Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, and Oracle on transition to post-quantum cryptography: We strongly support the guidance issued by the U.S. government urging organizations to move to NIST PQC standards as soon as possible.</p>
+                <p class="src-more"><a href="https://x.com/AnthropicAI/status/2128328091781226844" target="_blank" rel="noopener noreferrer" data-en="Source ↗">原文 ↗</a></p>
+                <div class="x-slot"></div>
+              </article>
+              <article class="src" data-kind="x" data-x-url="https://x.com/elonmusk/status/2128358091607642482">
+                <header><span class="badge">@elonmusk</span><span class="tag">X</span><time datetime="2026-12-03">2026-12-03</time></header>
+                <p class="excerpt">Very important to upgrade your cryptography. Older protocols are no longer secure.</p>
+                <p class="src-more"><a href="https://x.com/elonmusk/status/2128358091607642482" target="_blank" rel="noopener noreferrer" data-en="Source ↗">原文 ↗</a><a href="https://x.com/elonmusk/status/2128373091260633307" target="_blank" rel="noopener noreferrer">Ur btc is safe (for now) 😂</a></p>
+                <div class="x-slot"></div>
+              </article>
+              <article class="src" data-kind="x" data-x-url="https://x.com/eastdakota/status/2128381823898337691">
+                <header><span class="badge">@eastdakota</span><span class="tag">X</span><time datetime="2026-12-03">2026-12-03</time></header>
+                <p class="excerpt">The best advice right now is to follow the NSA guidelines and move to post-quantum cryptographic algorithms. We're not doomed... but this is no longer a drill.</p>
+                <p class="src-more"><a href="https://x.com/eastdakota/status/2128381823898337691" target="_blank" rel="noopener noreferrer" data-en="Source ↗">原文 ↗</a><a href="https://x.com/eastdakota/status/2128333858798186982" target="_blank" rel="noopener noreferrer">Assume anything that uses RSA or Elliptic Curve cryptography.</a></p>
+                <div class="x-slot"></div>
+              </article>
+              <article class="src" data-kind="x" data-x-url="https://x.com/Cloudflare/status/2128465067951665343">
+                <header><span class="badge">@Cloudflare</span><span class="tag">X</span><time datetime="2026-12-03">2026-12-03</time></header>
+                <p class="excerpt">Now that AI-accelerated research has made the move to post-quantum even more urgent we’ve moved our deadline to be fully post-quantum from 2029 to 2027.</p>
+                <p class="src-more"><a href="https://x.com/Cloudflare/status/2128465067951665343" target="_blank" rel="noopener noreferrer" data-en="Source ↗">原文 ↗</a></p>
+                <div class="x-slot"></div>
+              </article>
+              <article class="src" data-kind="x" data-x-url="https://x.com/adam3us/status/2128378072122695864">
+                <header><span class="badge">@adam3us</span><span class="tag">X</span><time datetime="2026-12-03">2026-12-03</time></header>
+                <p class="excerpt" data-en="Points back to CISA's statement that recent advances do not present an immediate and widespread threat; cautions against panic.">提醒大家参考 CISA 原文（暂无即刻广泛威胁），不要把加密预警误读成椭圆曲线已被即时攻破。</p>
+                <p class="src-more"><a href="https://x.com/adam3us/status/2128378072122695864" target="_blank" rel="noopener noreferrer" data-en="Source ↗">原文 ↗</a></p>
+                <div class="x-slot"></div>
+              </article>
+              <article class="src" data-kind="x" data-x-url="https://x.com/n1ckler/status/2128251420768166204">
+                <header><span class="badge">@n1ckler</span><span class="tag">X</span><time datetime="2026-12-02">2026-12-02</time></header>
+                <p class="excerpt">NSA says there is no "immediate and widespread threat"... What's new is how urgently NSA wants to move away from classical crypto.</p>
+                <p class="src-more"><a href="https://x.com/n1ckler/status/2128251420768166204" target="_blank" rel="noopener noreferrer" data-en="Source ↗">原文 ↗</a></p>
+                <div class="x-slot"></div>
+              </article>
+            </div>
+          </div>
+          <button type="button" class="ghost" id="feed-more" data-en="Show all 8">展开全部 8 条</button>
+        </aside>
       </div>
 
-      <aside class="feed" id="advisories" aria-labelledby="feed-title">
-        <div class="feed-head">
-          <h2 id="feed-title" data-en="Advisories &amp; X Feed">近期预警与动态</h2>
-          <div class="chips" id="feed-filters">
-            <button type="button" class="chip" data-ff="all" aria-pressed="true" data-en="All">全部</button>
-            <button type="button" class="chip" data-ff="official" aria-pressed="false" data-en="Advisories">官方公告</button>
-            <button type="button" class="chip" data-ff="x" aria-pressed="false" data-en="X posts">X 动态</button>
-          </div>
-          <button type="button" class="ghost" id="load-x" data-en="Load native X embeds" aria-pressed="false">加载 X 原生卡片</button>
-        </div>
-        <div class="feed-list" id="feed-list">
-          <article class="src" data-kind="official">
-            <header><span class="badge">NSA</span><time datetime="2026-12-02">2026-12-02</time></header>
-            <h3><a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/" target="_blank" rel="noopener noreferrer">NSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security Systems</a></h3>
-            <p data-en="Advises NSS operators and vendors to immediately accelerate CNSA 2.0 post-quantum transition and inventory public-key dependencies.">要求国家安全系统立即加速向 CNSA 2.0 后量子密码迁移，优先盘点公钥依赖与固件签名。</p>
-            <p class="src-more"><a href="https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF" target="_blank" rel="noopener noreferrer">PDF</a></p>
-          </article>
-          <article class="src" data-kind="official">
-            <header><span class="badge" data-en="ONCD · NSA · CISA">白宫 ONCD · NSA · CISA</span><time datetime="2026-12-02">2026-12-02</time></header>
-            <h3><a href="https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities" target="_blank" rel="noopener noreferrer">Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities</a></h3>
-            <p data-en="Frontier AI firms disclosed discoveries affecting some current cryptography; no immediate widespread threat assessed, but urges expedited upgrades.">前沿 AI 公司披露了影响现有部分密码体系的新发现；当前暂无即刻广泛威胁，但需政企加速升级基础设施。</p>
-          </article>
-          <article class="src" data-kind="x" data-x-url="https://x.com/AnthropicAI/status/2128328091781226844">
-            <header><span class="badge">@AnthropicAI</span><time datetime="2026-12-03">2026-12-03</time></header>
-            <h3><a href="https://x.com/AnthropicAI/status/2128328091781226844" target="_blank" rel="noopener noreferrer" data-en="Joint statement from 8 companies">8 家科技公司联合声明</a></h3>
-            <p>Joint statement from Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, and Oracle on transition to post-quantum cryptography: We strongly support the guidance issued by the U.S. government urging organizations to move to NIST PQC standards as soon as possible.</p>
-            <div class="x-slot"></div>
-          </article>
-          <article class="src" data-kind="x" data-x-url="https://x.com/elonmusk/status/2128358091607642482">
-            <header><span class="badge">@elonmusk</span><time datetime="2026-12-03">2026-12-03</time></header>
-            <h3><a href="https://x.com/elonmusk/status/2128358091607642482" target="_blank" rel="noopener noreferrer">Elon Musk</a></h3>
-            <p>Very important to upgrade your cryptography. Older protocols are no longer secure.</p>
-            <p class="src-more"><a href="https://x.com/elonmusk/status/2128373091260633307" target="_blank" rel="noopener noreferrer">Ur btc is safe (for now) 😂</a></p>
-            <div class="x-slot"></div>
-          </article>
-          <article class="src" data-kind="x" data-x-url="https://x.com/eastdakota/status/2128381823898337691">
-            <header><span class="badge">@eastdakota</span><time datetime="2026-12-03">2026-12-03</time></header>
-            <h3><a href="https://x.com/eastdakota/status/2128381823898337691" target="_blank" rel="noopener noreferrer">Matthew Prince</a></h3>
-            <p>The best advice right now is to follow the NSA guidelines and move to post-quantum cryptographic algorithms. We're not doomed... but this is no longer a drill.</p>
-            <p class="src-more"><a href="https://x.com/eastdakota/status/2128333858798186982" target="_blank" rel="noopener noreferrer">Assume anything that uses RSA or Elliptic Curve cryptography.</a></p>
-            <div class="x-slot"></div>
-          </article>
-          <article class="src" data-kind="x" data-x-url="https://x.com/Cloudflare/status/2128465067951665343">
-            <header><span class="badge">@Cloudflare</span><time datetime="2026-12-03">2026-12-03</time></header>
-            <h3><a href="https://x.com/Cloudflare/status/2128465067951665343" target="_blank" rel="noopener noreferrer">Cloudflare</a></h3>
-            <p>Now that AI-accelerated research has made the move to post-quantum even more urgent we’ve moved our deadline to be fully post-quantum from 2029 to 2027.</p>
-            <div class="x-slot"></div>
-          </article>
-          <article class="src" data-kind="x" data-x-url="https://x.com/adam3us/status/2128378072122695864">
-            <header><span class="badge">@adam3us</span><time datetime="2026-12-03">2026-12-03</time></header>
-            <h3><a href="https://x.com/adam3us/status/2128378072122695864" target="_blank" rel="noopener noreferrer">Adam Back</a></h3>
-            <p data-en="Points back to CISA's statement that recent advances do not present an immediate and widespread threat; cautions against panic.">提醒大家参考 CISA 原文（暂无即刻广泛威胁），不要把加密预警误读成椭圆曲线已被即时攻破。</p>
-            <div class="x-slot"></div>
-          </article>
-          <article class="src" data-kind="x" data-x-url="https://x.com/n1ckler/status/2128251420768166204">
-            <header><span class="badge">@n1ckler</span><time datetime="2026-12-02">2026-12-02</time></header>
-            <h3><a href="https://x.com/n1ckler/status/2128251420768166204" target="_blank" rel="noopener noreferrer">Jonas Nick</a></h3>
-            <p>NSA says there is no "immediate and widespread threat"... What's new is how urgently NSA wants to move away from classical crypto.</p>
-            <div class="x-slot"></div>
-          </article>
-        </div>
-      </aside>
-
-      <div class="col-docs">
+      <div class="docs">
       <section class="section" id="guide">
         <div class="wrap">
           <h2 data-en="How">怎么用</h2>
@@ -337,33 +338,22 @@ Or paste the address.">Telegram
         <div class="wrap">
           <h2 data-en="Why it matters">为什么有风险</h2>
           <p class="intro" data-en="An unspent address is a hash. After a spend or a signature, the public key sits in the transaction and can be worked on offline.">没花出的地址，链上是哈希。花过或签过名，公钥在交易里，可以离线算。</p>
-          <div class="table-wrap">
-            <table class="data compare">
-              <thead>
-                <tr>
-                  <th data-en="State">现在是哪种</th>
-                  <th data-en="On-chain">链上有什么</th>
-                  <th data-en="Still missing">还缺什么</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td data-en="Hash only">只有哈希</td>
-                  <td data-en="Unspent P2PKH, P2SH, or P2WPKH, or an EVM address that has never sent a transaction.">没花出的 P2PKH / P2SH / P2WPKH，或从没发过交易的 EVM 地址。</td>
-                  <td data-en="The hash preimage. A Permit can drop this without changing nonce.">还得先撞出原像。Permit 可以在 nonce 不变时把这层拿掉。</td>
-                </tr>
-                <tr>
-                  <td data-en="Key is public">公钥已经在链上</td>
-                  <td data-en="secp256k1 key from a spend or EVM signature, a Taproot tweaked key, or a Solana address.">花费或 EVM 签名里的 secp256k1 公钥、Taproot 调整公钥，或 Solana 地址。</td>
-                  <td data-en="No preimage step left. RSA and ECC in TLS certs and repos are raw public keys too.">原像这步没了。TLS 证书和仓库里的 RSA / ECC 同样是明文公钥。</td>
-                </tr>
-                <tr>
-                  <td data-en="Contract">合约</td>
-                  <td data-en="Bytecode. No private key on the contract.">字节码。合约没有私钥。</td>
-                  <td data-en="Check the owner addresses. A Safe is exposed when its signers are.">查 owner 的地址。Safe 是否暴露，等于签名者是否暴露。</td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="compare-grid">
+            <article>
+              <h3 data-en="Hash only">只有哈希</h3>
+              <p><strong data-en="On-chain">链上有什么</strong><span data-en="Unspent P2PKH, P2SH, or P2WPKH, or an EVM address that has never sent a transaction.">没花出的 P2PKH / P2SH / P2WPKH，或从没发过交易的 EVM 地址。</span></p>
+              <p><strong data-en="Still missing">还缺什么</strong><span data-en="The hash preimage. A Permit can drop this without changing nonce.">还得先撞出原像。Permit 可以在 nonce 不变时把这层拿掉。</span></p>
+            </article>
+            <article>
+              <h3 data-en="Key is public">公钥已经在链上</h3>
+              <p><strong data-en="On-chain">链上有什么</strong><span data-en="secp256k1 key from a spend or EVM signature, a Taproot tweaked key, or a Solana address.">花费或 EVM 签名里的 secp256k1 公钥、Taproot 调整公钥，或 Solana 地址。</span></p>
+              <p><strong data-en="Still missing">还缺什么</strong><span data-en="No preimage step left. RSA and ECC in TLS certs and repos are raw public keys too.">原像这步没了。TLS 证书和仓库里的 RSA / ECC 同样是明文公钥。</span></p>
+            </article>
+            <article>
+              <h3 data-en="Contract">合约</h3>
+              <p><strong data-en="On-chain">链上有什么</strong><span data-en="Bytecode. No private key on the contract.">字节码。合约没有私钥。</span></p>
+              <p><strong data-en="Still missing">还缺什么</strong><span data-en="Check the owner addresses. A Safe is exposed when its signers are.">查 owner 的地址。Safe 是否暴露，等于签名者是否暴露。</span></p>
+            </article>
           </div>
           <ul class="limits">
             <li data-en="EIP-712 and Permit do not change nonce. This page cannot see them.">EIP-712 和 Permit 不改 nonce，这里看不见。</li>
@@ -423,7 +413,6 @@ Or paste the address.">Telegram
         </div>
       </section>
       </div>
-      </div>
     </main>
 
     <footer class="site">
@@ -446,6 +435,6 @@ Or paste the address.">Telegram
       </div>
     </div>
     <div class="toasts" id="toasts"></div>
-    <script type="module" src="/app.js?v=feed1"></script>
+    <script type="module" src="/app.js?v=layout3"></script>
   </body>
 </html>

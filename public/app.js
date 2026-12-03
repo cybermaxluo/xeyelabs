@@ -165,6 +165,7 @@ function applyLang() {
   renderHistory();
   renderResults(currentResults);
   applyFeedButton();
+  applyFeedView();
 }
 
 function setTheme(next) {
@@ -726,11 +727,35 @@ $$("#playbook input[data-check]").forEach((box) => {
 });
 
 let xEmbedsRequested = false;
-function applyFeedFilter(kind) {
-  $$("#feed-list .src").forEach((card) => {
-    card.hidden = kind !== "all" && card.dataset.kind !== kind;
+let feedKind = "all";
+let feedOpen = false;
+function applyFeedView() {
+  const mobile = window.matchMedia("(max-width: 1023px)").matches;
+  const cards = $$("#feed-list .src");
+  const matched = cards.filter((card) => feedKind === "all" || card.dataset.kind === feedKind);
+  let shown = 0;
+  cards.forEach((card) => {
+    const match = feedKind === "all" || card.dataset.kind === feedKind;
+    if (!match) {
+      card.hidden = true;
+      return;
+    }
+    const fold = mobile && !feedOpen && shown >= 4;
+    card.hidden = fold;
+    if (!fold) shown += 1;
   });
-  $$("#feed-filters .chip").forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.ff === kind)));
+  $$("#feed-filters .chip").forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.ff === feedKind)));
+  const more = $("#feed-more");
+  if (!more) return;
+  more.hidden = !mobile || matched.length <= 4;
+  if (feedOpen) {
+    more.dataset.zh = "收起";
+    more.dataset.en = "Show less";
+  } else {
+    more.dataset.zh = `展开全部 ${matched.length} 条`;
+    more.dataset.en = `Show all ${matched.length}`;
+  }
+  more.textContent = lang === "en" ? more.dataset.en : more.dataset.zh;
 }
 function applyFeedButton() {
   const btn = $("#load-x");
@@ -766,8 +791,18 @@ function loadXEmbeds() {
   applyFeedButton();
 }
 $$("#feed-filters .chip").forEach((btn) => {
-  btn.onclick = () => applyFeedFilter(btn.dataset.ff || "all");
+  btn.onclick = () => {
+    feedKind = btn.dataset.ff || "all";
+    feedOpen = false;
+    applyFeedView();
+  };
 });
+const feedMore = $("#feed-more");
+if (feedMore) feedMore.onclick = () => {
+  feedOpen = !feedOpen;
+  applyFeedView();
+};
+window.addEventListener("resize", () => applyFeedView());
 const loadX = $("#load-x");
 if (loadX) loadX.onclick = loadXEmbeds;
 
