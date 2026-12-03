@@ -158,6 +158,14 @@ function applyLang() {
     if (!el.dataset.zhPlaceholder) el.dataset.zhPlaceholder = el.getAttribute("placeholder") || "";
     el.placeholder = lang === "en" ? el.dataset.enPlaceholder : el.dataset.zhPlaceholder;
   });
+  $$("[data-en-label]").forEach((el) => {
+    if (!el.dataset.zhLabel) el.dataset.zhLabel = el.getAttribute("aria-label") || "";
+    el.setAttribute("aria-label", lang === "en" ? el.dataset.enLabel : el.dataset.zhLabel);
+  });
+  $$("[data-en-title]").forEach((el) => {
+    if (!el.dataset.zhTitle) el.dataset.zhTitle = el.getAttribute("title") || "";
+    el.title = lang === "en" ? el.dataset.enTitle : el.dataset.zhTitle;
+  });
   $("#lang-zh").setAttribute("aria-pressed", String(lang === "zh"));
   $("#lang-en").setAttribute("aria-pressed", String(lang === "en"));
   const dark = document.documentElement.dataset.theme === "dark";
@@ -823,6 +831,12 @@ if (feedMore) feedMore.onclick = () => {
 window.addEventListener("resize", () => applyFeedView());
 const loadX = $("#load-x");
 if (loadX) loadX.onclick = loadXEmbeds;
+
+const announceDismiss = $("#announce-dismiss");
+if (announceDismiss) announceDismiss.onclick = () => {
+  try { sessionStorage.setItem("xeye.hwbar", "0"); } catch (e) {}
+  document.documentElement.classList.add("hwbar-off");
+};
 
 applyLang();
 $("#addr-input").dispatchEvent(new Event("input"));

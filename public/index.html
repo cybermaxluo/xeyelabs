@@ -11,7 +11,10 @@
     <meta property="og:url" content="https://key.xeye.io" />
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="stylesheet" href="/styles.css?v=mark6" />
+    <link rel="stylesheet" href="/styles.css?v=mark7" />
+    <script>
+      try { if (sessionStorage.getItem("xeye.hwbar") === "0") document.documentElement.classList.add("hwbar-off"); } catch (e) {}
+    </script>
   </head>
   <body>
     <svg class="sprite" aria-hidden="true" width="0" height="0">
@@ -19,6 +22,21 @@
         <path fill="currentColor" d="M 4.76 10.52 L 7.9 8.68 L 13.48 18.2 L 10.34 20.04 Z M 11.38 21.8 L 14.52 19.96 L 20.1 29.48 L 16.96 31.32 Z M 5.66 31.97 L 5.77 31.73 L 5.89 31.49 L 6.01 31.24 L 6.15 30.98 L 6.29 30.72 L 6.44 30.45 L 6.6 30.17 L 6.78 29.88 L 6.96 29.59 L 7.14 29.29 L 7.34 28.98 L 7.55 28.67 L 7.77 28.35 L 7.99 28.02 L 8.23 27.69 L 8.47 27.35 L 8.72 27 L 8.99 26.65 L 9.26 26.29 L 9.54 25.93 L 9.83 25.56 L 10.12 25.18 L 10.43 24.8 L 10.74 24.41 L 11.07 24.02 L 11.4 23.62 L 11.74 23.21 L 12.09 22.8 L 9.65 20.57 L 9.26 20.98 L 8.88 21.37 L 8.51 21.77 L 8.15 22.15 L 7.8 22.54 L 7.46 22.92 L 7.12 23.29 L 6.79 23.66 L 6.47 24.02 L 6.16 24.38 L 5.86 24.74 L 5.57 25.09 L 5.28 25.43 L 5.01 25.78 L 4.74 26.11 L 4.48 26.45 L 4.23 26.77 L 3.98 27.1 L 3.75 27.42 L 3.52 27.73 L 3.3 28.05 L 3.09 28.35 L 2.89 28.66 L 2.7 28.96 L 2.51 29.26 L 2.33 29.55 L 2.16 29.84 L 2 30.13 Z M 15.21 19.28 L 15.64 18.81 L 16.08 18.34 L 16.52 17.86 L 16.98 17.38 L 17.44 16.89 L 17.91 16.39 L 18.39 15.89 L 18.88 15.38 L 19.38 14.87 L 19.88 14.35 L 20.4 13.82 L 20.92 13.29 L 21.45 12.75 L 21.99 12.2 L 22.53 11.65 L 23.09 11.09 L 23.65 10.53 L 24.22 9.96 L 24.79 9.38 L 25.38 8.79 L 25.97 8.19 L 26.57 7.59 L 27.17 6.98 L 27.78 6.36 L 28.39 5.72 L 29 5.07 L 29.6 4.39 L 30.06 3.55 L 29.8 3.25 L 28.9 3.61 L 28.16 4.13 L 27.44 4.66 L 26.74 5.2 L 26.05 5.74 L 25.38 6.28 L 24.72 6.82 L 24.07 7.35 L 23.43 7.88 L 22.8 8.41 L 22.18 8.94 L 21.57 9.46 L 20.97 9.97 L 20.38 10.49 L 19.79 11 L 19.22 11.5 L 18.66 12 L 18.1 12.49 L 17.56 12.98 L 17.02 13.47 L 16.5 13.95 L 15.98 14.42 L 15.47 14.89 L 14.97 15.36 L 14.48 15.82 L 13.99 16.28 L 13.52 16.73 L 13.05 17.18 Z M 50.35 8 L 64.7 8 L 64.7 10.85 L 48.3 10.85 Z M 50.35 18.08 L 64.7 18.08 L 64.7 20.92 L 48.3 20.92 Z M 50.35 28.15 L 64.7 28.15 L 64.7 31 L 48.3 31 Z M 86.95 9.22 L 89.74 7.58 L 102.88 29.98 L 100.09 31.62 Z M 102.47 7.6 L 105.13 9.2 L 99.92 17.91 L 97.26 16.31 Z M 127.95 8 L 142.3 8 L 142.3 10.85 L 125.9 10.85 Z M 127.95 18.08 L 142.3 18.08 L 142.3 20.92 L 125.9 20.92 Z M 127.95 28.15 L 142.3 28.15 L 142.3 31 L 125.9 31 Z"/>
       </symbol>
     </svg>
+    <div class="announce" id="announce" role="region" aria-label="冷钱包推荐" data-en-label="Hardware wallet partners">
+      <div class="wrap announce-inner">
+        <div class="announce-copy">
+          <span class="pill" data-en="PARTNER">推荐</span>
+          <span class="announce-line" data-en="Exposed key? Move assets to an air-gapped hardware wallet:">私钥一旦泄露请立即迁移资产至硬件冷钱包：</span>
+          <span class="announce-links">
+            <a href="https://onekey.so/r/AJRSF2" target="_blank" rel="noopener noreferrer sponsored" title="推广链接" data-en-title="Affiliate link" aria-label="OneKey，推广链接" data-en-label="OneKey, affiliate link">OneKey <span aria-hidden="true">↗</span></a>
+            <a href="https://www.ellipal.com/?rfsn=9442876.e21210" target="_blank" rel="noopener noreferrer sponsored" title="推广链接" data-en-title="Affiliate link" aria-label="ELLIPAL，推广链接" data-en-label="ELLIPAL, affiliate link">ELLIPAL <span aria-hidden="true">↗</span></a>
+            <a href="https://keyst.one/?rfsn=9442838.a0eed0&amp;utm_source=refersion&amp;utm_medium=affiliate&amp;utm_campaign=9442838.a0eed0" target="_blank" rel="noopener noreferrer sponsored" title="推广链接" data-en-title="Affiliate link" aria-label="Keystone，推广链接" data-en-label="Keystone, affiliate link">Keystone <span aria-hidden="true">↗</span></a>
+            <a href="https://www.safepal.com/store/s1?ref=nzrkywq" target="_blank" rel="noopener noreferrer sponsored" title="推广链接" data-en-title="Affiliate link" aria-label="SafePal，推广链接" data-en-label="SafePal, affiliate link">SafePal <span aria-hidden="true">↗</span></a>
+          </span>
+        </div>
+        <button type="button" class="announce-x" id="announce-dismiss" aria-label="关闭推荐" data-en-label="Dismiss">×</button>
+      </div>
+    </div>
     <header class="top">
       <div class="wrap top-inner">
         <div class="brand">
@@ -413,22 +431,22 @@ Or paste the address.">Telegram
               <article class="hw-card">
                 <h3>OneKey</h3>
                 <p data-en="Open-source multi-chain flagship">开源多链主力冷钱包</p>
-                <a href="https://onekey.so/r/AJRSF2" target="_blank" rel="noopener noreferrer sponsored"><span data-en="Store">官网</span></a>
+                <a class="hw-cta" href="https://onekey.so/r/AJRSF2" target="_blank" rel="noopener noreferrer sponsored" title="推广链接" data-en-title="Affiliate link" aria-label="OneKey，推广链接" data-en-label="OneKey, affiliate link"><span data-en="Store">官网</span><span aria-hidden="true">↗</span></a>
               </article>
               <article class="hw-card">
                 <h3>ELLIPAL</h3>
                 <p data-en="Full-metal air-gapped cold wallet">全金属气隙离线冷钱包</p>
-                <a href="https://www.ellipal.com/?rfsn=9442876.e21210" target="_blank" rel="noopener noreferrer sponsored"><span data-en="Store">官网</span></a>
+                <a class="hw-cta" href="https://www.ellipal.com/?rfsn=9442876.e21210" target="_blank" rel="noopener noreferrer sponsored" title="推广链接" data-en-title="Affiliate link" aria-label="ELLIPAL，推广链接" data-en-label="ELLIPAL, affiliate link"><span data-en="Store">官网</span><span aria-hidden="true">↗</span></a>
               </article>
               <article class="hw-card">
                 <h3>Keystone</h3>
                 <p data-en="Pure QR-code air-gapped signing">纯二维码气隙离线签名</p>
-                <a href="https://keyst.one/?rfsn=9442838.a0eed0&amp;utm_source=refersion&amp;utm_medium=affiliate&amp;utm_campaign=9442838.a0eed0" target="_blank" rel="noopener noreferrer sponsored"><span data-en="Store">官网</span></a>
+                <a class="hw-cta" href="https://keyst.one/?rfsn=9442838.a0eed0&amp;utm_source=refersion&amp;utm_medium=affiliate&amp;utm_campaign=9442838.a0eed0" target="_blank" rel="noopener noreferrer sponsored" title="推广链接" data-en-title="Affiliate link" aria-label="Keystone，推广链接" data-en-label="Keystone, affiliate link"><span data-en="Store">官网</span><span aria-hidden="true">↗</span></a>
               </article>
               <article class="hw-card">
                 <h3>SafePal</h3>
                 <p data-en="Compact budget air-gapped S1">高性价比气隙入门款</p>
-                <a href="https://www.safepal.com/store/s1?ref=nzrkywq" target="_blank" rel="noopener noreferrer sponsored"><span data-en="Store">官网</span></a>
+                <a class="hw-cta" href="https://www.safepal.com/store/s1?ref=nzrkywq" target="_blank" rel="noopener noreferrer sponsored" title="推广链接" data-en-title="Affiliate link" aria-label="SafePal，推广链接" data-en-label="SafePal, affiliate link"><span data-en="Store">官网</span><span aria-hidden="true">↗</span></a>
               </article>
             </div>
             <p class="fine" data-en="Disclosure: affiliate links. Purchases may earn us a commission at no extra cost to you and never affect scan results.">说明：以上为推广链接，通过链接购买硬件钱包我们可能会获得返佣，不影响你的价格，也不影响工具的检测结论。</p>
@@ -442,21 +460,25 @@ Or paste the address.">Telegram
       <div class="wrap">
         <h2 data-en="Hardware wallet hardening">硬件冷钱包安全加固</h2>
         <div class="hw-row">
-          <a class="hw-mini" href="https://onekey.so/r/AJRSF2" target="_blank" rel="noopener noreferrer sponsored">
+          <a class="hw-mini" href="https://onekey.so/r/AJRSF2" target="_blank" rel="noopener noreferrer sponsored" title="推广链接" data-en-title="Affiliate link" aria-label="OneKey，推广链接" data-en-label="OneKey, affiliate link">
             <strong>OneKey</strong>
             <span data-en="Open-source multi-chain flagship">开源多链主力冷钱包</span>
+            <em><span data-en="Store">官网</span><span aria-hidden="true">↗</span></em>
           </a>
-          <a class="hw-mini" href="https://www.ellipal.com/?rfsn=9442876.e21210" target="_blank" rel="noopener noreferrer sponsored">
+          <a class="hw-mini" href="https://www.ellipal.com/?rfsn=9442876.e21210" target="_blank" rel="noopener noreferrer sponsored" title="推广链接" data-en-title="Affiliate link" aria-label="ELLIPAL，推广链接" data-en-label="ELLIPAL, affiliate link">
             <strong>ELLIPAL</strong>
             <span data-en="Full-metal air-gapped cold wallet">全金属气隙离线冷钱包</span>
+            <em><span data-en="Store">官网</span><span aria-hidden="true">↗</span></em>
           </a>
-          <a class="hw-mini" href="https://keyst.one/?rfsn=9442838.a0eed0&amp;utm_source=refersion&amp;utm_medium=affiliate&amp;utm_campaign=9442838.a0eed0" target="_blank" rel="noopener noreferrer sponsored">
+          <a class="hw-mini" href="https://keyst.one/?rfsn=9442838.a0eed0&amp;utm_source=refersion&amp;utm_medium=affiliate&amp;utm_campaign=9442838.a0eed0" target="_blank" rel="noopener noreferrer sponsored" title="推广链接" data-en-title="Affiliate link" aria-label="Keystone，推广链接" data-en-label="Keystone, affiliate link">
             <strong>Keystone</strong>
             <span data-en="Pure QR-code air-gapped signing">纯二维码气隙离线签名</span>
+            <em><span data-en="Store">官网</span><span aria-hidden="true">↗</span></em>
           </a>
-          <a class="hw-mini" href="https://www.safepal.com/store/s1?ref=nzrkywq" target="_blank" rel="noopener noreferrer sponsored">
+          <a class="hw-mini" href="https://www.safepal.com/store/s1?ref=nzrkywq" target="_blank" rel="noopener noreferrer sponsored" title="推广链接" data-en-title="Affiliate link" aria-label="SafePal，推广链接" data-en-label="SafePal, affiliate link">
             <strong>SafePal</strong>
             <span data-en="Compact budget air-gapped S1">高性价比气隙入门款</span>
+            <em><span data-en="Store">官网</span><span aria-hidden="true">↗</span></em>
           </a>
         </div>
         <p class="fine" data-en="Affiliate links included. They do not affect the security assessment.">含推广链接，不影响安全结论。</p>
@@ -483,6 +505,6 @@ Or paste the address.">Telegram
       </div>
     </div>
     <div class="toasts" id="toasts"></div>
-    <script type="module" src="/app.js?v=mark6"></script>
+    <script type="module" src="/app.js?v=mark7"></script>
   </body>
 </html>
