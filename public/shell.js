@@ -1,0 +1,219 @@
+(function () {
+  const SCAN = { approve: 1, poison: 1, contract: 1 };
+  const CARRY = { key: 1, approve: 1, poison: 1, contract: 1, lookup: 1 };
+
+  function toolOf(pathname) {
+    if (pathname === "/") return "home";
+    if (pathname === "/key") return "key";
+    if (pathname === "/approve" || pathname === "/poison" || pathname === "/contract" || pathname === "/lookup") return pathname.slice(1);
+    if (pathname === "/research" || pathname.startsWith("/research/")) return "research";
+    return "";
+  }
+
+  function shellPath(pathname) {
+    if (pathname.startsWith("/research/data") || pathname.startsWith("/research/media")) return false;
+    return Boolean(toolOf(pathname));
+  }
+
+  function addrNow() {
+    const shared = document.querySelector("#shared-addr");
+    const typed = shared && shared.value.trim();
+    if (typed) return typed;
+    const key = document.querySelector("#addr-input");
+    if (!key || !key.value.trim()) return "";
+    return key.value.trim().split(/[\s,;]+/).filter(Boolean)[0] || "";
+  }
+
+  function chainNow() {
+    const sel = document.querySelector('#shared-query select[name="chain"]');
+    return sel ? sel.value : "ethereum";
+  }
+
+  function withCarry(url) {
+    const next = new URL(url, location.origin);
+    const tool = toolOf(next.pathname);
+    const lang = new URL(location.href).searchParams.get("lang");
+    if (lang === "en" && !next.searchParams.has("lang") && tool) next.searchParams.set("lang", "en");
+    if (CARRY[tool]) {
+      const addr = addrNow();
+      if (addr && !next.searchParams.get("addr") && !next.searchParams.get("address")) next.searchParams.set("addr", addr);
+      if (SCAN[tool] || tool === "lookup") {
+        if (!next.searchParams.get("chain")) next.searchParams.set("chain", chainNow());
+      }
+    }
+    return next;
+  }
+
+  function markRail() {
+    const path = location.pathname;
+    document.querySelectorAll(".rail a[data-nav]").forEach((link) => {
+      const id = link.dataset.nav;
+      const on = id === "research" ? path.startsWith("/research") : path === `/${id}`;
+      if (on) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+    const en = new URL(location.href).searchParams.get("lang") === "en";
+    const zhLink = document.querySelector("[data-lang-link=zh]");
+    const enLink = document.querySelector("[data-lang-link=en]");
+    const bare = new URL(location.href);
+    bare.searchParams.delete("lang");
+    const withEn = new URL(location.href);
+    withEn.searchParams.set("lang", "en");
+    if (zhLink) {
+      zhLink.href = bare.pathname + bare.search + bare.hash;
+      if (!en) zhLink.setAttribute("aria-current", "page");
+      else zhLink.removeAttribute("aria-current");
+    }
+    if (enLink) {
+      enLink.href = withEn.pathname + withEn.search + withEn.hash;
+      if (en) enLink.setAttribute("aria-current", "page");
+      else enLink.removeAttribute("aria-current");
+    }
+    const form = document.querySelector("#shared-query");
+    if (form) form.action = path;
+    document.documentElement.lang = en ? "en" : "zh-CN";
+  }
+
+  function syncHead(doc) {
+    document.title = doc.title;
+    ["description", "robots"].forEach((name) => {
+      const next = doc.head.querySelector(`meta[name="${name}"]`);
+      let cur = document.head.querySelector(`meta[name="${name}"]`);
+      if (next) {
+        if (!cur) {
+          cur = document.createElement("meta");
+          cur.setAttribute("name", name);
+          document.head.appendChild(cur);
+        }
+        cur.setAttribute("content", next.getAttribute("content") || "");
+      } else if (cur && name === "robots") cur.remove();
+    });
+    ["og:title", "og:description", "og:url"].forEach((prop) => {
+      const next = doc.head.querySelector(`meta[property="${prop}"]`);
+      const cur = document.head.querySelector(`meta[property="${prop}"]`);
+      if (next && cur) cur.setAttribute("content", next.getAttribute("content") || "");
+    });
+    const canon = doc.head.querySelector('link[rel="canonical"]');
+    const curCanon = document.head.querySelector('link[rel="canonical"]');
+    if (canon && curCanon) curCanon.href = canon.href;
+    document.querySelectorAll('script[type="application/ld+json"]').forEach((node) => node.remove());
+    doc.querySelectorAll('script[type="application/ld+json"]').forEach((node) => {
+      const copy = document.createElement("script");
+      copy.type = "application/ld+json";
+      copy.textContent = node.textContent;
+      document.head.appendChild(copy);
+    });
+    document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((node) => node.remove());
+    doc.querySelectorAll('link[rel="alternate"][hreflang]').forEach((node) => document.head.appendChild(node.cloneNode(true)));
+  }
+
+  function ensureStyle(href) {
+    if (document.querySelector(`link[href="${href}"]`)) return;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = href;
+    document.head.appendChild(link);
+  }
+
+  async function boot(swapped) {
+    markRail();
+    const tool = document.body.dataset.tool;
+    if (tool === "home") ensureStyle("/styles.css");
+    if (tool === "research") {
+      ensureStyle("/tools.css");
+      ensureStyle("/research.css");
+    }
+    if (tool === "approve" || tool === "poison" || tool === "contract" || tool === "lookup") ensureStyle("/tools.css");
+    if (tool === "key") {
+      ensureStyle("/key/styles.css?v=mark14");
+      if (swapped || !window.__xeyeKeySeen) {
+        await import(`/key/app.js?swap=${Date.now()}`);
+      }
+    }
+    if (SCAN[tool]) {
+      ensureStyle("/tools.css");
+      if (!window.xeyeBootScan) {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "/tools/app.js";
+          script.onload = resolve;
+          script.onerror = reject;
+          document.body.appendChild(script);
+        });
+      }
+      window.xeyeBootScan?.();
+    }
+  }
+
+  async function load(url, push) {
+    const res = await fetch(url, { headers: { accept: "text/html" } });
+    const finalUrl = new URL(res.url);
+    if (!shellPath(finalUrl.pathname)) {
+      location.href = finalUrl.toString();
+      return;
+    }
+    const html = await res.text();
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const next = doc.querySelector("#shell-main");
+    const cur = document.querySelector("#shell-main");
+    if (!next || !cur) {
+      location.href = finalUrl.toString();
+      return;
+    }
+    cur.replaceWith(document.importNode(next, true));
+    document.body.dataset.tool = doc.body.dataset.tool || toolOf(finalUrl.pathname);
+    syncHead(doc);
+    if (push) history.pushState({}, "", finalUrl.pathname + finalUrl.search + finalUrl.hash);
+    window.scrollTo(0, 0);
+    if (finalUrl.hash) {
+      const target = document.querySelector(finalUrl.hash);
+      if (target) target.scrollIntoView();
+    }
+    await boot(true);
+  }
+
+  document.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest("a");
+    if (!link || link.target || link.origin !== location.origin) return;
+    if (!shellPath(link.pathname)) return;
+    event.preventDefault();
+    const url = withCarry(link.href);
+    if (url.pathname === location.pathname && url.search === location.search && url.hash) {
+      history.pushState({}, "", url.pathname + url.search + url.hash);
+      const target = document.querySelector(url.hash);
+      if (target) target.scrollIntoView();
+      return;
+    }
+    load(url, true);
+  });
+
+  document.addEventListener("submit", (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    if (form.id !== "shared-query" && !form.classList.contains("lookup")) return;
+    event.preventDefault();
+    const data = new FormData(form);
+    const addr = String(data.get("addr") || data.get("address") || "").trim();
+    const chain = String(data.get("chain") || chainNow() || "ethereum");
+    const shared = document.querySelector("#shared-addr");
+    if (shared && addr) shared.value = addr;
+    const tool = document.body.dataset.tool;
+    if (form.id === "shared-query" && SCAN[tool]) {
+      const url = new URL(location.href);
+      if (addr) url.searchParams.set("addr", addr);
+      url.searchParams.set("chain", chain);
+      history.replaceState({}, "", url.pathname + url.search);
+      window.xeyeRunScan?.(addr, chain);
+      return;
+    }
+    const url = new URL("/lookup", location.origin);
+    if (addr) url.searchParams.set("addr", addr);
+    if (chain) url.searchParams.set("chain", chain);
+    if (new URL(location.href).searchParams.get("lang") === "en" || data.get("lang") === "en") url.searchParams.set("lang", "en");
+    load(url, true);
+  });
+
+  window.addEventListener("popstate", () => load(location.href, false));
+  document.addEventListener("DOMContentLoaded", () => boot(false));
+})();

@@ -22,17 +22,30 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/tools.css" />
   <link rel="stylesheet" href="/research.css" />
+  <link rel="stylesheet" href="/shell.css" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Exchange Defense Matrix: Lessons from Security Incidents","description":"Coinbase's 2023 MFA blocked direct login; subsequent social engineering still required a human response. Binance VIA external withdrawals were blocked, but some victim trades were ","url":"https://xeye.io/research/defense-matrix?lang=en","inLanguage":"en","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":[{"@type":"Person","name":"Max Luo","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"Person","name":"Morgan Chen","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}}],"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xeye.io/?lang=en"},{"@type":"ListItem","position":2,"name":"Research","item":"https://xeye.io/research?lang=en"},{"@type":"ListItem","position":3,"name":"Exchange Defense Matrix: Lessons from Security Incidents","item":"https://xeye.io/research/defense-matrix?lang=en"}]}]}</script>
   <script>(function(){try{var url=new URL(location.href);if(!url.searchParams.get("lang")&&localStorage.getItem("lang")==="en"){url.searchParams.set("lang","en");location.replace(url.toString());}}catch(e){}})();</script>
 </head>
-<body>
-  <header class="top"><div class="wrap top-inner">
-    <a class="brand" href="/?lang=en"><img class="mark-eye" src="/favicon.svg" alt="" width="28" height="28" /><span class="word">XEYE</span></a>
-    <span class="chip">RESEARCH</span>
-    <nav class="lang" aria-label="language"><a href="/research/defense-matrix" >中文</a><a href="/research/defense-matrix?lang=en" aria-current="page">EN</a></nav>
-  </div></header>
-  <nav class="toolnav" aria-label="Tools"><div class="wrap toolnav-inner"><a href="/">Home</a><a href="/key?lang=en">Key</a><a href="/approve?lang=en">Approvals</a><a href="/poison?lang=en">Poisoning</a><a href="/contract?lang=en">Contract</a><a href="/research?lang=en" aria-current="page">Research</a></div></nav>
-  <main class="wrap article">
+<body data-tool="research">
+  <header class="shell-top">
+  <a class="shell-brand" data-shell href="/?lang=en"><img src="/favicon.svg" alt="" width="28" height="28" /><span class="shell-word">XEYE</span><span class="shell-labs">LABS</span></a>
+  <form id="shared-query" class="shared" action="/research/defense-matrix" method="get">
+    <label for="shared-addr"><span class="zh">地址</span><span class="en">Address</span></label>
+    <input id="shared-addr" name="addr" value="" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="0x…" />
+    <select name="chain" aria-label="chain"><option value="ethereum" selected>Ethereum</option><option value="bsc">BNB Chain</option><option value="polygon">Polygon</option><option value="arbitrum">Arbitrum</option><option value="base">Base</option><option value="optimism">Optimism</option></select>
+    <input type="hidden" name="lang" value="en" />
+    <button type="submit"><span class="zh">查询</span><span class="en">Check</span></button>
+  </form>
+  <nav class="shell-lang" aria-label="language">
+    <a data-shell data-lang-link="zh" href="/research/defense-matrix" >中文</a>
+    <a data-shell data-lang-link="en" href="/research/defense-matrix?lang=en" aria-current="page">EN</a>
+  </nav>
+</header>
+<div class="app-shell">
+<nav class="rail" aria-label="工具集"><a data-shell data-nav="key" href="/key"><span class="zh">Xeye Key</span><span class="en">Xeye Key</span></a><a data-shell data-nav="approve" href="/approve"><span class="zh">授权检查</span><span class="en">Approvals</span></a><a data-shell data-nav="poison" href="/poison"><span class="zh">地址投毒</span><span class="en">Poisoning</span></a><a data-shell data-nav="contract" href="/contract"><span class="zh">合约检查</span><span class="en">Contract</span></a><a data-shell data-nav="lookup" href="/lookup"><span class="zh">地址查询</span><span class="en">Lookup</span></a><a data-shell data-nav="research" href="/research" aria-current="page"><span class="zh">研究</span><span class="en">Research</span></a><span class="rail-soon" aria-disabled="true"><span class="zh">后量子钱包</span><span class="en">Post-quantum wallets</span></span><span class="rail-soon" aria-disabled="true"><span class="zh">AI 代理</span><span class="en">AI agents</span></span></nav>
+<main id="shell-main">
+  <div class="wrap article">
+    <p class="hint"><a href="/research/defense-matrix" >中文</a><a href="/research/defense-matrix?lang=en" aria-current="page">EN</a></p>
     <p class="crumbs"><a href="/?lang=en">Home</a> / <a href="/research?lang=en">Research</a> / <a href="/research/defense-matrix?lang=en">Exchange Defense Matrix: Lessons from Security Incidents</a></p>
     <p class="byline">Max Luo, Morgan Chen @ Xeye Labs</p>
     <div class="doc"><nav class="toc" aria-label="Contents"><p>Contents</p><ol><li class="d2"><a href="#1-attack-paths-and-gaps-to-examine">1. Attack paths and gaps to examine</a></li><li class="d2"><a href="#2-operations-involving-funds-and-team-responsibilities">2. Operations involving funds and team responsibilities</a></li><li class="d3"><a href="#21-specialist-security-functions">2.1 Specialist security functions</a></li><li class="d3"><a href="#22-design-development-and-risk-exception-handoffs">2.2 Design, development, and risk-exception handoffs</a></li><li class="d3"><a href="#23-incident-signals-and-departmental-handoffs">2.3 Incident signals and departmental handoffs</a></li><li class="d2"><a href="#3-defense-requirements-and-evidence-for-sign-off">3. Defense requirements and evidence for sign-off</a></li><li class="d3"><a href="#31-business-people-and-infrastructure">3.1 Business, people, and infrastructure</a></li><li class="d3"><a href="#32-customer-trading-and-fund-controls">3.2 Customer, trading, and fund controls</a></li><li class="d3"><a href="#33-operations-coordination-and-continuing-validation">3.3 Operations, coordination, and continuing validation</a></li><li class="d2"><a href="#4-joint-validation-scenarios">4. Joint validation scenarios</a></li><li class="d2"><a href="#5-implementation-priorities-and-evaluation">5. Implementation priorities and evaluation</a></li><li class="d2"><a href="#references">References</a></li></ol></nav><article class="prose"><h1 id="exchange-defense-matrix-lessons-from-security-incidents">Exchange Defense Matrix: Lessons from Security Incidents</h1>
@@ -585,6 +598,9 @@
     
     <nav class="pager"><a href="/research/attack-paths?lang=en">Previous</a><a href="/research/case-catalogue?lang=en">Next</a></nav>
     <p class="errata">Corrections: <a href="https://github.com/cybermaxluo/crypto-exchange-security-research/issues">GitHub issues</a>. Third-party sources stay with their publishers.</p>
+  </div>
   </main>
+</div>
+<script src="/shell.js"></script>
 </body>
 </html>

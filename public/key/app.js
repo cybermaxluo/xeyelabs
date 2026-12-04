@@ -322,16 +322,25 @@ $("#clear-addrs").onclick = () => {
   $("#addr-input").value = "";
   $("#addr-input").dispatchEvent(new Event("input"));
 };
-document.addEventListener("keydown", (e) => {
-  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-    const active = document.activeElement;
-    if (active === $("#addr-input") || active === $("#domain-input") || active === $("#repo-input") || active === document.body) {
-      if (!$("#panel-chain").hidden) $("#check-btn").click();
-      else if (!$("#subpanel-domain").hidden) $("#domain-btn").click();
-      else $("#repo-btn").click();
+if (!window.__xeyeKeyGlobals) {
+  window.__xeyeKeyGlobals = true;
+  document.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+      const active = document.activeElement;
+      const panel = $("#panel-chain");
+      const domain = $("#subpanel-domain");
+      if (!panel || !domain) return;
+      if (active === $("#addr-input") || active === $("#domain-input") || active === $("#repo-input") || active === document.body) {
+        if (!panel.hidden) $("#check-btn")?.click();
+        else if (!domain.hidden) $("#domain-btn")?.click();
+        else $("#repo-btn")?.click();
+      }
     }
-  }
-});
+  });
+  window.addEventListener("resize", () => {
+    if ($("#feed-filters")) applyFeedView();
+  });
+}
 
 let currentResults = [];
 let currentFilter = "all";
@@ -945,7 +954,6 @@ if (feedMore) feedMore.onclick = () => {
   feedOpen = !feedOpen;
   applyFeedView();
 };
-window.addEventListener("resize", () => applyFeedView());
 const loadX = $("#load-x");
 if (loadX) loadX.onclick = () => {
   xMode = xMode === "embed" ? "native" : "embed";
@@ -978,7 +986,8 @@ applyLang();
 $("#addr-input").dispatchEvent(new Event("input"));
 renderResults([]);
 
-const presetAddr = new URL(location.href).searchParams.get("address");
+const presetAddr = new URL(location.href).searchParams.get("addr") || new URL(location.href).searchParams.get("address");
+window.__xeyeKeySeen = true;
 if (presetAddr && presetAddr.trim()) {
   $("#addr-input").value = presetAddr.trim().replace(/[,\s]+/g, "\n");
   $("#addr-input").dispatchEvent(new Event("input"));

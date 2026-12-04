@@ -22,17 +22,30 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/tools.css" />
   <link rel="stylesheet" href="/research.css" />
+  <link rel="stylesheet" href="/shell.css" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"从资损案例看交易所防御","description":"Coinbase 2023的MFA阻断了直接登录，后续社工还需要人员响应；Binance VIA的外提被拦，但部分受害成交无法撤回。验证结果分别记录入侵是否继续、资金是否转出，以及客户权益是否已经受损。 每条资金路径先记录以下内容。仅对本方已开展的业务填写；未开展的质押、借贷等标为不适用。 业务和技术团队负责本方系统的控制实现与持续运行，安全团队参与风险分析","url":"https://xeye.io/research/defense-matrix","inLanguage":"zh-CN","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":[{"@type":"Person","name":"Max Luo","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"Person","name":"Morgan Chen","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}}],"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xeye.io/"},{"@type":"ListItem","position":2,"name":"研究","item":"https://xeye.io/research"},{"@type":"ListItem","position":3,"name":"从资损案例看交易所防御","item":"https://xeye.io/research/defense-matrix"}]}]}</script>
   <script>(function(){try{var url=new URL(location.href);if(!url.searchParams.get("lang")&&localStorage.getItem("lang")==="en"){url.searchParams.set("lang","en");location.replace(url.toString());}}catch(e){}})();</script>
 </head>
-<body>
-  <header class="top"><div class="wrap top-inner">
-    <a class="brand" href="/"><img class="mark-eye" src="/favicon.svg" alt="" width="28" height="28" /><span class="word">XEYE</span></a>
-    <span class="chip">RESEARCH</span>
-    <nav class="lang" aria-label="language"><a href="/research/defense-matrix" aria-current="page">中文</a><a href="/research/defense-matrix?lang=en" >EN</a></nav>
-  </div></header>
-  <nav class="toolnav" aria-label="工具"><div class="wrap toolnav-inner"><a href="/">首页</a><a href="/key">Key</a><a href="/approve">授权</a><a href="/poison">投毒</a><a href="/contract">合约</a><a href="/research" aria-current="page">研究</a></div></nav>
-  <main class="wrap article">
+<body data-tool="research">
+  <header class="shell-top">
+  <a class="shell-brand" data-shell href="/"><img src="/favicon.svg" alt="" width="28" height="28" /><span class="shell-word">XEYE</span><span class="shell-labs">LABS</span></a>
+  <form id="shared-query" class="shared" action="/research/defense-matrix" method="get">
+    <label for="shared-addr"><span class="zh">地址</span><span class="en">Address</span></label>
+    <input id="shared-addr" name="addr" value="" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="0x…" />
+    <select name="chain" aria-label="chain"><option value="ethereum" selected>Ethereum</option><option value="bsc">BNB Chain</option><option value="polygon">Polygon</option><option value="arbitrum">Arbitrum</option><option value="base">Base</option><option value="optimism">Optimism</option></select>
+    
+    <button type="submit"><span class="zh">查询</span><span class="en">Check</span></button>
+  </form>
+  <nav class="shell-lang" aria-label="language">
+    <a data-shell data-lang-link="zh" href="/research/defense-matrix" aria-current="page">中文</a>
+    <a data-shell data-lang-link="en" href="/research/defense-matrix?lang=en" >EN</a>
+  </nav>
+</header>
+<div class="app-shell">
+<nav class="rail" aria-label="工具集"><a data-shell data-nav="key" href="/key"><span class="zh">Xeye Key</span><span class="en">Xeye Key</span></a><a data-shell data-nav="approve" href="/approve"><span class="zh">授权检查</span><span class="en">Approvals</span></a><a data-shell data-nav="poison" href="/poison"><span class="zh">地址投毒</span><span class="en">Poisoning</span></a><a data-shell data-nav="contract" href="/contract"><span class="zh">合约检查</span><span class="en">Contract</span></a><a data-shell data-nav="lookup" href="/lookup"><span class="zh">地址查询</span><span class="en">Lookup</span></a><a data-shell data-nav="research" href="/research" aria-current="page"><span class="zh">研究</span><span class="en">Research</span></a><span class="rail-soon" aria-disabled="true"><span class="zh">后量子钱包</span><span class="en">Post-quantum wallets</span></span><span class="rail-soon" aria-disabled="true"><span class="zh">AI 代理</span><span class="en">AI agents</span></span></nav>
+<main id="shell-main">
+  <div class="wrap article">
+    <p class="hint"><a href="/research/defense-matrix" aria-current="page">中文</a><a href="/research/defense-matrix?lang=en" >EN</a></p>
     <p class="crumbs"><a href="/">首页</a> / <a href="/research">研究</a> / <a href="/research/defense-matrix">从资损案例看交易所防御</a></p>
     <p class="byline">Max Luo, Morgan Chen @ Xeye Labs</p>
     <div class="doc"><nav class="toc" aria-label="目录"><p>目录</p><ol><li class="d2"><a href="#一攻击路径与检查缺口">一、攻击路径与检查缺口</a></li><li class="d2"><a href="#二资金业务与责任分工">二、资金业务与责任分工</a></li><li class="d3"><a href="#21-安全团队的专业职能">2.1 安全团队的专业职能</a></li><li class="d3"><a href="#22-设计开发与风险例外的交接">2.2 设计、开发与风险例外的交接</a></li><li class="d3"><a href="#23-事件触发与部门交接">2.3 事件触发与部门交接</a></li><li class="d2"><a href="#三建设项与验收证据">三、建设项与验收证据</a></li><li class="d3"><a href="#31-业务人员与基础设施">3.1 业务、人员与基础设施</a></li><li class="d3"><a href="#32-客户交易与资金控制">3.2 客户、交易与资金控制</a></li><li class="d3"><a href="#33-运营协作与持续验证">3.3 运营、协作与持续验证</a></li><li class="d2"><a href="#四联合验证场景">四、联合验证场景</a></li><li class="d2"><a href="#五建设顺序与效果评价">五、建设顺序与效果评价</a></li><li class="d2"><a href="#参考依据">参考依据</a></li></ol></nav><article class="prose"><h1 id="从资损案例看交易所防御">从资损案例看交易所防御</h1>
@@ -587,6 +600,9 @@
     
     <nav class="pager"><a href="/research/attack-paths">上一篇</a><a href="/research/case-catalogue">下一篇</a></nav>
     <p class="errata">勘误请发到 <a href="https://github.com/cybermaxluo/crypto-exchange-security-research/issues">GitHub issues</a>。第三方来源仍归原发布者。</p>
+  </div>
   </main>
+</div>
+<script src="/shell.js"></script>
 </body>
 </html>

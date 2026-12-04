@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync, cpSync, rmSync } from "node:fs";
 import path from "node:path";
 import { Marked } from "marked";
+import { shellClose, shellOpen } from "./shell-chrome.mjs";
 import { DOCUMENTS, GUIDE_BYLINE, REVIEW_BYLINE, authorEntities, bylineFor, dataFiles, findForbidden, pageUrl, relatedTools, rewriteHref, scrubMarkdown } from "./research-lib.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -162,18 +163,6 @@ function shell(opts) {
   <link rel="alternate" hreflang="x-default" href="${zhUrl}" />`
     : `<link rel="alternate" hreflang="zh-CN" href="${zhUrl}" />
   <link rel="alternate" hreflang="x-default" href="${zhUrl}" />`;
-  const nav = [
-    ["/", lang === "en" ? "Home" : "首页"],
-    ["/key", "Key"],
-    ["/approve", lang === "en" ? "Approvals" : "授权"],
-    ["/poison", lang === "en" ? "Poisoning" : "投毒"],
-    ["/contract", lang === "en" ? "Contract" : "合约"],
-    ["/research", lang === "en" ? "Research" : "研究"],
-  ].map(([href, label]) => {
-    const url = lang === "en" && href !== "/" ? `${href}?lang=en` : href;
-    const current = href === "/research" ? ` aria-current="page"` : "";
-    return `<a href="${url}"${current}>${label}</a>`;
-  }).join("");
   const langNav = opts.hasEn
     ? `<a href="${opts.path}" ${lang === "zh" ? 'aria-current="page"' : ""}>中文</a><a href="${opts.path}?lang=en" ${lang === "en" ? 'aria-current="page"' : ""}>EN</a>`
     : `<a href="${opts.path}" aria-current="page">中文</a><span class="hint">${lang === "en" ? "Chinese only" : "只有中文"}</span>`;
@@ -209,24 +198,22 @@ function shell(opts) {
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/tools.css" />
   <link rel="stylesheet" href="/research.css" />
+  <link rel="stylesheet" href="/shell.css" />
   <script type="application/ld+json">${JSON.stringify(opts.jsonLd).replaceAll("<", "\\u003c")}</script>
   ${bounce}
 </head>
-<body>
-  <header class="top"><div class="wrap top-inner">
-    <a class="brand" href="${lang === "en" ? "/?lang=en" : "/"}"><img class="mark-eye" src="/favicon.svg" alt="" width="28" height="28" /><span class="word">XEYE</span></a>
-    <span class="chip">RESEARCH</span>
-    <nav class="lang" aria-label="language">${langNav}</nav>
-  </div></header>
-  <nav class="toolnav" aria-label="${lang === "en" ? "Tools" : "工具"}"><div class="wrap toolnav-inner">${nav}</div></nav>
-  <main class="wrap article">
+<body data-tool="research">
+  ${shellOpen({ path: opts.path, lang, current: "research" })}
+  <div class="wrap article">
+    <p class="hint">${langNav}</p>
     <p class="crumbs">${opts.crumbs}</p>
     <p class="byline">${escapeHtml(opts.byline)}</p>
     <div class="doc">${toc}<article class="prose${opts.wide ? " wide" : ""}">${opts.body}</article></div>
     ${opts.related}
     ${pager}
     <p class="errata">${errata}</p>
-  </main>
+  </div>
+  ${shellClose()}
 </body>
 </html>`;
 }

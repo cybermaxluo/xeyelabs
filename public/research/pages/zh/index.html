@@ -22,17 +22,30 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/tools.css" />
   <link rel="stylesheet" href="/research.css" />
+  <link rel="stylesheet" href="/shell.css" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"交易所安全研究","description":"公开案例目录 98 条，其中 41 起有估值，合计 11,582.86 百万美元。另有安全架构指南。样本不是普查。","url":"https://xeye.io/research","inLanguage":"zh-CN","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":[{"@type":"Person","name":"Max Luo","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"Person","name":"Morgan Chen","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}}],"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"Dataset","name":"交易所安全案例目录","description":"公开案例目录 98 条，其中 41 起有估值，合计 11,582.86 百万美元。另有安全架构指南。样本不是普查。","url":"https://xeye.io/research","creator":{"@id":"https://xeye.io/#organization"},"datePublished":"2026-11-01","dateModified":"2026-11-30","temporalCoverage":"2016/2026-11-01","distribution":[{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://xeye.io/research/data/case-registry.csv"},{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://xeye.io/research/data/loss-sample.csv"},{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://xeye.io/research/data/alternative-estimates.csv"},{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://xeye.io/research/data/response-observations.csv"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://xeye.io/research/data/statistics.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://xeye.io/research/data/sources.json"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xeye.io/"},{"@type":"ListItem","position":2,"name":"研究","item":"https://xeye.io/research"}]}]}</script>
   <script>(function(){try{var url=new URL(location.href);if(!url.searchParams.get("lang")&&localStorage.getItem("lang")==="en"){url.searchParams.set("lang","en");location.replace(url.toString());}}catch(e){}})();</script>
 </head>
-<body>
-  <header class="top"><div class="wrap top-inner">
-    <a class="brand" href="/"><img class="mark-eye" src="/favicon.svg" alt="" width="28" height="28" /><span class="word">XEYE</span></a>
-    <span class="chip">RESEARCH</span>
-    <nav class="lang" aria-label="language"><a href="/research" aria-current="page">中文</a><a href="/research?lang=en" >EN</a></nav>
-  </div></header>
-  <nav class="toolnav" aria-label="工具"><div class="wrap toolnav-inner"><a href="/">首页</a><a href="/key">Key</a><a href="/approve">授权</a><a href="/poison">投毒</a><a href="/contract">合约</a><a href="/research" aria-current="page">研究</a></div></nav>
-  <main class="wrap article">
+<body data-tool="research">
+  <header class="shell-top">
+  <a class="shell-brand" data-shell href="/"><img src="/favicon.svg" alt="" width="28" height="28" /><span class="shell-word">XEYE</span><span class="shell-labs">LABS</span></a>
+  <form id="shared-query" class="shared" action="/research" method="get">
+    <label for="shared-addr"><span class="zh">地址</span><span class="en">Address</span></label>
+    <input id="shared-addr" name="addr" value="" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="0x…" />
+    <select name="chain" aria-label="chain"><option value="ethereum" selected>Ethereum</option><option value="bsc">BNB Chain</option><option value="polygon">Polygon</option><option value="arbitrum">Arbitrum</option><option value="base">Base</option><option value="optimism">Optimism</option></select>
+    
+    <button type="submit"><span class="zh">查询</span><span class="en">Check</span></button>
+  </form>
+  <nav class="shell-lang" aria-label="language">
+    <a data-shell data-lang-link="zh" href="/research" aria-current="page">中文</a>
+    <a data-shell data-lang-link="en" href="/research?lang=en" >EN</a>
+  </nav>
+</header>
+<div class="app-shell">
+<nav class="rail" aria-label="工具集"><a data-shell data-nav="key" href="/key"><span class="zh">Xeye Key</span><span class="en">Xeye Key</span></a><a data-shell data-nav="approve" href="/approve"><span class="zh">授权检查</span><span class="en">Approvals</span></a><a data-shell data-nav="poison" href="/poison"><span class="zh">地址投毒</span><span class="en">Poisoning</span></a><a data-shell data-nav="contract" href="/contract"><span class="zh">合约检查</span><span class="en">Contract</span></a><a data-shell data-nav="lookup" href="/lookup"><span class="zh">地址查询</span><span class="en">Lookup</span></a><a data-shell data-nav="research" href="/research" aria-current="page"><span class="zh">研究</span><span class="en">Research</span></a><span class="rail-soon" aria-disabled="true"><span class="zh">后量子钱包</span><span class="en">Post-quantum wallets</span></span><span class="rail-soon" aria-disabled="true"><span class="zh">AI 代理</span><span class="en">AI agents</span></span></nav>
+<main id="shell-main">
+  <div class="wrap article">
+    <p class="hint"><a href="/research" aria-current="page">中文</a><a href="/research?lang=en" >EN</a></p>
     <p class="crumbs"><a href="/">首页</a> / <a href="/research">研究</a></p>
     <p class="byline">Xeye Labs</p>
     <div class="doc"><article class="prose wide"><h1>交易所安全研究</h1>
@@ -57,6 +70,9 @@
     
     <nav class="pager"><span></span><span></span></nav>
     <p class="errata">勘误请发到 <a href="https://github.com/cybermaxluo/crypto-exchange-security-research/issues">GitHub issues</a>。第三方来源仍归原发布者。</p>
+  </div>
   </main>
+</div>
+<script src="/shell.js"></script>
 </body>
 </html>

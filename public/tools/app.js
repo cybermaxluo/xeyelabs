@@ -1,5 +1,3 @@
-const tool = document.body.dataset.tool;
-const lang = document.documentElement.lang.startsWith("en") ? "en" : "zh";
 const copy = {
   zh: {
     checking: "正在查公开数据…",
@@ -120,10 +118,14 @@ const copy = {
     },
   },
 };
-const t = copy[lang];
-const out = document.querySelector("#out");
-const form = document.querySelector("#scan");
-const button = form?.querySelector("button");
+let lang = "zh";
+let tool = "";
+let t = copy.zh;
+function syncContext() {
+  lang = document.documentElement.lang.startsWith("en") ? "en" : "zh";
+  tool = document.body.dataset.tool || "";
+  t = copy[lang];
+}
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -144,6 +146,8 @@ function chainError(code) {
 }
 
 function renderApprove(data) {
+  const out = document.querySelector("#out");
+  if (!out) return;
   const blocks = data.chains.map((chain) => {
     if (chain.error && !chain.approvals?.length) {
       return `<section class="panel"><h2>${esc(chain.name)}</h2><p class="error">${esc(chainError(chain.error))}</p></section>`;
@@ -161,6 +165,8 @@ function renderApprove(data) {
 }
 
 function renderPoison(data) {
+  const out = document.querySelector("#out");
+  if (!out) return;
   out.innerHTML = data.chains.map((chain) => {
     if (chain.error && !chain.findings?.length) return `<section class="panel"><h2>${esc(chain.name)}</h2><p class="error">${esc(chainError(chain.error))}</p></section>`;
     const rows = (chain.findings || []).map((item) => `<tr>
@@ -174,6 +180,8 @@ function renderPoison(data) {
 }
 
 function renderContract(data) {
+  const out = document.querySelector("#out");
+  if (!out) return;
   if (!data.isContract) {
     out.innerHTML = `<section class="panel"><h2>${esc(data.name)}</h2><p>${esc(t.notContract)}</p></section>`;
     return;
@@ -195,8 +203,12 @@ function renderContract(data) {
 }
 
 async function run(address, chain) {
+  syncContext();
+  const out = document.querySelector("#out");
+  const button = document.querySelector(".panel-go");
+  if (!out || !address) return;
   out.innerHTML = `<p class="panel">${esc(t.checking)}</p>`;
-  button.disabled = true;
+  if (button) button.disabled = true;
   try {
     const res = await fetch(`/${tool}/api/check?lang=${lang}`, {
       method: "POST",
@@ -211,20 +223,26 @@ async function run(address, chain) {
   } catch (error) {
     out.innerHTML = `<p class="error">${esc(error instanceof Error ? error.message : t.fail)}</p>`;
   } finally {
-    button.disabled = false;
+    if (button) button.disabled = false;
   }
 }
 
-form?.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const address = new FormData(form).get("address");
-  const chain = new FormData(form).get("chain") || "ethereum";
-  if (typeof address === "string" && address.trim()) run(address.trim(), String(chain));
-});
-
-const preset = new URL(location.href).searchParams.get("address");
-if (preset && form) {
-  const input = form.querySelector("input[name=address]");
-  if (input) input.value = preset;
-  form.requestSubmit();
+function bootScan() {
+  syncContext();
+  if (tool !== "approve" && tool !== "poison" && tool !== "contract") return;
+  const params = new URL(location.href).searchParams;
+  const addr = (params.get("addr") || params.get("address") || "").trim();
+  const chain = params.get("chain") || document.querySelector('#shared-query select[name="chain"]')?.value || "ethereum";
+  const sharedAddr = document.querySelector("#shared-addr");
+  const sharedChain = document.querySelector('#shared-query select[name="chain"]');
+  if (sharedAddr && addr) sharedAddr.value = addr;
+  if (sharedChain && chain) sharedChain.value = chain;
+  const key = `${location.pathname}|${addr}|${chain}`;
+  if (addr && window.__xeyeScanKey !== key) {
+    window.__xeyeScanKey = key;
+    run(addr, chain);
+  }
 }
+window.xeyeRunScan = run;
+window.xeyeBootScan = bootScan;
+bootScan();

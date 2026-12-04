@@ -21,17 +21,30 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/tools.css" />
   <link rel="stylesheet" href="/research.css" />
+  <link rel="stylesheet" href="/shell.css" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"交易所安全架构01｜客户身份与账户访问","description":"客户登录交易所后，可以查看余额、下单买卖，也可以申请把资产提到自己的钱包。平台先验证登录凭据，再对每次操作检查账户权限和业务条件。例如，用户虽然有提款权，一部分资金却可能仍被未成交订单占用，暂时不能提走。 攻击者拿到仍有效的登录会话后，可能直接以客户身份发起操作，不必再过一遍登录时的多因素认证。如果提款还要求额外确认，攻击者未必能直接提币，但仍可能利用已有交","url":"https://xeye.io/research/architecture/01-identity-and-account-access","inLanguage":"zh-CN","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":[{"@type":"Person","name":"Max Luo","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}}],"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xeye.io/"},{"@type":"ListItem","position":2,"name":"研究","item":"https://xeye.io/research"},{"@type":"ListItem","position":3,"name":"安全架构指南","item":"https://xeye.io/research/architecture"},{"@type":"ListItem","position":4,"name":"交易所安全架构01｜客户身份与账户访问","item":"https://xeye.io/research/architecture/01-identity-and-account-access"}]}]}</script>
   
 </head>
-<body>
-  <header class="top"><div class="wrap top-inner">
-    <a class="brand" href="/"><img class="mark-eye" src="/favicon.svg" alt="" width="28" height="28" /><span class="word">XEYE</span></a>
-    <span class="chip">RESEARCH</span>
-    <nav class="lang" aria-label="language"><a href="/research/architecture/01-identity-and-account-access" aria-current="page">中文</a><span class="hint">只有中文</span></nav>
-  </div></header>
-  <nav class="toolnav" aria-label="工具"><div class="wrap toolnav-inner"><a href="/">首页</a><a href="/key">Key</a><a href="/approve">授权</a><a href="/poison">投毒</a><a href="/contract">合约</a><a href="/research" aria-current="page">研究</a></div></nav>
-  <main class="wrap article">
+<body data-tool="research">
+  <header class="shell-top">
+  <a class="shell-brand" data-shell href="/"><img src="/favicon.svg" alt="" width="28" height="28" /><span class="shell-word">XEYE</span><span class="shell-labs">LABS</span></a>
+  <form id="shared-query" class="shared" action="/research/architecture/01-identity-and-account-access" method="get">
+    <label for="shared-addr"><span class="zh">地址</span><span class="en">Address</span></label>
+    <input id="shared-addr" name="addr" value="" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="0x…" />
+    <select name="chain" aria-label="chain"><option value="ethereum" selected>Ethereum</option><option value="bsc">BNB Chain</option><option value="polygon">Polygon</option><option value="arbitrum">Arbitrum</option><option value="base">Base</option><option value="optimism">Optimism</option></select>
+    
+    <button type="submit"><span class="zh">查询</span><span class="en">Check</span></button>
+  </form>
+  <nav class="shell-lang" aria-label="language">
+    <a data-shell data-lang-link="zh" href="/research/architecture/01-identity-and-account-access" aria-current="page">中文</a>
+    <a data-shell data-lang-link="en" href="/research/architecture/01-identity-and-account-access?lang=en" >EN</a>
+  </nav>
+</header>
+<div class="app-shell">
+<nav class="rail" aria-label="工具集"><a data-shell data-nav="key" href="/key"><span class="zh">Xeye Key</span><span class="en">Xeye Key</span></a><a data-shell data-nav="approve" href="/approve"><span class="zh">授权检查</span><span class="en">Approvals</span></a><a data-shell data-nav="poison" href="/poison"><span class="zh">地址投毒</span><span class="en">Poisoning</span></a><a data-shell data-nav="contract" href="/contract"><span class="zh">合约检查</span><span class="en">Contract</span></a><a data-shell data-nav="lookup" href="/lookup"><span class="zh">地址查询</span><span class="en">Lookup</span></a><a data-shell data-nav="research" href="/research" aria-current="page"><span class="zh">研究</span><span class="en">Research</span></a><span class="rail-soon" aria-disabled="true"><span class="zh">后量子钱包</span><span class="en">Post-quantum wallets</span></span><span class="rail-soon" aria-disabled="true"><span class="zh">AI 代理</span><span class="en">AI agents</span></span></nav>
+<main id="shell-main">
+  <div class="wrap article">
+    <p class="hint"><a href="/research/architecture/01-identity-and-account-access" aria-current="page">中文</a><span class="hint">只有中文</span></p>
     <p class="crumbs"><a href="/">首页</a> / <a href="/research">研究</a> / <a href="/research/architecture">安全架构指南</a> / <a href="/research/architecture/01-identity-and-account-access">交易所安全架构01｜客户身份与账户访问</a></p>
     <p class="byline">Max Luo @ Xeye Labs</p>
     <div class="doc"><nav class="toc" aria-label="目录"><p>目录</p><ol><li class="d2"><a href="#1-业务场景与保护目标登录交易与提款">1　业务场景与保护目标：登录、交易与提款</a></li><li class="d3"><a href="#11-登录账号与资产账户有什么关系">1.1　登录账号与资产账户有什么关系</a></li><li class="d3"><a href="#12-机构账户里的人员子账户与程序">1.2　机构账户里的人员、子账户与程序</a></li><li class="d2"><a href="#2-安全架构与设计取舍认证授权与业务校验">2　安全架构与设计取舍：认证、授权与业务校验</a></li><li class="d3"><a href="#21-把权限分到具体账户和操作">2.1　把权限分到具体账户和操作</a></li><li class="d3"><a href="#22-程序访问共享秘密公私钥与委托令牌">2.2　程序访问：共享秘密、公私钥与委托令牌</a></li><li class="d2"><a href="#3-关键控制与工程实现登录api访问与账户恢复">3　关键控制与工程实现：登录、API访问与账户恢复</a></li><li class="d3"><a href="#31-登录密码和多因素认证">3.1　登录：密码和多因素认证</a></li><li class="d3"><a href="#32-会话登录之后还要保护什么">3.2　会话：登录之后还要保护什么</a></li><li class="d3"><a href="#33-对象级授权撤的是谁的订单">3.3　对象级授权：撤的是谁的订单</a></li><li class="d3"><a href="#34-api请求校验内容防重放和轮换密钥">3.4　API请求：校验内容、防重放和轮换密钥</a></li><li class="d3"><a href="#35-账户找回重新绑定凭据不等于恢复全部权限">3.5　账户找回：重新绑定凭据不等于恢复全部权限</a></li><li class="d3"><a href="#36-撤销权限阻止新操作接手已经发生的业务">3.6　撤销权限：阻止新操作，接手已经发生的业务</a></li><li class="d3"><a href="#37-验收时分别检查正常与越权请求">3.7　验收时分别检查正常与越权请求</a></li><li class="d2"><a href="#4-持续运营与治理报失人员变动与规则改进">4　持续运营与治理：报失、人员变动与规则改进</a></li><li class="d3"><a href="#41-异常访问的调查与处置">4.1　异常访问的调查与处置</a></li><li class="d3"><a href="#42-机构人员变动">4.2　机构人员变动</a></li><li class="d3"><a href="#43-客户申诉与服务恢复">4.3　客户申诉与服务恢复</a></li><li class="d3"><a href="#44-规则变更与效果复审">4.4　规则变更与效果复审</a></li><li class="d3"><a href="#引用来源">引用来源</a></li></ol></nav><article class="prose"><h1 id="交易所安全架构01客户身份与账户访问">交易所安全架构01｜客户身份与账户访问</h1>
@@ -150,6 +163,9 @@
     <aside class="related"><p>在 Xeye 上自查</p><p class="hint">只读。不连接钱包。</p><div class="related-links"><a href="/poison">地址投毒与钓鱼</a><a href="/key">公钥是否已上链</a></div></aside>
     <nav class="pager"><a href="/research/architecture">上一篇</a><a href="/research/architecture/02-asset-and-market-admission">下一篇</a></nav>
     <p class="errata">勘误请发到 <a href="https://github.com/cybermaxluo/crypto-exchange-security-research/issues">GitHub issues</a>。第三方来源仍归原发布者。</p>
+  </div>
   </main>
+</div>
+<script src="/shell.js"></script>
 </body>
 </html>

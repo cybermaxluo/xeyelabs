@@ -1,3 +1,5 @@
+import { shellClose, shellOpen } from "../../scripts/shell-chrome.mjs";
+
 type Lang = "zh" | "en";
 type ToolId = "approve" | "poison" | "contract";
 
@@ -11,14 +13,6 @@ type ToolCopy = {
   button: Record<Lang, string>;
   faq: Array<{ q: Record<Lang, string>; a: Record<Lang, string> }>;
 };
-
-const NAV: Array<{ href: string; zh: string; en: string; id?: ToolId | "key" }> = [
-  { href: "/", zh: "首页", en: "Home" },
-  { href: "/key", zh: "Key", en: "Key", id: "key" },
-  { href: "/approve", zh: "授权", en: "Approvals", id: "approve" },
-  { href: "/poison", zh: "投毒", en: "Poisoning", id: "poison" },
-  { href: "/contract", zh: "合约", en: "Contract", id: "contract" },
-];
 
 const TOOLS: Record<ToolId, ToolCopy> = {
   approve: {
@@ -141,31 +135,11 @@ function esc(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-function nav(lang: Lang, current: ToolId): string {
-  return NAV.map((item) => {
-    const href = lang === "en" && item.href !== "/" ? `${item.href}?lang=en` : item.href;
-    const label = lang === "en" ? item.en : item.zh;
-    const currentAttr = item.id === current ? ' aria-current="page"' : "";
-    return `<a href="${href}"${currentAttr}>${esc(label)}</a>`;
-  }).join("");
-}
-
-export function toolPage(id: ToolId, lang: Lang): string {
+export function toolPage(id: ToolId, lang: Lang, addr = "", chain = "ethereum"): string {
   const tool = TOOLS[id];
   const page = `https://xeye.io/${id}`;
   const en = `${page}?lang=en`;
   const canonical = lang === "en" ? en : page;
-  const chainSelect =
-    id === "contract"
-      ? `<select name="chain" aria-label="${lang === "en" ? "Chain" : "链"}">
-          <option value="ethereum">Ethereum</option>
-          <option value="bsc">BNB Chain</option>
-          <option value="polygon">Polygon</option>
-          <option value="arbitrum">Arbitrum</option>
-          <option value="base">Base</option>
-          <option value="optimism">Optimism</option>
-        </select>`
-      : `<input type="hidden" name="chain" value="ethereum" />`;
   const faqEntities = tool.faq.map((item) => ({
     "@type": "Question",
     name: item.q[lang],
@@ -220,6 +194,7 @@ export function toolPage(id: ToolId, lang: Lang): string {
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/tools.css" />
+  <link rel="stylesheet" href="/shell.css" />
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
   <script>
     (function () {
@@ -234,30 +209,12 @@ export function toolPage(id: ToolId, lang: Lang): string {
   </script>
 </head>
 <body data-tool="${id}">
-  <header class="top">
-    <div class="wrap top-inner">
-      <a class="brand" href="${lang === "en" ? "/?lang=en" : "/"}">
-        <img class="mark-eye" src="/favicon.svg" alt="" width="28" height="28" />
-        <span class="word">XEYE</span>
-      </a>
-      <span class="chip">${id.toUpperCase()}</span>
-      <nav class="lang" aria-label="language">
-        <a href="/${id}" ${lang === "zh" ? 'aria-current="page"' : ""} onclick="try{localStorage.setItem('lang','zh')}catch(e){}">中文</a>
-        <a href="/${id}?lang=en" ${lang === "en" ? 'aria-current="page"' : ""} onclick="try{localStorage.setItem('lang','en')}catch(e){}">EN</a>
-      </nav>
-    </div>
-  </header>
-  <nav class="toolnav" aria-label="${lang === "en" ? "Tools" : "工具"}"><div class="wrap toolnav-inner">${nav(lang, id)}</div></nav>
-  <main>
+  ${shellOpen({ path: `/${id}`, lang, current: id, addr, chain })}
     <section class="hero"><div class="wrap frame">
       <p class="kicker">Xeye Labs</p>
       <h1>${esc(tool.h1[lang])}</h1>
       <p class="lede">${esc(tool.lede[lang])}</p>
-      <form class="form" id="scan" action="/${id}" method="get">
-        <input name="address" required autocomplete="off" spellcheck="false" placeholder="0x…" />
-        ${chainSelect}
-        <button type="submit">${esc(tool.button[lang])}</button>
-      </form>
+      <button class="panel-go" type="submit" form="shared-query">${esc(tool.button[lang])}</button>
       <p class="hint">${esc(tool.hint[lang])}</p>
     </div></section>
     <section class="section"><div class="wrap" id="out"></div></section>
@@ -265,13 +222,28 @@ export function toolPage(id: ToolId, lang: Lang): string {
       <h2>${lang === "en" ? "Questions" : "问题"}</h2>
       ${tool.faq.map((item) => `<details><summary>${esc(item.q[lang])}</summary><p>${esc(item.a[lang])}</p></details>`).join("")}
     </div></section>
-  </main>
-  <footer class="site"><div class="wrap foot">
-    <span>${lang === "en" ? "Read-only. No wallet, no seed phrase, no private key." : "只读。不连接钱包，不读取助记词或私钥。"}</span>
-    <a href="${lang === "en" ? "/?lang=en" : "/"}">Xeye Labs</a>
-    <a href="/llms.txt">llms.txt</a>
-  </div></footer>
+    <p class="hint wrap">${lang === "en" ? "Read-only. No wallet, no seed phrase, no private key." : "只读。不连接钱包，不读取助记词或私钥。"}</p>
+  ${shellClose()}
   <script src="/tools/app.js"></script>
+</body>
+</html>`;
+}
+
+function lookupDocument(address: string, lang: Lang, body: string, title: string): string {
+  return `<!doctype html>
+<html lang="${lang === "en" ? "en" : "zh-CN"}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>${title}</title>
+  <link rel="stylesheet" href="/tools.css" />
+  <link rel="stylesheet" href="/shell.css" />
+</head>
+<body data-tool="lookup">
+  ${shellOpen({ path: "/lookup", lang, current: "lookup", addr: address, chain: "ethereum" })}
+    ${body}
+  ${shellClose()}
 </body>
 </html>`;
 }
@@ -279,56 +251,25 @@ export function toolPage(id: ToolId, lang: Lang): string {
 export function lookupPage(address: string, lang: Lang): string {
   const q = encodeURIComponent(address);
   const langQ = lang === "en" ? "&lang=en" : "";
-  const home = lang === "en" ? "/?lang=en" : "/";
   if (!address) {
-    return `<!doctype html>
-<html lang="${lang === "en" ? "en" : "zh-CN"}">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="robots" content="noindex" />
-  <title>${lang === "en" ? "Check an address — Xeye Labs" : "查一个地址 — Xeye Labs"}</title>
-  <link rel="stylesheet" href="/tools.css" />
-</head>
-<body>
-  <header class="top"><div class="wrap top-inner"><a class="brand" href="${home}"><img class="mark-eye" src="/favicon.svg" alt="" width="28" height="28" /><span class="word">XEYE</span></a></div></header>
-  <main class="section"><div class="wrap frame">
+    return lookupDocument(address, lang, `<section class="section"><div class="wrap frame">
     <h1>${lang === "en" ? "Check a public address" : "查一个公开地址"}</h1>
-    <form class="form" action="/lookup" method="get">
-      <input name="address" required placeholder="bc1… / 0x… / Solana" />
-      ${lang === "en" ? '<input type="hidden" name="lang" value="en" />' : ""}
-      <button type="submit">${lang === "en" ? "Continue" : "继续"}</button>
-    </form>
-  </div></main>
-</body>
-</html>`;
+    <p class="lede">${lang === "en" ? "Use the address bar above. An EVM address opens the checks here. Any other address opens Xeye Key." : "用上面的地址栏。EVM 地址在这里选择检查，其他地址进入 Xeye Key。"}</p>
+  </div></section>`, lang === "en" ? "Check an address — Xeye Labs" : "查一个地址 — Xeye Labs");
   }
   const cards = [
-    ["Key", lang === "en" ? "Public key exposure" : "公钥是否已上链", `/key?address=${q}${langQ}`],
-    [lang === "en" ? "Approvals" : "授权", lang === "en" ? "Who this address approved" : "这个地址授给了谁", `/approve?address=${q}${langQ}`],
-    [lang === "en" ? "Poisoning" : "投毒", lang === "en" ? "Look-alike counterparties" : "形似转账对手", `/poison?address=${q}${langQ}`],
-    [lang === "en" ? "Contract" : "合约", lang === "en" ? "Proxy and admin scan" : "代理和管理员速查", `/contract?address=${q}${langQ}`],
+    ["Key", lang === "en" ? "Public key exposure" : "公钥是否已上链", `/key?addr=${q}${langQ}`],
+    [lang === "en" ? "Approvals" : "授权检查", lang === "en" ? "Who this address approved" : "这个地址授给了谁", `/approve?addr=${q}${langQ}`],
+    [lang === "en" ? "Poisoning" : "地址投毒", lang === "en" ? "Look-alike counterparties" : "形似转账对手", `/poison?addr=${q}${langQ}`],
+    [lang === "en" ? "Contract" : "合约检查", lang === "en" ? "Proxy and admin scan" : "代理和管理员速查", `/contract?addr=${q}&chain=ethereum${langQ}`],
   ];
-  return `<!doctype html>
-<html lang="${lang === "en" ? "en" : "zh-CN"}">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="robots" content="noindex" />
-  <title>${lang === "en" ? "Choose a check — Xeye Labs" : "选一个检查 — Xeye Labs"}</title>
-  <link rel="stylesheet" href="/tools.css" />
-</head>
-<body>
-  <header class="top"><div class="wrap top-inner"><a class="brand" href="${home}"><img class="mark-eye" src="/favicon.svg" alt="" width="28" height="28" /><span class="word">XEYE</span></a></div></header>
-  <main class="section"><div class="wrap">
+  return lookupDocument(address, lang, `<section class="section"><div class="wrap">
     <h1>${lang === "en" ? "This is an EVM address" : "这是一个 EVM 地址"}</h1>
     <p class="lede mono">${esc(address)}</p>
     <div class="cards">
-      ${cards.map(([title, text, href]) => `<a class="card" href="${href}"><strong>${esc(title ?? "")}</strong><span>${esc(text ?? "")}</span><em>${lang === "en" ? "Open" : "打开"}</em></a>`).join("")}
+      ${cards.map(([title, text, href]) => `<a class="card" data-shell href="${href}"><strong>${esc(title ?? "")}</strong><span>${esc(text ?? "")}</span><em>${lang === "en" ? "Open" : "打开"}</em></a>`).join("")}
     </div>
-  </div></main>
-</body>
-</html>`;
+  </div></section>`, lang === "en" ? "Choose a check — Xeye Labs" : "选一个检查 — Xeye Labs");
 }
 
 export function toolLang(url: URL): Lang {

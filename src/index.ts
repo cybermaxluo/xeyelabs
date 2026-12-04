@@ -297,7 +297,12 @@ for (const id of TOOL_IDS) {
     url.pathname = `/${id}`;
     return c.redirect(url.toString(), 301);
   });
-  app.on(["GET", "HEAD"], `/${id}`, (c) => c.html(toolPage(id, toolLang(new URL(c.req.url)))));
+  app.on(["GET", "HEAD"], `/${id}`, (c) => {
+    const url = new URL(c.req.url);
+    const addr = (url.searchParams.get("addr") || url.searchParams.get("address") || "").trim();
+    const chain = url.searchParams.get("chain") || "ethereum";
+    return c.html(toolPage(id, toolLang(url), addr, chain));
+  });
 }
 
 app.on(["GET", "HEAD"], "/research", (c) => researchResponse(c));
@@ -333,12 +338,12 @@ async function researchResponse(c: Context<{ Bindings: Env }>) {
 app.get("/lookup", (c) => {
   const url = new URL(c.req.url);
   const lang = toolLang(url);
-  const address = (url.searchParams.get("address") || "").trim();
+  const address = (url.searchParams.get("addr") || url.searchParams.get("address") || "").trim();
   if (address && !isLikelyEvmAddress(address)) {
     const dest = new URL(url.toString());
     dest.pathname = "/key";
     dest.search = "";
-    dest.searchParams.set("address", address);
+    dest.searchParams.set("addr", address);
     if (lang === "en") dest.searchParams.set("lang", "en");
     return c.redirect(dest.toString(), 302);
   }

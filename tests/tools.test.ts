@@ -182,10 +182,11 @@ describe("tool routes", () => {
     expect(evm.headers.get("x-robots-tag")).toBeNull();
     const chooser = await evm.text();
     expect(chooser).toContain("noindex");
-    expect(chooser).toContain("/approve?address=0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045");
-    expect(chooser).toContain("/key?address=0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045");
+    expect(chooser).toContain("/approve?addr=0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045");
+    expect(chooser).toContain("/key?addr=0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045");
+    expect(chooser).toContain('id="shell-main"');
     const other = await app.request("http://127.0.0.1/lookup?address=bc1qexample&lang=en");
     expect(other.status).toBe(302);
-    expect(other.headers.get("location")).toBe("http://127.0.0.1/key?address=bc1qexample&lang=en");
+    expect(other.headers.get("location")).toBe("http://127.0.0.1/key?addr=bc1qexample&lang=en");
   });
 });

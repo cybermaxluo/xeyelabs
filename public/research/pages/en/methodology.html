@@ -22,17 +22,30 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/tools.css" />
   <link rel="stylesheet" href="/research.css" />
+  <link rel="stylesheet" href="/shell.css" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Methodology and Data","description":"The research draws on public material from 2016 through November 1, 2026. It did not involve access to victim networks, private interviews, or exhaustive independent analysis of on","url":"https://xeye.io/research/methodology?lang=en","inLanguage":"en","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":[{"@type":"Person","name":"Max Luo","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"Person","name":"Morgan Chen","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}}],"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xeye.io/?lang=en"},{"@type":"ListItem","position":2,"name":"Research","item":"https://xeye.io/research?lang=en"},{"@type":"ListItem","position":3,"name":"Methodology and Data","item":"https://xeye.io/research/methodology?lang=en"}]}]}</script>
   <script>(function(){try{var url=new URL(location.href);if(!url.searchParams.get("lang")&&localStorage.getItem("lang")==="en"){url.searchParams.set("lang","en");location.replace(url.toString());}}catch(e){}})();</script>
 </head>
-<body>
-  <header class="top"><div class="wrap top-inner">
-    <a class="brand" href="/?lang=en"><img class="mark-eye" src="/favicon.svg" alt="" width="28" height="28" /><span class="word">XEYE</span></a>
-    <span class="chip">RESEARCH</span>
-    <nav class="lang" aria-label="language"><a href="/research/methodology" >中文</a><a href="/research/methodology?lang=en" aria-current="page">EN</a></nav>
-  </div></header>
-  <nav class="toolnav" aria-label="Tools"><div class="wrap toolnav-inner"><a href="/">Home</a><a href="/key?lang=en">Key</a><a href="/approve?lang=en">Approvals</a><a href="/poison?lang=en">Poisoning</a><a href="/contract?lang=en">Contract</a><a href="/research?lang=en" aria-current="page">Research</a></div></nav>
-  <main class="wrap article">
+<body data-tool="research">
+  <header class="shell-top">
+  <a class="shell-brand" data-shell href="/?lang=en"><img src="/favicon.svg" alt="" width="28" height="28" /><span class="shell-word">XEYE</span><span class="shell-labs">LABS</span></a>
+  <form id="shared-query" class="shared" action="/research/methodology" method="get">
+    <label for="shared-addr"><span class="zh">地址</span><span class="en">Address</span></label>
+    <input id="shared-addr" name="addr" value="" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="0x…" />
+    <select name="chain" aria-label="chain"><option value="ethereum" selected>Ethereum</option><option value="bsc">BNB Chain</option><option value="polygon">Polygon</option><option value="arbitrum">Arbitrum</option><option value="base">Base</option><option value="optimism">Optimism</option></select>
+    <input type="hidden" name="lang" value="en" />
+    <button type="submit"><span class="zh">查询</span><span class="en">Check</span></button>
+  </form>
+  <nav class="shell-lang" aria-label="language">
+    <a data-shell data-lang-link="zh" href="/research/methodology" >中文</a>
+    <a data-shell data-lang-link="en" href="/research/methodology?lang=en" aria-current="page">EN</a>
+  </nav>
+</header>
+<div class="app-shell">
+<nav class="rail" aria-label="工具集"><a data-shell data-nav="key" href="/key"><span class="zh">Xeye Key</span><span class="en">Xeye Key</span></a><a data-shell data-nav="approve" href="/approve"><span class="zh">授权检查</span><span class="en">Approvals</span></a><a data-shell data-nav="poison" href="/poison"><span class="zh">地址投毒</span><span class="en">Poisoning</span></a><a data-shell data-nav="contract" href="/contract"><span class="zh">合约检查</span><span class="en">Contract</span></a><a data-shell data-nav="lookup" href="/lookup"><span class="zh">地址查询</span><span class="en">Lookup</span></a><a data-shell data-nav="research" href="/research" aria-current="page"><span class="zh">研究</span><span class="en">Research</span></a><span class="rail-soon" aria-disabled="true"><span class="zh">后量子钱包</span><span class="en">Post-quantum wallets</span></span><span class="rail-soon" aria-disabled="true"><span class="zh">AI 代理</span><span class="en">AI agents</span></span></nav>
+<main id="shell-main">
+  <div class="wrap article">
+    <p class="hint"><a href="/research/methodology" >中文</a><a href="/research/methodology?lang=en" aria-current="page">EN</a></p>
     <p class="crumbs"><a href="/?lang=en">Home</a> / <a href="/research?lang=en">Research</a> / <a href="/research/methodology?lang=en">Methodology and Data</a></p>
     <p class="byline">Max Luo, Morgan Chen @ Xeye Labs</p>
     <div class="doc"><nav class="toc" aria-label="Contents"><p>Contents</p><ol><li class="d2"><a href="#scope">Scope</a></li><li class="d2"><a href="#monetary-values">Monetary values</a></li><li class="d2"><a href="#evidence-attribution-and-paths">Evidence, attribution, and paths</a></li><li class="d2"><a href="#response-observations">Response observations</a></li><li class="d2"><a href="#files-and-fields">Files and fields</a></li></ol></nav><article class="prose"><h1 id="methodology-and-data">Methodology and Data</h1>
@@ -172,6 +185,9 @@
     
     <nav class="pager"><a href="/research/case-catalogue?lang=en">Previous</a><span></span></nav>
     <p class="errata">Corrections: <a href="https://github.com/cybermaxluo/crypto-exchange-security-research/issues">GitHub issues</a>. Third-party sources stay with their publishers.</p>
+  </div>
   </main>
+</div>
+<script src="/shell.js"></script>
 </body>
 </html>

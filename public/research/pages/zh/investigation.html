@@ -22,17 +22,30 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/tools.css" />
   <link rel="stylesheet" href="/research.css" />
+  <link rel="stylesheet" href="/shell.css" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"从 Bybit 到币安：黑客如何攻破交易所","description":"2026 年 10 月 30 日，币安披露一起涉及约 63 亿美元资产的安全事件。初步调查指向一名 DevOps 工程师的笔记本电脑：攻击者可能通过受入侵终端访问服务容器，提交未经授权的提现交易。随后，币安表示又发现了其他入侵点，尚无证据表明钱包私钥泄露，完整攻击链路仍待披露。次日，FBI 将攻击归因于朝鲜关联的 TraderTraitor。 过去十年，攻击","url":"https://xeye.io/research/investigation","inLanguage":"zh-CN","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":[{"@type":"Person","name":"Max Luo","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"Person","name":"Morgan Chen","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}}],"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xeye.io/"},{"@type":"ListItem","position":2,"name":"研究","item":"https://xeye.io/research"},{"@type":"ListItem","position":3,"name":"从 Bybit 到币安：黑客如何攻破交易所","item":"https://xeye.io/research/investigation"}]}]}</script>
   <script>(function(){try{var url=new URL(location.href);if(!url.searchParams.get("lang")&&localStorage.getItem("lang")==="en"){url.searchParams.set("lang","en");location.replace(url.toString());}}catch(e){}})();</script>
 </head>
-<body>
-  <header class="top"><div class="wrap top-inner">
-    <a class="brand" href="/"><img class="mark-eye" src="/favicon.svg" alt="" width="28" height="28" /><span class="word">XEYE</span></a>
-    <span class="chip">RESEARCH</span>
-    <nav class="lang" aria-label="language"><a href="/research/investigation" aria-current="page">中文</a><a href="/research/investigation?lang=en" >EN</a></nav>
-  </div></header>
-  <nav class="toolnav" aria-label="工具"><div class="wrap toolnav-inner"><a href="/">首页</a><a href="/key">Key</a><a href="/approve">授权</a><a href="/poison">投毒</a><a href="/contract">合约</a><a href="/research" aria-current="page">研究</a></div></nav>
-  <main class="wrap article">
+<body data-tool="research">
+  <header class="shell-top">
+  <a class="shell-brand" data-shell href="/"><img src="/favicon.svg" alt="" width="28" height="28" /><span class="shell-word">XEYE</span><span class="shell-labs">LABS</span></a>
+  <form id="shared-query" class="shared" action="/research/investigation" method="get">
+    <label for="shared-addr"><span class="zh">地址</span><span class="en">Address</span></label>
+    <input id="shared-addr" name="addr" value="" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="0x…" />
+    <select name="chain" aria-label="chain"><option value="ethereum" selected>Ethereum</option><option value="bsc">BNB Chain</option><option value="polygon">Polygon</option><option value="arbitrum">Arbitrum</option><option value="base">Base</option><option value="optimism">Optimism</option></select>
+    
+    <button type="submit"><span class="zh">查询</span><span class="en">Check</span></button>
+  </form>
+  <nav class="shell-lang" aria-label="language">
+    <a data-shell data-lang-link="zh" href="/research/investigation" aria-current="page">中文</a>
+    <a data-shell data-lang-link="en" href="/research/investigation?lang=en" >EN</a>
+  </nav>
+</header>
+<div class="app-shell">
+<nav class="rail" aria-label="工具集"><a data-shell data-nav="key" href="/key"><span class="zh">Xeye Key</span><span class="en">Xeye Key</span></a><a data-shell data-nav="approve" href="/approve"><span class="zh">授权检查</span><span class="en">Approvals</span></a><a data-shell data-nav="poison" href="/poison"><span class="zh">地址投毒</span><span class="en">Poisoning</span></a><a data-shell data-nav="contract" href="/contract"><span class="zh">合约检查</span><span class="en">Contract</span></a><a data-shell data-nav="lookup" href="/lookup"><span class="zh">地址查询</span><span class="en">Lookup</span></a><a data-shell data-nav="research" href="/research" aria-current="page"><span class="zh">研究</span><span class="en">Research</span></a><span class="rail-soon" aria-disabled="true"><span class="zh">后量子钱包</span><span class="en">Post-quantum wallets</span></span><span class="rail-soon" aria-disabled="true"><span class="zh">AI 代理</span><span class="en">AI agents</span></span></nav>
+<main id="shell-main">
+  <div class="wrap article">
+    <p class="hint"><a href="/research/investigation" aria-current="page">中文</a><a href="/research/investigation?lang=en" >EN</a></p>
     <p class="crumbs"><a href="/">首页</a> / <a href="/research">研究</a> / <a href="/research/investigation">从 Bybit 到币安：黑客如何攻破交易所</a></p>
     <p class="byline">Max Luo, Morgan Chen @ Xeye Labs</p>
     <div class="doc"><nav class="toc" aria-label="目录"><p>目录</p><ol><li class="d2"><a href="#一币安与-bybit-两案占样本资损的-673">一、币安与 Bybit 两案占样本资损的 67.3%</a></li><li class="d3"><a href="#11-41-起资损事件合计约-11583-亿美元">1.1 41 起资损事件，合计约 115.83 亿美元</a></li><li class="d2"><a href="#二六条主要攻击路径">二、六条主要攻击路径</a></li><li class="d3"><a href="#21-签名材料泄露">2.1 签名材料泄露</a></li><li class="d3"><a href="#22-交易内容篡改">2.2 交易内容篡改</a></li><li class="d3"><a href="#23-账户与提现授权接管">2.3 账户与提现授权接管</a></li><li class="d3"><a href="#24-交易与估值操纵">2.4 交易与估值操纵</a></li><li class="d3"><a href="#25-错误入账与双花">2.5 错误入账与双花</a></li><li class="d3"><a href="#26-诱骗客户转账或授权">2.6 诱骗客户转账或授权</a></li><li class="d2"><a href="#三反复出现的防御短板">三、反复出现的防御短板</a></li><li class="d3"><a href="#31-15-起事件对照">3.1 15 起事件对照</a></li><li class="d3"><a href="#32-多套检查共用同一份输入">3.2 多套检查共用同一份输入</a></li><li class="d3"><a href="#33-链上权限与后续入金">3.3 链上权限与后续入金</a></li><li class="d3"><a href="#34-交易入账与授信风险">3.4 交易、入账与授信风险</a></li><li class="d3"><a href="#35-按钱包和金额定向触发">3.5 按钱包和金额定向触发</a></li><li class="d3"><a href="#36-12-起事件的攻击归因">3.6 12 起事件的攻击归因</a></li><li class="d3"><a href="#37-攻击者画像">3.7 攻击者画像</a></li><li class="d3"><a href="#38-攻击手法的演变">3.8 攻击手法的演变</a></li><li class="d2"><a href="#四事件响应复盘">四、事件响应复盘</a></li><li class="d3"><a href="#41-响应时间与统计口径">4.1 响应时间与统计口径</a></li><li class="d3"><a href="#42-外部转出前的阻断">4.2 外部转出前的阻断</a></li><li class="d3"><a href="#43-资金转出后的处置">4.3 资金转出后的处置</a></li><li class="d3"><a href="#44-供应商入侵与链上权限变更">4.4 供应商入侵与链上权限变更</a></li><li class="d3"><a href="#45-处置效果对照">4.5 处置效果对照</a></li><li class="d3"><a href="#46-恢复后的残留风险">4.6 恢复后的残留风险</a></li><li class="d3"><a href="#47-资产兑换冻结与销毁">4.7 资产兑换、冻结与销毁</a></li><li class="d2"><a href="#五交易所防御建设的优先级">五、交易所防御建设的优先级</a></li><li class="d3"><a href="#51-高风险生产权限">5.1 高风险生产权限</a></li><li class="d3"><a href="#52-钱包风控与账务">5.2 钱包、风控与账务</a></li><li class="d3"><a href="#53-业务接入与部门协作">5.3 业务接入与部门协作</a></li><li class="d3"><a href="#54-安全团队的-agent-化">5.4 安全团队的 Agent 化</a></li><li class="d3"><a href="#55-结语">5.5 结语</a></li></ol></nav><article class="prose"><h1 id="从-bybit-到币安黑客如何攻破交易所">从 Bybit 到币安：黑客如何攻破交易所</h1>
@@ -441,6 +454,9 @@
     <aside class="related"><p>在 Xeye 上自查</p><p class="hint">只读。不连接钱包。</p><div class="related-links"><a href="/key">公钥是否已上链</a><a href="/poison">地址投毒与钓鱼</a><a href="/approve">代币授权</a><a href="/contract">合约风险速查</a><a href="/#wallets">冷钱包</a></div></aside>
     <nav class="pager"><span></span><a href="/research/attack-paths">下一篇</a></nav>
     <p class="errata">勘误请发到 <a href="https://github.com/cybermaxluo/crypto-exchange-security-research/issues">GitHub issues</a>。第三方来源仍归原发布者。</p>
+  </div>
   </main>
+</div>
+<script src="/shell.js"></script>
 </body>
 </html>

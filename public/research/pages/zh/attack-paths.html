@@ -22,17 +22,30 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/tools.css" />
   <link rel="stylesheet" href="/research.css" />
+  <link rel="stylesheet" href="/shell.css" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"交易所六类攻击路径解读","description":"六类路径按攻击者如何取得资金控制权或造成资产损失划分。P1—P5涉及平台资金和客户账户，P6涉及客户受骗后主动转账或授权。同一事件可能经过多条路径，入口手法和攻击者归因另外记录。 分类覆盖签名、交易内容、账户授权、交易估值、入账结算和客户操作六个环节。同一事件在多条路径中出现时，事件总数只计一次。勒索、DDoS等风险另行评估。 攻击过程：存储泄露或实现缺陷 ","url":"https://xeye.io/research/attack-paths","inLanguage":"zh-CN","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":[{"@type":"Person","name":"Max Luo","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"Person","name":"Morgan Chen","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}}],"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xeye.io/"},{"@type":"ListItem","position":2,"name":"研究","item":"https://xeye.io/research"},{"@type":"ListItem","position":3,"name":"交易所六类攻击路径解读","item":"https://xeye.io/research/attack-paths"}]}]}</script>
   <script>(function(){try{var url=new URL(location.href);if(!url.searchParams.get("lang")&&localStorage.getItem("lang")==="en"){url.searchParams.set("lang","en");location.replace(url.toString());}}catch(e){}})();</script>
 </head>
-<body>
-  <header class="top"><div class="wrap top-inner">
-    <a class="brand" href="/"><img class="mark-eye" src="/favicon.svg" alt="" width="28" height="28" /><span class="word">XEYE</span></a>
-    <span class="chip">RESEARCH</span>
-    <nav class="lang" aria-label="language"><a href="/research/attack-paths" aria-current="page">中文</a><a href="/research/attack-paths?lang=en" >EN</a></nav>
-  </div></header>
-  <nav class="toolnav" aria-label="工具"><div class="wrap toolnav-inner"><a href="/">首页</a><a href="/key">Key</a><a href="/approve">授权</a><a href="/poison">投毒</a><a href="/contract">合约</a><a href="/research" aria-current="page">研究</a></div></nav>
-  <main class="wrap article">
+<body data-tool="research">
+  <header class="shell-top">
+  <a class="shell-brand" data-shell href="/"><img src="/favicon.svg" alt="" width="28" height="28" /><span class="shell-word">XEYE</span><span class="shell-labs">LABS</span></a>
+  <form id="shared-query" class="shared" action="/research/attack-paths" method="get">
+    <label for="shared-addr"><span class="zh">地址</span><span class="en">Address</span></label>
+    <input id="shared-addr" name="addr" value="" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="0x…" />
+    <select name="chain" aria-label="chain"><option value="ethereum" selected>Ethereum</option><option value="bsc">BNB Chain</option><option value="polygon">Polygon</option><option value="arbitrum">Arbitrum</option><option value="base">Base</option><option value="optimism">Optimism</option></select>
+    
+    <button type="submit"><span class="zh">查询</span><span class="en">Check</span></button>
+  </form>
+  <nav class="shell-lang" aria-label="language">
+    <a data-shell data-lang-link="zh" href="/research/attack-paths" aria-current="page">中文</a>
+    <a data-shell data-lang-link="en" href="/research/attack-paths?lang=en" >EN</a>
+  </nav>
+</header>
+<div class="app-shell">
+<nav class="rail" aria-label="工具集"><a data-shell data-nav="key" href="/key"><span class="zh">Xeye Key</span><span class="en">Xeye Key</span></a><a data-shell data-nav="approve" href="/approve"><span class="zh">授权检查</span><span class="en">Approvals</span></a><a data-shell data-nav="poison" href="/poison"><span class="zh">地址投毒</span><span class="en">Poisoning</span></a><a data-shell data-nav="contract" href="/contract"><span class="zh">合约检查</span><span class="en">Contract</span></a><a data-shell data-nav="lookup" href="/lookup"><span class="zh">地址查询</span><span class="en">Lookup</span></a><a data-shell data-nav="research" href="/research" aria-current="page"><span class="zh">研究</span><span class="en">Research</span></a><span class="rail-soon" aria-disabled="true"><span class="zh">后量子钱包</span><span class="en">Post-quantum wallets</span></span><span class="rail-soon" aria-disabled="true"><span class="zh">AI 代理</span><span class="en">AI agents</span></span></nav>
+<main id="shell-main">
+  <div class="wrap article">
+    <p class="hint"><a href="/research/attack-paths" aria-current="page">中文</a><a href="/research/attack-paths?lang=en" >EN</a></p>
     <p class="crumbs"><a href="/">首页</a> / <a href="/research">研究</a> / <a href="/research/attack-paths">交易所六类攻击路径解读</a></p>
     <p class="byline">Max Luo, Morgan Chen @ Xeye Labs</p>
     <div class="doc"><nav class="toc" aria-label="目录"><p>目录</p><ol><li class="d2"><a href="#分类规则与覆盖">分类规则与覆盖</a></li><li class="d2"><a href="#p1-签名材料失守">P1 · 签名材料失守</a></li><li class="d2"><a href="#p2-交易意图与执行内容脱节">P2 · 交易意图与执行内容脱节</a></li><li class="d2"><a href="#p3-账户及提现授权失守">P3 · 账户及提现授权失守</a></li><li class="d2"><a href="#p4-交易与估值被操纵">P4 · 交易与估值被操纵</a></li><li class="d2"><a href="#p5-账面权益与实际结算脱节">P5 · 账面权益与实际结算脱节</a></li><li class="d2"><a href="#p6-客户受骗后主动授权">P6 · 客户受骗后主动授权</a></li><li class="d2"><a href="#外部机制对照">外部机制对照</a></li></ol></nav><article class="prose"><h1 id="交易所六类攻击路径解读">交易所六类攻击路径解读</h1>
@@ -297,6 +310,9 @@
     <aside class="related"><p>在 Xeye 上自查</p><p class="hint">只读。不连接钱包。</p><div class="related-links"><a href="/key">公钥是否已上链</a><a href="/#wallets">冷钱包</a><a href="/poison">地址投毒与钓鱼</a><a href="/approve">代币授权</a><a href="/contract">合约风险速查</a></div></aside>
     <nav class="pager"><a href="/research/investigation">上一篇</a><a href="/research/defense-matrix">下一篇</a></nav>
     <p class="errata">勘误请发到 <a href="https://github.com/cybermaxluo/crypto-exchange-security-research/issues">GitHub issues</a>。第三方来源仍归原发布者。</p>
+  </div>
   </main>
+</div>
+<script src="/shell.js"></script>
 </body>
 </html>
