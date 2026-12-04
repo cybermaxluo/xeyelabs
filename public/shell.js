@@ -29,11 +29,13 @@
     return sel ? sel.value : "ethereum";
   }
 
-  function withCarry(url) {
+  function withCarry(url, langLink) {
     const next = new URL(url, location.origin);
     const tool = toolOf(next.pathname);
     const lang = new URL(location.href).searchParams.get("lang");
-    if (lang === "en" && !next.searchParams.has("lang") && tool) next.searchParams.set("lang", "en");
+    if (langLink === "zh") next.searchParams.delete("lang");
+    else if (langLink === "en") next.searchParams.set("lang", "en");
+    else if (lang === "en" && !next.searchParams.has("lang") && tool) next.searchParams.set("lang", "en");
     if (CARRY[tool]) {
       const addr = addrNow();
       if (addr && !next.searchParams.get("addr") && !next.searchParams.get("address")) next.searchParams.set("addr", addr);
@@ -105,14 +107,36 @@
     });
     document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((node) => node.remove());
     doc.querySelectorAll('link[rel="alternate"][hreflang]').forEach((node) => document.head.appendChild(node.cloneNode(true)));
+    ["titleZh", "titleEn", "descZh", "descEn"].forEach((key) => {
+      const value = doc.documentElement.dataset[key];
+      if (value) document.documentElement.dataset[key] = value;
+      else delete document.documentElement.dataset[key];
+    });
   }
 
   function ensureStyle(href) {
-    if (document.querySelector(`link[href="${href}"]`)) return;
+    if ([...document.querySelectorAll("link[rel='stylesheet']")].some((link) => (link.getAttribute("href") || "") === href)) return;
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = href;
     document.head.appendChild(link);
+  }
+
+  function applyStyles(tool) {
+    const want = {
+      home: tool === "home",
+      tools: tool === "approve" || tool === "poison" || tool === "contract" || tool === "lookup" || tool === "research",
+      research: tool === "research",
+      key: tool === "key",
+    };
+    document.querySelectorAll("link[rel='stylesheet']").forEach((link) => {
+      const href = link.getAttribute("href") || "";
+      if (href.includes("/shell.css")) link.disabled = false;
+      else if (href.includes("/key/styles.css")) link.disabled = !want.key;
+      else if (href.includes("/research.css")) link.disabled = !want.research;
+      else if (href.includes("/tools.css")) link.disabled = !want.tools;
+      else if (href.includes("/styles.css")) link.disabled = !want.home;
+    });
   }
 
   async function boot(swapped) {
@@ -143,6 +167,8 @@
       }
       window.xeyeBootScan?.();
     }
+    applyStyles(tool);
+    document.documentElement.dataset.shellReady = location.pathname + location.search;
   }
 
   async function load(url, push) {
@@ -160,6 +186,7 @@
       location.href = finalUrl.toString();
       return;
     }
+    document.documentElement.dataset.shellReady = "";
     cur.replaceWith(document.importNode(next, true));
     document.body.dataset.tool = doc.body.dataset.tool || toolOf(finalUrl.pathname);
     syncHead(doc);
@@ -178,7 +205,7 @@
     if (!link || link.target || link.origin !== location.origin) return;
     if (!shellPath(link.pathname)) return;
     event.preventDefault();
-    const url = withCarry(link.href);
+    const url = withCarry(link.href, link.dataset.langLink);
     if (url.pathname === location.pathname && url.search === location.search && url.hash) {
       history.pushState({}, "", url.pathname + url.search + url.hash);
       const target = document.querySelector(url.hash);

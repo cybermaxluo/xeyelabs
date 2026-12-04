@@ -182,6 +182,9 @@ describe("tool routes", () => {
     expect(evm.headers.get("x-robots-tag")).toBeNull();
     const chooser = await evm.text();
     expect(chooser).toContain("noindex");
+    expect(chooser).toContain('rel="canonical" href="https://xeye.io/lookup"');
+    expect(chooser).toContain('"@type":"WebPage"');
+    expect(chooser).toContain('name="description"');
     expect(chooser).toContain("/approve?addr=0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045");
     expect(chooser).toContain("/key?addr=0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045");
     expect(chooser).toContain('id="shell-main"');

@@ -241,6 +241,12 @@ describe("canonical host", () => {
     expect(canonicalRedirectTarget(new Request("https://xeye.io/key?lang=en"))).toBeNull();
     expect(canonicalRedirectTarget(new Request("http://xeye.io/key?lang=en"))).toBe("https://xeye.io/key?lang=en");
     expect(canonicalRedirectTarget(new Request("https://www.xeye.io/about/?x=1"))).toBe("https://xeye.io/about/?x=1");
+    expect(canonicalRedirectTarget(new Request("https://www.xeye.io/approve"))).toBe("https://xeye.io/approve");
+    expect(canonicalRedirectTarget(new Request("https://key.xeye.io/approve?addr=0x1"))).toBe("https://xeye.io/approve?addr=0x1");
+    expect(canonicalRedirectTarget(new Request("https://key.xeye.io/research/attack-paths"))).toBe(
+      "https://xeye.io/research/attack-paths"
+    );
+    expect(canonicalRedirectTarget(new Request("https://www.key.xeye.io/poison"))).toBe("https://xeye.io/poison");
     expect(canonicalRedirectTarget(new Request("https://xeye-key.example.workers.dev/api/health?x=1"))).toBe(
       "https://xeye.io/key/api/health?x=1"
     );
@@ -253,6 +259,13 @@ describe("canonical host", () => {
     expect(httpHome.status).toBe(301);
     expect(httpHome.headers.get("location")).toBe("https://xeye.io/key?lang=en");
     expect(httpHome.headers.get("strict-transport-security")).toContain("max-age=31536000");
+    const www = await app.request("https://www.xeye.io/approve");
+    expect(www.status).toBe(301);
+    expect(www.headers.get("location")).toBe("https://xeye.io/approve");
+    expect(www.headers.get("strict-transport-security")).toContain("includeSubDomains");
+    const keyTool = await app.request("https://key.xeye.io/contract");
+    expect(keyTool.status).toBe(301);
+    expect(keyTool.headers.get("location")).toBe("https://xeye.io/contract");
     const workers = await app.request("https://xeye-key.example.workers.dev/llms.txt");
     expect(workers.status).toBe(301);
     expect(workers.headers.get("location")).toBe("https://xeye.io/key/llms.txt");

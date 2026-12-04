@@ -121,6 +121,7 @@ const copy = {
 let lang = "zh";
 let tool = "";
 let t = copy.zh;
+let scanGen = 0;
 function syncContext() {
   lang = document.documentElement.lang.startsWith("en") ? "en" : "zh";
   tool = document.body.dataset.tool || "";
@@ -202,28 +203,41 @@ function renderContract(data) {
   </section>`;
 }
 
+function scanStillCurrent(gen, toolNow) {
+  return gen === scanGen && document.body.dataset.tool === toolNow && document.querySelector("#out");
+}
+
 async function run(address, chain) {
   syncContext();
+  const gen = ++scanGen;
+  const toolNow = tool;
+  const tNow = t;
+  const langNow = lang;
   const out = document.querySelector("#out");
   const button = document.querySelector(".panel-go");
   if (!out || !address) return;
-  out.innerHTML = `<p class="panel">${esc(t.checking)}</p>`;
+  out.innerHTML = `<p class="panel">${esc(tNow.checking)}</p>`;
   if (button) button.disabled = true;
   try {
-    const res = await fetch(`/${tool}/api/check?lang=${lang}`, {
+    const res = await fetch(`/${toolNow}/api/check?lang=${langNow}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ address, chain }),
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.message || t.fail);
-    if (tool === "approve") renderApprove(data);
-    else if (tool === "poison") renderPoison(data);
+    if (!scanStillCurrent(gen, toolNow)) return;
+    t = tNow;
+    tool = toolNow;
+    if (!res.ok) throw new Error(data.message || tNow.fail);
+    if (toolNow === "approve") renderApprove(data);
+    else if (toolNow === "poison") renderPoison(data);
     else renderContract(data);
   } catch (error) {
-    out.innerHTML = `<p class="error">${esc(error instanceof Error ? error.message : t.fail)}</p>`;
+    if (!scanStillCurrent(gen, toolNow)) return;
+    const live = document.querySelector("#out");
+    if (live) live.innerHTML = `<p class="error">${esc(error instanceof Error ? error.message : tNow.fail)}</p>`;
   } finally {
-    if (button) button.disabled = false;
+    if (gen === scanGen && button && button.isConnected) button.disabled = false;
   }
 }
 
@@ -237,11 +251,12 @@ function bootScan() {
   const sharedChain = document.querySelector('#shared-query select[name="chain"]');
   if (sharedAddr && addr) sharedAddr.value = addr;
   if (sharedChain && chain) sharedChain.value = chain;
+  const out = document.querySelector("#out");
   const key = `${location.pathname}|${addr}|${chain}`;
-  if (addr && window.__xeyeScanKey !== key) {
-    window.__xeyeScanKey = key;
-    run(addr, chain);
-  }
+  if (out && out.dataset.booted === key) return;
+  if (out) out.dataset.booted = key;
+  window.__xeyeScanKey = key;
+  if (addr) run(addr, chain);
 }
 window.xeyeRunScan = run;
 window.xeyeBootScan = bootScan;

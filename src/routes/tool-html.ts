@@ -230,6 +230,19 @@ export function toolPage(id: ToolId, lang: Lang, addr = "", chain = "ethereum"):
 }
 
 function lookupDocument(address: string, lang: Lang, body: string, title: string): string {
+  const description = lang === "en"
+    ? "Enter a public address. An EVM address can open Key, approvals, poisoning, or the contract scan. Any other address opens Xeye Key."
+    : "输入一个公开地址。EVM 地址可以打开 Key、授权、投毒或合约检查。其他地址进入 Xeye Key。";
+  const canonical = lang === "en" ? "https://xeye.io/lookup?lang=en" : "https://xeye.io/lookup";
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: title,
+    description,
+    url: canonical,
+    isPartOf: { "@id": "https://xeye.io/#website" },
+    publisher: { "@id": "https://xeye.io/#organization" },
+  };
   return `<!doctype html>
 <html lang="${lang === "en" ? "en" : "zh-CN"}">
 <head>
@@ -237,8 +250,14 @@ function lookupDocument(address: string, lang: Lang, body: string, title: string
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex" />
   <title>${title}</title>
+  <meta name="description" content="${esc(description)}" />
+  <link rel="canonical" href="${canonical}" />
+  <link rel="alternate" hreflang="zh-CN" href="https://xeye.io/lookup" />
+  <link rel="alternate" hreflang="en" href="https://xeye.io/lookup?lang=en" />
+  <link rel="alternate" hreflang="x-default" href="https://xeye.io/lookup" />
   <link rel="stylesheet" href="/tools.css" />
   <link rel="stylesheet" href="/shell.css" />
+  <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 </head>
 <body data-tool="lookup">
   ${shellOpen({ path: "/lookup", lang, current: "lookup", addr: address, chain: "ethereum" })}

@@ -4,6 +4,11 @@ export const HSTS_VALUE = "max-age=31536000; includeSubDomains; preload";
 
 const APEX = "xeye.io";
 const ROOT_FILES = new Set(["/robots.txt", "/sitemap.xml", `/${INDEXNOW_KEY}.txt`]);
+const APEX_TOOLS = ["/approve", "/poison", "/contract", "/lookup", "/research"];
+
+function onApexTool(pathname: string): boolean {
+  return APEX_TOOLS.some((item) => pathname === item || pathname.startsWith(`${item}/`));
+}
 
 function clientScheme(request: Request, url: URL): "http" | "https" {
   const forwarded = (request.headers.get("x-forwarded-proto") || "").split(",")[0]?.trim().toLowerCase();
@@ -29,6 +34,7 @@ export function keyPathOnApex(pathname: string): string {
   if (ROOT_FILES.has(pathname)) return pathname;
   if (pathname === "/" || pathname === "") return "/key";
   if (pathname === "/key" || pathname.startsWith("/key/")) return pathname;
+  if (onApexTool(pathname)) return pathname;
   return `/key${pathname.startsWith("/") ? pathname : `/${pathname}`}`;
 }
 
