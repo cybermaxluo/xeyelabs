@@ -1,62 +1,63 @@
 <p align="left">
-  <a href="https://xeye.io"><img src="public/logo.svg" width="220" alt="Xeye Labs" /></a>
+  <a href="https://xeye.io/?lang=en"><img src="public/logo.svg" width="220" alt="Xeye Labs" /></a>
 </p>
 
 # Xeye Labs
 
-**Web3 安全研究与只读检查工具。**
+**Web3 security research and read-only inspection tools.**
 
-我们研究区块链、钱包和交易所的安全问题，并把研究中的检查方法做成可以直接使用的工具。输入公开地址，可以查看公钥暴露、代币授权、地址投毒和合约风险线索；研究区提供交易所安全架构指南与公开事件复盘。
+We research the security of blockchains, wallets, and exchanges, and turn practical checks into tools people can use. Enter a public address to inspect public-key exposure, token approvals, address-poisoning signals, and contract risks. The research section brings together an exchange-security architecture guide and reviews of publicly documented incidents.
 
-[访问网站](https://xeye.io) · [开始检查](https://xeye.io/lookup) · [阅读研究](https://xeye.io/research) · [English](README.en.md)
+[Website](https://xeye.io/?lang=en) · [Check an address](https://xeye.io/lookup?lang=en) · [Research](https://xeye.io/research?lang=en) · [简体中文](README.zh-CN.md)
 
-所有检查只读取公开数据。网站不连接钱包，不请求签名，不收集私钥或助记词，也不代用户发送交易。
+Checks only read public data. The site does not connect to wallets, request signatures, collect private keys or seed phrases, or submit transactions on your behalf.
 
-## 可以用它做什么
+## Tools
 
-| 工具 | 用途 | 在线入口 |
+| Tool | What it does | Open |
 | --- | --- | --- |
-| 量子密钥风险检测 | 检查 Bitcoin、EVM、Solana 地址的公钥暴露情况；预检域名证书与 GitHub 项目中的密码学使用线索 | [/key](https://xeye.io/key) |
-| 授权检查 | 查询公开记录中的 ERC-20 授权与 NFT 全局授权，提供进一步核查入口 | [/approve](https://xeye.io/approve) |
-| 地址投毒检查 | 对比最近转账中的相似地址，提示零金额转账、假代币等可疑线索 | [/poison](https://xeye.io/poison) |
-| 合约风险快查 | 查看代理槽、所有者类型、源码验证状态与常见危险函数选择器 | [/contract](https://xeye.io/contract) |
-| 抗量子迁移 | 解释如何减少公钥暴露，并梳理硬件钱包与地址迁移的操作要点 | [/migrate](https://xeye.io/migrate) |
-| 钱包安全情报 | 汇总钓鱼、恶意授权、地址投毒和钱包安全事件，给出受影响对象与核查建议 | [/intel](https://xeye.io/intel) |
-| 交易所安全研究 | 阅读安全架构指南、攻击路径、案例目录与防御矩阵 | [/research](https://xeye.io/research) |
+| Quantum Key Risk Check | Inspects public-key exposure for Bitcoin, EVM, and Solana addresses; includes preliminary domain-certificate and GitHub cryptography checks | [/key](https://xeye.io/key?lang=en) |
+| Approval Check | Reads public ERC-20 and NFT operator-approval records and links to further inspection tools | [/approve](https://xeye.io/approve?lang=en) |
+| Address Poisoning Check | Compares similar addresses in recent transfers and flags signals such as zero-value transfers and imitation tokens | [/poison](https://xeye.io/poison?lang=en) |
+| Contract Risk Check | Inspects proxy slots, owner types, source-verification status, and selected risky function selectors | [/contract](https://xeye.io/contract?lang=en) |
+| Address Lookup | Opens an address across the available checks and block explorers | [/lookup](https://xeye.io/lookup?lang=en) |
+| Quantum-Safe Migration | Explains ways to reduce public-key exposure and practical considerations for hardware wallets and address migration | [/migrate](https://xeye.io/migrate?lang=en) |
+| Wallet Security Intel | Publishes wallet-security events with affected users, source links, and suggested checks | [/intel](https://xeye.io/intel?lang=en) |
+| Exchange Security Research | Provides architecture guidance, attack paths, a case catalogue, and a defense matrix | [/research](https://xeye.io/research?lang=en) |
 
-界面默认使用简体中文，英文页面使用 `?lang=en`。检查历史保存在当前浏览器的 `localStorage` 中，不作为账户数据上传。
+The default interface language is Simplified Chinese; English pages use `?lang=en`. Check history stays in the current browser’s `localStorage` rather than being uploaded as account data.
 
-## 如何理解结果
+## Interpreting results
 
-结果来自公开链上数据、RPC、区块浏览器索引和公开源码，适合发现线索、缩小核查范围。
+Results draw on public blockchain data, RPC endpoints, explorer indexes, and source code. They help identify evidence and focus further investigation.
 
-- **公钥暴露不等于私钥泄漏或资产已被盗。** Bitcoin Taproot 和 Solana 地址按设计公开公钥；EVM 的交易历史可用于判断外部账户是否已使用密钥签名。
-- **未检出不等于没有风险。** 查询窗口、上游限流、索引缺失或服务故障都可能影响覆盖范围，应结合每条链的状态与来源链接核查。
-- **合约检查是启发式检查。** 它不能替代源码审计，也不会证明某个合约可以安全交互。
-- **密码学预检不是完整的 PQC 审计。** GitHub 扫描有文件和体积限制，输出 CycloneDX 1.6 CBOM；域名 CT 记录不能单独证明实际 TLS 连接使用了哪种密钥交换算法。
+- **An exposed public key is not a leaked private key or proof of theft.** Bitcoin Taproot and Solana addresses expose public keys by design. EVM transaction history can indicate whether an externally owned account has used its key to sign transactions.
+- **No finding does not establish safety.** Query windows, rate limits, missing indexes, and upstream outages affect coverage. Check each network’s status and the linked sources.
+- **Contract checks are heuristic.** They do not replace a source-code audit or establish that a contract is safe to interact with.
+- **Cryptography checks are preliminary.** GitHub scanning has file and size limits and returns a CycloneDX 1.6 CBOM. Certificate Transparency records alone do not establish the key-exchange algorithm negotiated by a live TLS connection.
 
-六条 EVM 网络包括 Ethereum、BNB Chain、Polygon、Arbitrum、Base 和 Optimism。各工具的数据覆盖不同：当前授权与投毒检查的 Etherscan V2 索引适用于 Ethereum、Polygon、Arbitrum；其余网络受可用公共索引限制。请勿把缺少记录解释为不存在授权或风险。
+The EVM networks are Ethereum, BNB Chain, Polygon, Arbitrum, Base, and Optimism. Coverage differs by tool. The current Etherscan V2 integration for approvals and poisoning uses Ethereum, Polygon, and Arbitrum; other networks depend on available public indexes. Missing records must not be interpreted as an absence of approvals or risk.
 
-## 项目结构
+## Architecture
 
-项目使用 **TypeScript + Hono + Cloudflare Workers**。静态页面通过 Workers Static Assets 提供，钱包安全情报保存在 Cloudflare KV。
+The application uses **TypeScript, Hono, and Cloudflare Workers**. Workers Static Assets serves the frontend and research pages. Cloudflare KV stores wallet-security intelligence.
 
 ```text
 src/
-  index.ts          Worker 路由与请求处理
-  classifiers/      Bitcoin、EVM、Solana 公钥暴露判断
-  tools/            授权、投毒与合约检查
-  routes/           页面、PQC、SEO 与 Telegram 路由
-  alerts.ts         情报校验与 KV 读写
-public/             页面、样式、脚本与研究内容
-scripts/            页面构建、共享导航、端到端与视觉检查
-tests/             Vitest 测试
-wrangler.toml       Worker、静态资源与 KV 配置
+  index.ts          Worker routes and request handling
+  classifiers/      Bitcoin, EVM, and Solana public-key exposure checks
+  tools/            Approval, poisoning, and contract checks
+  routes/           Pages, PQC, SEO, and Telegram routes
+  alerts.ts         Intelligence validation and KV operations
+public/             Pages, styles, scripts, and research content
+scripts/            Page builds, shared navigation, end-to-end and visual checks
+tests/              Vitest tests
+wrangler.toml       Worker, static-assets, and KV configuration
 ```
 
-## 本地开发
+## Local development
 
-需要 Node.js、npm。部署到 Cloudflare 时还需要对应账户权限。安装依赖以仓库锁文件为准：
+Install Node.js and npm. A Cloudflare account with appropriate permissions is required for deployment. Install dependencies from the committed lockfile:
 
 ```bash
 git clone https://github.com/cybermaxluo/xeyelabs.git
@@ -65,11 +66,11 @@ npm ci
 npm run dev
 ```
 
-开发服务默认使用 `43123` 端口。可用 `npm run dev -- --local-protocol https` 启动本地 HTTPS 服务。线上域名、HTTPS 与旧域名跳转由 Worker 统一处理。
+The development server uses port `43123`. Run `npm run dev -- --local-protocol https` for local HTTPS. The Worker handles canonical-host, HTTPS, and legacy-domain redirects.
 
-不配置 API 密钥也可以查看页面，但联网检查可能受到匿名限流或缺少索引的影响。本地变量使用未被 Git 跟踪的 `.dev.vars`；生产密钥使用 Cloudflare Secrets。
+Pages can be viewed without API credentials, but live checks may encounter anonymous rate limits or missing indexes. Use an untracked `.dev.vars` file for local variables and Cloudflare Secrets for production credentials.
 
-### 检查与测试
+### Validation
 
 ```bash
 npm run typecheck
@@ -77,31 +78,31 @@ npm test
 npm run deploy:dry-run
 ```
 
-端到端测试需要一个正在运行的测试服务和 Chrome。用 `E2E_BASE` 指向测试服务，用 `CHROME_PATH` 指定浏览器可执行文件，然后运行：
+End-to-end tests need a running test service and Chrome. Set `E2E_BASE` to that service and `CHROME_PATH` to the browser executable, then run:
 
 ```bash
 npm run test:e2e
-# 仅运行页面布局与跨页导航检查
+# Page layout and cross-page navigation checks only
 npm run test:visual
 ```
 
-端到端测试会访问真实链上与第三方数据源，结果受上游可用性影响。视觉脚本检查中英文页面、多种屏幕宽度和页面间导航；默认将截图写入已忽略的 `test-results/`，也可通过 `E2E_SHOTS_DIR`、`E2E_ARTIFACTS_DIR` 指定目录。
+These tests access live blockchain and third-party data; upstream availability affects their results. Visual checks cover both interface languages, multiple viewport widths, and in-place navigation. Screenshots default to the ignored `test-results/` directory. Override the locations with `E2E_SHOTS_DIR` and `E2E_ARTIFACTS_DIR` when needed.
 
-## 部署到自己的 Cloudflare 账户
+## Deploying to your Cloudflare account
 
-仓库中的 Worker 名称、域名路由和 KV id 属于 Xeye 的部署配置。自行部署时，先在 `wrangler.toml` 中替换为自己的资源，并将 `APP_URL` 指向自己的量子密钥风险检测页面。
+The committed Worker name, domain routes, and KV id describe Xeye’s deployment. Replace them with your own resources in `wrangler.toml`, and set `APP_URL` to your Quantum Key Risk Check page.
 
-| 配置 | 类型 | 作用 |
+| Configuration | Type | Purpose |
 | --- | --- | --- |
-| `ALERTS` | KV binding | 存储钱包安全情报 |
-| `APP_URL`、`DEFAULT_LANG` | 普通变量 | 页面地址和默认语言 |
-| `ETHERSCAN_API_KEY` | Secret | Etherscan V2 查询 |
-| `GITHUB_TOKEN` | Secret | 提高公开 GitHub 仓库扫描的 API 限额 |
-| `ALERTS_ADMIN_TOKEN` | Secret | 保护情报管理接口 |
-| `TELEGRAM_BOT_TOKEN`、`TELEGRAM_WEBHOOK_SECRET` | 可选 Secret | Telegram Bot 与 webhook 校验 |
-| `DEEP_TLS_PROBE_URL` | 可选变量 | 外部 TLS 密钥交换探针 |
+| `ALERTS` | KV binding | Wallet-security intelligence storage |
+| `APP_URL`, `DEFAULT_LANG` | Variables | Page URL and default language |
+| `ETHERSCAN_API_KEY` | Secret | Etherscan V2 queries |
+| `GITHUB_TOKEN` | Secret | Higher API limits for scanning public GitHub repositories |
+| `ALERTS_ADMIN_TOKEN` | Secret | Authentication for the intelligence-management API |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` | Optional secrets | Telegram Bot and webhook authentication |
+| `DEEP_TLS_PROBE_URL` | Optional variable | External TLS key-exchange probe |
 
-使用交互式输入设置密钥，不把值写入代码、文档或 `wrangler.toml`：
+Enter secrets interactively. Do not put their values in source code, documentation, or `wrangler.toml`:
 
 ```bash
 npx wrangler login
@@ -111,18 +112,18 @@ npx wrangler secret put ALERTS_ADMIN_TOKEN
 npx wrangler secret list
 ```
 
-为自己的账户创建并绑定 KV，完成类型检查、测试和部署预演后：
+Create and bind a KV namespace in your account. After type checks, tests, and the deployment dry run pass:
 
 ```bash
 npx wrangler deploy
 ```
 
-`keep_vars = true` 用于保留当前 Wrangler 版本部署时的既有变量和 Secret。部署后仍应检查 Secret 名称、关键页面状态以及不带令牌的管理请求是否返回 `401`。不要向生产情报接口写入测试条目。
+`keep_vars = true` preserves existing variables and secrets when deploying with the current Wrangler version. After deployment, verify the secret names, key page responses, and a `401` response for an unauthenticated management request. Do not publish test intelligence to production.
 
-## 研究内容与贡献
+## Research and contributions
 
-研究的规范发布位置是 [xeye.io/research](https://xeye.io/research)。研究原始材料来自 [crypto-exchange-security-research](https://github.com/cybermaxluo/crypto-exchange-security-research)，构建脚本位于 `scripts/build-research.mjs`；阅读网站内容不需要重新运行研究构建。
+The canonical research is published at [xeye.io/research](https://xeye.io/research?lang=en). Source material comes from [crypto-exchange-security-research](https://github.com/cybermaxluo/crypto-exchange-security-research); `scripts/build-research.mjs` builds the site pages. Reading the site does not require rebuilding the research content.
 
-欢迎通过 [Issues](https://github.com/cybermaxluo/xeyelabs/issues) 提供问题描述、使用的公开地址、预期结果和脱敏后的复现步骤。涉及真实密钥、账户凭据或未公开漏洞细节时，不要将其粘贴到公开 Issue。
+Use [Issues](https://github.com/cybermaxluo/xeyelabs/issues) for bug reports with a public address, expected behavior, and redacted reproduction steps. Do not post real credentials or details of an undisclosed vulnerability in a public issue.
 
-硬件钱包区域包含推广链接，页面已标明。第三方组件和研究材料遵循各自的许可证或版权声明；本仓库尚未单独指定项目许可证。
+Hardware-wallet recommendations include labeled affiliate links. Third-party components and research materials retain their respective licenses or copyright notices. This repository does not yet specify a separate project license.
