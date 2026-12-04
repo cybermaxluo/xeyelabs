@@ -164,7 +164,7 @@ describe("tool routes", () => {
     const en = await app.request("http://127.0.0.1/poison?lang=en");
     expect(await en.text()).toContain("Address poisoning and phishing detection");
     const contract = await app.request("http://127.0.0.1/contract?lang=en");
-    expect(await contract.text()).toContain("This is not an audit");
+    expect(await contract.text()).toContain("cannot replace an audit");
     const bad = await app.request("http://127.0.0.1/approve/api/check", {
       method: "POST",
       headers: { "content-type": "application/json" },

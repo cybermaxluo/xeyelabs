@@ -80,7 +80,7 @@
               {
                 "@type": "Question",
                 "name": "会要助记词或私钥吗？",
-                "acceptedAnswer": { "@type": "Answer", "text": "不会。页面只读公开链上数据，不连接钱包，也不请求签名。" }
+                "acceptedAnswer": { "@type": "Answer", "text": "不会。页面读取已经公开的链上数据。它不连接钱包，也不请求签名。" }
               },
               {
                 "@type": "Question",
@@ -167,13 +167,13 @@
   </nav>
 </header>
 <div class="app-shell">
-<nav class="rail" aria-label="工具集"><a data-shell data-nav="key" href="/key" aria-current="page"><span class="zh">量子密钥风险检测</span><span class="en">Quantum Key Risk Check</span></a><a data-shell data-nav="approve" href="/approve"><span class="zh">授权检查</span><span class="en">Approvals</span></a><a data-shell data-nav="poison" href="/poison"><span class="zh">地址投毒</span><span class="en">Poisoning</span></a><a data-shell data-nav="contract" href="/contract"><span class="zh">合约检查</span><span class="en">Contract</span></a><a data-shell data-nav="lookup" href="/lookup"><span class="zh">地址查询</span><span class="en">Lookup</span></a><a data-shell data-nav="research" href="/research"><span class="zh">研究</span><span class="en">Research</span></a><a data-shell data-nav="migrate" href="/migrate"><span class="zh">抗量子迁移</span><span class="en">Quantum-Safe Migration</span></a></nav>
+<nav class="rail" aria-label="工具集"><a data-shell data-nav="key" href="/key" aria-current="page"><span class="zh">量子密钥风险检测</span><span class="en">Quantum Key Risk Check</span></a><a data-shell data-nav="approve" href="/approve"><span class="zh">授权检查</span><span class="en">Approvals</span></a><a data-shell data-nav="poison" href="/poison"><span class="zh">地址投毒</span><span class="en">Poisoning</span></a><a data-shell data-nav="contract" href="/contract"><span class="zh">合约检查</span><span class="en">Contract</span></a><a data-shell data-nav="lookup" href="/lookup"><span class="zh">地址查询</span><span class="en">Lookup</span></a><a data-shell data-nav="migrate" href="/migrate"><span class="zh">抗量子迁移</span><span class="en">Quantum-Safe Migration</span></a><a data-shell data-nav="intel" href="/intel"><span class="zh">钱包安全情报</span><span class="en">Wallet Security Intel</span></a><a data-shell data-nav="research" href="/research"><span class="zh">研究</span><span class="en">Research</span></a></nav>
 <main id="shell-main">
     <div class="announce" id="announce" role="region" aria-label="冷钱包推荐" data-en-label="Hardware wallet partners">
       <div class="wrap announce-inner">
         <div class="announce-copy">
           <span class="pill" data-en="PARTNER">推荐</span>
-          <span class="announce-line" data-en="Exposed key? Move assets to an air-gapped hardware wallet:">私钥一旦泄露请立即迁移资产至硬件冷钱包：</span>
+          <span class="announce-line" data-en="After a public key is on-chain, later signatures can be made on a hardware wallet that stays offline.">公钥已经上链之后，后面的签名可以放到一台不连网的硬件钱包上。</span>
           <span class="announce-links">
             <a href="https://onekey.so/r/AJRSF2" target="_blank" rel="noopener noreferrer sponsored" title="推广链接" data-en-title="Affiliate link" aria-label="OneKey，推广链接" data-en-label="OneKey, affiliate link">OneKey <span aria-hidden="true">↗</span></a>
             <a href="https://www.ellipal.com/?rfsn=9442876.e21210" target="_blank" rel="noopener noreferrer sponsored" title="推广链接" data-en-title="Affiliate link" aria-label="ELLIPAL，推广链接" data-en-label="ELLIPAL, affiliate link">ELLIPAL <span aria-hidden="true">↗</span></a>
@@ -227,10 +227,10 @@
 
       <section class="hero-band" id="tool">
         <div class="wrap hero">
-          <p class="kicker">BTC · EVM · Solana</p>
+          <p class="kicker" data-en="Bitcoin, EVM, and Solana">比特币、EVM 和 Solana</p>
           <h1 data-en="Quantum Key Risk Check">量子密钥风险检测</h1>
           <p class="lede" data-en="Check whether a wallet's public key is exposed on-chain and how vulnerable it is to quantum (Shor) key recovery, with migration guidance.">检查钱包地址的公钥是否已在链上暴露，评估量子计算机（Shor 算法）破解私钥的风险，并给出迁移建议</p>
-          <p class="trust" data-en="Also checks domain CT logs and GitHub repos for RSA/ECC usage.">也顺手查域名证书和 GitHub 仓库里的 RSA / ECC 依赖。</p>
+          <p class="trust" data-en="It also reads certificate transparency logs and public GitHub repositories for RSA and elliptic-curve use.">同时读取证书透明度日志和公开的 GitHub 仓库，看里面有没有 RSA 和椭圆曲线。</p>
           <div class="hero-actions">
             <a class="primary" href="#workbench" style="text-decoration:none" data-en="Check">开始检查</a>
             <a class="ghost" href="#guide" style="text-decoration:none" data-en="How">怎么用</a>
@@ -248,7 +248,7 @@
 
             <div id="panel-chain" role="tabpanel" class="pad stack">
               <label class="field">
-                <span data-en="One public address per line, 25 max. No seed phrase.">每行一个公开地址，最多 25 个。别贴助记词。</span>
+                <span data-en="One public address per line, up to 25. Do not paste a seed phrase.">每行一个公开地址，最多 25 个。不要贴助记词。</span>
                 <textarea id="addr-input" spellcheck="false" placeholder="bc1q… / bc1p… / 1… / 3… / 0x… / Solana"></textarea>
               </label>
               <div class="row-between">
@@ -419,8 +419,8 @@
             </article>
           </div>
           <div class="callout">
-            <h3 data-en="No wallet">为什么不连钱包</h3>
-            <p data-en="A wallet connection asks you to sign. This page uses the address shape and transactions already on-chain.">连钱包会要你签名。这个页面用地址格式，以及链上已经有的交易。</p>
+            <h3 data-en="Why this page does not connect a wallet">为什么这里不连接钱包</h3>
+            <p data-en="Connecting a wallet asks for a signature. This page uses the address format and transactions that are already on-chain.">连接钱包时，钱包会要求签名。这个页面只用地址格式，以及链上已经公开的交易。</p>
           </div>
           <pre class="cmd" data-en="Telegram
 /check &lt;address&gt;
@@ -637,7 +637,7 @@ Or paste the address.">Telegram
           <div class="faq">
             <details>
               <summary data-en="Does this page ask for a seed phrase or a private key?">会要助记词或私钥吗？</summary>
-              <p data-en="No. It reads public chain data. It does not connect a wallet and it does not request a signature.">不会。页面只读公开链上数据，不连接钱包，也不请求签名。</p>
+              <p data-en="No. The page reads chain data that is already public. It does not connect a wallet, and it does not request a signature.">不会。页面读取已经公开的链上数据。它不连接钱包，也不请求签名。</p>
             </details>
             <details>
               <summary data-en="When is a public key treated as already on-chain?">什么情况下公钥算已经上链？</summary>

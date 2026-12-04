@@ -4,18 +4,18 @@ Canonical page: https://xeye.io/key
 English page: https://xeye.io/key?lang=en
 Organization: Xeye Labs (Xeye), https://xeye.io
 Languages: zh-CN (default) and English, each with its own URL.
-This file is the citation copy of the rules implemented on that page. It is not a promise about future quantum computers, and it is not custody. Publishing this file does not change search ranking.
+This file is the citation copy of the rules implemented on that page. It does not predict when a quantum computer will be able to recover a key, and it does not hold funds. Publishing this file does not change search ranking.
 
 ## What it does
 
-Quantum Key Risk Check is a free, read-only, non-custodial scanner. It answers two questions.
+Quantum Key Risk Check answers two questions. The check is free. It reads public data, and it does not hold funds.
 
 1. Is this Bitcoin, EVM, or Solana public key already available on-chain?
 2. Do this domain's certificate-transparency rows, or this public GitHub repository, still depend on RSA or elliptic-curve algorithms, and what would a CycloneDX 1.6 CBOM of that scan contain?
 
 The price is $0. The page runs in a browser. It does not connect a wallet and it does not ask for a signature.
 
-## What it refuses
+## What the page does not do
 
 - It never asks for a seed phrase, a private key, or a keystore.
 - It does not broadcast a transaction.

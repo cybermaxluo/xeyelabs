@@ -19,6 +19,8 @@ import { lookupPage, toolLang, toolPage } from "./routes/tool-html";
 import { migrateAddress, migratePage } from "./routes/migrate-html";
 import { resolveResearch } from "./routes/research";
 import { scanApprovals, scanContract, scanPoison } from "./tools/scan";
+import { authorized, deleteFeedItem, parsePost, readFeed, tickerItems, upsertFeed } from "./alerts";
+import { intelArticlePage, intelListPage, intelSitemap } from "./routes/intel-html";
 
 type AddressVerdict =
   | { chain: "btc"; address: string; verdict: "EXPOSED_BY_DESIGN" | "EXPOSED_SPENT" | "PROTECTED_HASH_ONLY" | "NO_ACTIVITY"; confirmedBtc?: number }
@@ -77,6 +79,56 @@ app.use("*", async (c, next) => {
 
 app.use("*", cors());
 
+app.get("/api/alerts", async (c) => {
+  const cache = await edgeCache();
+  const key = alertsCacheKey(c.req.url);
+  if (cache) {
+    const hit = await cache.match(key);
+    if (hit) return hit;
+  }
+  const feed = await readFeed(c.env?.ALERTS);
+  c.header("cache-control", "public, max-age=300");
+  const response = c.json({ updated_at: feed.updated_at, items: tickerItems(feed) });
+  if (cache) {
+    const put = cache.put(key, response.clone());
+    try {
+      c.executionCtx.waitUntil(put);
+    } catch {
+      await put;
+    }
+  }
+  return response;
+});
+
+app.post("/api/admin/alerts", async (c) => {
+  if (!authorized(c.req.header("authorization"), c.env.ALERTS_ADMIN_TOKEN)) return c.json({ error: "UNAUTHORIZED" }, 401);
+  if (!c.env.ALERTS) return c.json({ error: "UNAVAILABLE" }, 503);
+  const raw = await c.req.text();
+  if (raw.length > 200_000) return c.json({ error: "INVALID_INPUT", field: "body" }, 400);
+  let body: unknown;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return c.json({ error: "INVALID_INPUT", field: "body" }, 400);
+  }
+  const parsed = parsePost(body);
+  if (!parsed.ok) return c.json({ error: "INVALID_INPUT", field: parsed.field }, 400);
+  const feed = await upsertFeed(c.env.ALERTS, parsed.items);
+  await dropAlertsCache(c.req.url);
+  return c.json({ updated_at: feed.updated_at, count: feed.items.length });
+});
+
+app.delete("/api/admin/alerts/:id", async (c) => {
+  if (!authorized(c.req.header("authorization"), c.env.ALERTS_ADMIN_TOKEN)) return c.json({ error: "UNAUTHORIZED" }, 401);
+  if (!c.env.ALERTS) return c.json({ error: "UNAVAILABLE" }, 503);
+  const id = c.req.param("id");
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) return c.json({ error: "NOT_FOUND" }, 404);
+  const feed = await deleteFeedItem(c.env.ALERTS, id);
+  if (!feed) return c.json({ error: "NOT_FOUND" }, 404);
+  await dropAlertsCache(c.req.url);
+  return c.json({ updated_at: feed.updated_at, count: feed.items.length });
+});
+
 app.all("/api/*", (c) => {
   const url = new URL(c.req.url);
   url.pathname = `/key${url.pathname}`;
@@ -84,6 +136,27 @@ app.all("/api/*", (c) => {
 });
 
 app.get("/key/api/health", (c) => c.json({ ok: true }));
+
+function alertsCacheKey(requestUrl: string): Request {
+  const url = new URL(requestUrl);
+  url.pathname = "/api/alerts";
+  url.search = "";
+  return new Request(url.toString(), { method: "GET" });
+}
+
+async function edgeCache(): Promise<Cache | null> {
+  try {
+    return (caches as unknown as { default?: Cache }).default ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function dropAlertsCache(requestUrl: string): Promise<void> {
+  const cache = await edgeCache();
+  if (!cache) return;
+  await cache.delete(alertsCacheKey(requestUrl));
+}
 
 const TOOL_IDS = ["approve", "poison", "contract"] as const;
 
@@ -116,8 +189,25 @@ async function toolCheck(c: { req: { raw: Request; json: () => Promise<unknown> 
 }
 
 for (const path of Object.keys(SEO_CONTENT_TYPES)) {
+  if (path === "/sitemap.xml") continue;
   app.get(path, (c) => seoAssetResponse(c.req.raw, (req) => c.env.ASSETS.fetch(req), path));
 }
+
+app.get("/sitemap.xml", async (c) => {
+  const asset = await seoAssetResponse(c.req.raw, (req) => c.env.ASSETS.fetch(req), "/sitemap.xml");
+  const xml = await asset.text();
+  const feed = await readFeed(c.env?.ALERTS);
+  const extra = intelSitemap(feed.items);
+  const body = extra ? xml.replace("</urlset>", `${extra}\n</urlset>`) : xml;
+  return new Response(body, {
+    status: asset.status,
+    headers: {
+      "content-type": "application/xml; charset=utf-8",
+      "x-robots-tag": "all",
+      "cache-control": "public, max-age=300",
+    },
+  });
+});
 
 app.get(`/${INDEXNOW_KEY}.txt`, (c) =>
   c.text(INDEXNOW_KEY, 200, { "content-type": "text/plain; charset=utf-8", "x-robots-tag": "noindex" })
@@ -290,7 +380,40 @@ app.get("/key/", (c) => {
 
 app.on(["GET", "HEAD"], "/key", (c) => localizedHome(c.req.raw, (req) => c.env.ASSETS.fetch(req)));
 
-app.on(["GET", "HEAD"], "/", (c) => brandHome(c.req.raw, (req) => c.env.ASSETS.fetch(req)));
+app.on(["GET", "HEAD"], "/", (c) => brandHome(c.req.raw, (req) => c.env.ASSETS.fetch(req), c.env.ALERTS));
+
+app.get("/intel/", (c) => {
+  const url = new URL(c.req.url);
+  url.pathname = "/intel";
+  return c.redirect(url.toString(), 301);
+});
+
+app.on(["GET", "HEAD"], "/intel", async (c) => {
+  const url = new URL(c.req.url);
+  const lang = url.searchParams.get("lang") === "en" ? "en" : "zh";
+  const page = Number(url.searchParams.get("page") || "1");
+  const feed = await readFeed(c.env?.ALERTS);
+  c.header("cache-control", "public, max-age=60");
+  return c.html(intelListPage(feed, lang, url.searchParams.get("severity") || "all", url.searchParams.get("chain") || "all", Number.isFinite(page) ? page : 1));
+});
+
+app.on(["GET", "HEAD"], "/intel/:id", async (c) => {
+  const id = c.req.param("id");
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) {
+    c.header("x-robots-tag", "noindex");
+    return c.html(statusDocument(404), 404);
+  }
+  const url = new URL(c.req.url);
+  const lang = url.searchParams.get("lang") === "en" ? "en" : "zh";
+  const feed = await readFeed(c.env?.ALERTS);
+  const item = feed.items.find((entry) => entry.id === id);
+  if (!item) {
+    c.header("x-robots-tag", "noindex");
+    return c.html(statusDocument(404), 404);
+  }
+  c.header("cache-control", "public, max-age=60");
+  return c.html(intelArticlePage(item, lang, feed.updated_at));
+});
 
 for (const id of TOOL_IDS) {
   app.get(`/${id}/`, (c) => {
@@ -353,6 +476,7 @@ app.get("/lookup", (c) => {
   const url = new URL(c.req.url);
   const lang = toolLang(url);
   const address = (url.searchParams.get("addr") || url.searchParams.get("address") || "").trim();
+  const chain = url.searchParams.get("chain") || "ethereum";
   if (address && !isLikelyEvmAddress(address)) {
     const dest = new URL(url.toString());
     dest.pathname = "/key";
@@ -361,7 +485,7 @@ app.get("/lookup", (c) => {
     if (lang === "en") dest.searchParams.set("lang", "en");
     return c.redirect(dest.toString(), 302);
   }
-  return c.html(lookupPage(address, lang));
+  return c.html(lookupPage(address, lang, chain));
 });
 
 app.all("*", async (c) => {

@@ -8,6 +8,7 @@ type ToolCopy = {
   title: Record<Lang, string>;
   description: Record<Lang, string>;
   h1: Record<Lang, string>;
+  worry: Record<Lang, string>;
   lede: Record<Lang, string>;
   hint: Record<Lang, string>;
   button: Record<Lang, string>;
@@ -19,15 +20,16 @@ const TOOLS: Record<ToolId, ToolCopy> = {
     id: "approve",
     title: { zh: "代币授权风险检查 — Xeye Labs", en: "Token approval risk check — Xeye Labs" },
     description: {
-      zh: "只读查看一个 EVM 地址在以太坊、BNB Chain、Polygon、Arbitrum、Base、Optimism 上授出的 ERC-20 与 setApprovalForAll。标出无限授权和超过 180 天的授权。不签名，不撤销。",
-      en: "Read-only list of ERC-20 and setApprovalForAll approvals from an EVM address on Ethereum, BNB Chain, Polygon, Arbitrum, Base, and Optimism. Flags unlimited and 180-day-old approvals. No signature and no revoke.",
+      zh: "查看一个 EVM 地址在以太坊、BNB Chain、Polygon、Arbitrum、Base、Optimism 上授出的 ERC-20 和 setApprovalForAll。无限额度和超过 180 天的授权会标出来。本页不签名，也不发送撤销交易。",
+      en: "Lists ERC-20 and setApprovalForAll approvals from an EVM address on Ethereum, BNB Chain, Polygon, Arbitrum, Base, and Optimism. Unlimited approvals and approvals older than 180 days are flagged. This page does not sign, and it does not send a revoke transaction.",
     },
     h1: { zh: "代币授权风险检查", en: "Token approval risk check" },
+    worry: { zh: "我的钱会不会被授权合约转走", en: "Can an approved contract move my tokens?" },
     lede: {
       zh: "看这个地址还授给了谁。无限额度、很久没动过的授权会标出来。撤销请到 revoke.cash 或区块浏览器，本页不构造交易。",
       en: "See who this address still approves. Unlimited and long-idle approvals are flagged. Revoke on revoke.cash or a block explorer. This page does not build a transaction.",
     },
-    hint: { zh: "只提交公开地址。不连接钱包。", en: "Sends only a public address. No wallet connection." },
+    hint: { zh: "表单只发送公开地址，不连接钱包。", en: "The form sends the public address and does not connect a wallet." },
     button: { zh: "检查授权", en: "Check approvals" },
     faq: [
       {
@@ -57,15 +59,16 @@ const TOOLS: Record<ToolId, ToolCopy> = {
     id: "poison",
     title: { zh: "地址投毒与钓鱼检测 — Xeye Labs", en: "Address poisoning and phishing detection — Xeye Labs" },
     description: {
-      zh: "只读对照一个地址最近的转账对手，标出前 4 后 4 位相同的形似地址、0 金额转入、仿冒常见代币，以及公开索引里的骗局标签。不连接钱包。",
-      en: "Read-only comparison of an address's recent counterparties. Flags look-alikes with the same 4-character prefix and suffix, zero-value incoming transfers, fake famous-token symbols, and public scam labels. No wallet connection.",
+      zh: "对照一个地址最近的转账对手，标出前 4 位和后 4 位相同的形似地址、0 金额转入、仿冒常见代币，以及公开索引里的骗局标签。页面不连接钱包。",
+      en: "Compares an address's recent counterparties. It flags look-alike addresses with the same first 4 and last 4 hex characters, zero-value incoming transfers, copied well-known token symbols, and scam labels from the public index. The page does not connect a wallet.",
     },
     h1: { zh: "地址投毒与钓鱼检测", en: "Address poisoning and phishing detection" },
+    worry: { zh: "我会不会转错地址", en: "Could I send funds to the wrong address?" },
     lede: {
       zh: "投毒是先转一笔 0 金额或灰尘，让钱包历史里出现一个开头和结尾都很像的地址。之后有人从历史里复制，钱就到了别人手里。",
       en: "Poisoning plants a zero-value or dust transfer so the wallet history shows an address with the same head and tail. Copying from history then sends funds to someone else.",
     },
-    hint: { zh: "只看公开转账。不读取私钥。", en: "Reads public transfers only. No private key." },
+    hint: { zh: "只读取公开转账，不读取私钥。", en: "The check reads public transfers and does not read a private key." },
     button: { zh: "检查对手", en: "Check counterparties" },
     faq: [
       {
@@ -95,13 +98,14 @@ const TOOLS: Record<ToolId, ToolCopy> = {
     id: "contract",
     title: { zh: "合约风险速查 — Xeye Labs", en: "Contract risk quick-scan — Xeye Labs" },
     description: {
-      zh: "只读查看一个 EVM 合约是否为 EIP-1967 代理、owner 是普通地址还是多签或时间锁、Sourcify 是否有源码，以及字节码里有没有 mint、pause、blacklist、手续费、upgradeTo、任意调用等选择器。这不是审计。",
-      en: "Read-only check of an EVM contract for an EIP-1967 proxy, whether owner is an EOA, multisig, or timelock, Sourcify verification, and bytecode selectors such as mint, pause, blacklist, fees, upgradeTo, and arbitrary call. This is not an audit.",
+      zh: "查看一个 EVM 合约是否为 EIP-1967 代理，owner 是普通地址、多签还是时间锁，Sourcify 上有没有源码，以及字节码里有没有 mint、pause、blacklist、手续费、upgradeTo、任意调用这些选择器。结果是启发式提示，不能代替审计。",
+      en: "Checks an EVM contract for an EIP-1967 proxy, whether the owner is an EOA, a multisig, or a timelock, whether Sourcify has a verified match, and whether the bytecode contains selectors such as mint, pause, blacklist, fees, upgradeTo, or an arbitrary call. The result is a heuristic and cannot replace an audit.",
     },
     h1: { zh: "合约风险速查", en: "Contract risk quick-scan" },
+    worry: { zh: "这个合约能不能交互", en: "Can I interact with this contract?" },
     lede: {
-      zh: "用公开 RPC 读代码、存储槽和 owner()。结果是启发式提示，不能代替审计或形式化验证。",
-      en: "Public RPCs supply the code, storage slots, and owner(). The result is a heuristic, not a substitute for an audit.",
+      zh: "用公开 RPC 读代码、存储槽和 owner()。结果是启发式提示，不能代替审计，也不能代替形式化验证。",
+      en: "Public RPCs supply the code, storage slots, and owner(). The result is a heuristic. It cannot replace an audit or a formal verification.",
     },
     hint: { zh: "默认查以太坊。换链再查一次。", en: "Ethereum is the default. Pick another chain to scan it there." },
     button: { zh: "速查合约", en: "Scan contract" },
@@ -211,7 +215,7 @@ export function toolPage(id: ToolId, lang: Lang, addr = "", chain = "ethereum"):
 <body data-tool="${id}">
   ${shellOpen({ path: `/${id}`, lang, current: id, addr, chain })}
     <section class="hero"><div class="wrap frame">
-      <p class="kicker">Xeye Labs</p>
+      <p class="kicker">${esc(tool.worry[lang])}</p>
       <h1>${esc(tool.h1[lang])}</h1>
       <p class="lede">${esc(tool.lede[lang])}</p>
       <button class="panel-go" type="submit" form="shared-query">${esc(tool.button[lang])}</button>
@@ -222,14 +226,14 @@ export function toolPage(id: ToolId, lang: Lang, addr = "", chain = "ethereum"):
       <h2>${lang === "en" ? "Questions" : "问题"}</h2>
       ${tool.faq.map((item) => `<details><summary>${esc(item.q[lang])}</summary><p>${esc(item.a[lang])}</p></details>`).join("")}
     </div></section>
-    <p class="hint wrap">${lang === "en" ? "Read-only. No wallet, no seed phrase, no private key." : "只读。不连接钱包，不读取助记词或私钥。"}</p>
+    <p class="hint wrap">${lang === "en" ? "These pages read public data. They do not connect a wallet, and they do not ask for a seed phrase or a private key." : "这些页面读取公开数据。它们不连接钱包，也不会向你索取助记词或私钥。"}</p>
   ${shellClose()}
   <script src="/tools/app.js"></script>
 </body>
 </html>`;
 }
 
-function lookupDocument(address: string, lang: Lang, body: string, title: string): string {
+function lookupDocument(address: string, lang: Lang, chain: string, body: string, title: string): string {
   const description = lang === "en"
     ? "Enter a public address. An EVM address can open Quantum Key Risk Check, approvals, poisoning, or the contract scan. Any other address opens Quantum Key Risk Check."
     : "输入一个公开地址。EVM 地址可以打开量子密钥风险检测、授权、投毒或合约检查。其他地址进入量子密钥风险检测。";
@@ -260,29 +264,30 @@ function lookupDocument(address: string, lang: Lang, body: string, title: string
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 </head>
 <body data-tool="lookup">
-  ${shellOpen({ path: "/lookup", lang, current: "lookup", addr: address, chain: "ethereum" })}
+  ${shellOpen({ path: "/lookup", lang, current: "lookup", addr: address, chain })}
     ${body}
   ${shellClose()}
 </body>
 </html>`;
 }
 
-export function lookupPage(address: string, lang: Lang): string {
+export function lookupPage(address: string, lang: Lang, chain = "ethereum"): string {
   const q = encodeURIComponent(address);
   const langQ = lang === "en" ? "&lang=en" : "";
+  const safeChain = ["ethereum", "bsc", "polygon", "arbitrum", "base", "optimism"].includes(chain) ? chain : "ethereum";
   if (!address) {
-    return lookupDocument(address, lang, `<section class="section"><div class="wrap frame">
+    return lookupDocument(address, lang, safeChain, `<section class="section"><div class="wrap frame">
     <h1>${lang === "en" ? "Check a public address" : "查一个公开地址"}</h1>
     <p class="lede">${lang === "en" ? "Use the address bar above. An EVM address opens the checks here. Any other address opens Quantum Key Risk Check." : "用上面的地址栏。EVM 地址在这里选择检查，其他地址进入量子密钥风险检测。"}</p>
   </div></section>`, lang === "en" ? "Check an address — Xeye Labs" : "查一个地址 — Xeye Labs");
   }
   const cards = [
     [lang === "en" ? "Quantum Key Risk Check" : "量子密钥风险检测", lang === "en" ? "On-chain public key and Shor risk" : "公钥是否已上链，以及 Shor 风险", `/key?addr=${q}${langQ}`],
-    [lang === "en" ? "Approvals" : "授权检查", lang === "en" ? "Who this address approved" : "这个地址授给了谁", `/approve?addr=${q}${langQ}`],
-    [lang === "en" ? "Poisoning" : "地址投毒", lang === "en" ? "Look-alike counterparties" : "形似转账对手", `/poison?addr=${q}${langQ}`],
-    [lang === "en" ? "Contract" : "合约检查", lang === "en" ? "Proxy and admin scan" : "代理和管理员速查", `/contract?addr=${q}&chain=ethereum${langQ}`],
+    [lang === "en" ? "Approvals" : "授权检查", lang === "en" ? "Who this address approved" : "这个地址授给了谁", `/approve?addr=${q}&chain=${safeChain}${langQ}`],
+    [lang === "en" ? "Poisoning" : "地址投毒", lang === "en" ? "Look-alike counterparties" : "形似转账对手", `/poison?addr=${q}&chain=${safeChain}${langQ}`],
+    [lang === "en" ? "Contract" : "合约检查", lang === "en" ? "Proxy and admin scan" : "代理和管理员速查", `/contract?addr=${q}&chain=${safeChain}${langQ}`],
   ];
-  return lookupDocument(address, lang, `<section class="section"><div class="wrap">
+  return lookupDocument(address, lang, safeChain, `<section class="section"><div class="wrap">
     <h1>${lang === "en" ? "This is an EVM address" : "这是一个 EVM 地址"}</h1>
     <p class="lede mono">${esc(address)}</p>
     <div class="cards">

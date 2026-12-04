@@ -4,8 +4,9 @@ const ITEMS = [
   { id: "poison", href: "/poison", zh: "地址投毒", en: "Poisoning" },
   { id: "contract", href: "/contract", zh: "合约检查", en: "Contract" },
   { id: "lookup", href: "/lookup", zh: "地址查询", en: "Lookup" },
-  { id: "research", href: "/research", zh: "研究", en: "Research" },
   { id: "migrate", href: "/migrate", zh: "抗量子迁移", en: "Quantum-Safe Migration" },
+  { id: "intel", href: "/intel", zh: "钱包安全情报", en: "Wallet Security Intel" },
+  { id: "research", href: "/research", zh: "研究", en: "Research" },
 ];
 
 const CHAINS = [

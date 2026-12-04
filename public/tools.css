@@ -157,6 +157,36 @@ th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; text-tra
     text-transform: uppercase;
   }
 }
+body[data-tool="intel"] .intel-filter { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 16px 0 20px; }
+body[data-tool="intel"] .intel-filter select,
+body[data-tool="intel"] .intel-filter button {
+  height: 40px;
+  border: 2px solid var(--line);
+  background: #050806;
+  padding: 0 8px;
+}
+body[data-tool="intel"] .intel-filter button { border-color: var(--live); background: var(--live); color: var(--ink-on); }
+body[data-tool="intel"] .intel-card { border: 2px solid var(--line); background: var(--card); padding: 16px; margin: 0 0 12px; min-width: 0; }
+body[data-tool="intel"] .intel-card h2 { margin: 8px 0; font-size: 1.2rem; }
+body[data-tool="intel"] .intel-card h2 a { text-decoration: none; }
+body[data-tool="intel"] .intel-card h3 { margin: 14px 0 4px; font-size: 0.95rem; color: var(--cyan); }
+body[data-tool="intel"] .intel-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--muted); font-size: 13px; }
+body[data-tool="intel"] .affected { display: flex; flex-wrap: wrap; gap: 6px; }
+body[data-tool="intel"] .affected span { border: 1px solid var(--line); padding: 1px 6px; }
+body[data-tool="intel"] .sources { display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
+body[data-tool="intel"] .sources a { color: var(--live); }
+body[data-tool="intel"] .empty { color: var(--muted); }
+body[data-tool="intel"] .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--live); display: inline-block; }
+body[data-tool="intel"] .dot.high { background: var(--high); }
+body[data-tool="intel"] .dot.medium { background: var(--mid); }
+body[data-tool="intel"] .dot.info { background: var(--cyan); }
+body[data-tool="intel"] .back { margin-top: 16px; }
+@media (max-width: 720px) {
+  body[data-tool="intel"] .intel-filter { flex-direction: column; align-items: stretch; }
+  body[data-tool="intel"] .intel-filter select,
+  body[data-tool="intel"] .intel-filter button { width: 100%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }

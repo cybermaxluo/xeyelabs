@@ -1,3 +1,6 @@
+import type { AlertKv } from "../alerts";
+import { readFeed } from "../alerts";
+import { applyHomeFeed } from "./intel-html";
 import { decodeAttr, setMeta, swapLeafText, swapOpenAttrs } from "./locale-html";
 
 export const BRAND_ZH = "https://xeye.io/";
@@ -45,7 +48,7 @@ export function renderBrandEnglish(html: string): string {
   return out;
 }
 
-export async function brandHome(request: Request, fetchAsset: (input: Request) => Promise<Response>): Promise<Response> {
+export async function brandHome(request: Request, fetchAsset: (input: Request) => Promise<Response>, alerts?: AlertKv): Promise<Response> {
   const url = new URL(request.url);
   const assetUrl = new URL(url.toString());
   assetUrl.pathname = "/index.html";
@@ -53,7 +56,12 @@ export async function brandHome(request: Request, fetchAsset: (input: Request) =
   const asset = await fetchAsset(new Request(assetUrl.toString(), { method: "GET" }));
   const source = await asset.text();
   const english = url.searchParams.get("lang") === "en";
-  const body = english ? renderBrandEnglish(source) : source;
+  let body = english ? renderBrandEnglish(source) : source;
+  try {
+    body = applyHomeFeed(body, await readFeed(alerts), english ? "en" : "zh");
+  } catch {
+    /* An empty ticker stays hidden. */
+  }
   const headers = new Headers();
   headers.set("content-type", "text/html; charset=utf-8");
   headers.set("content-language", english ? "en" : "zh-CN");

@@ -97,7 +97,8 @@ describe("llm discovery files", () => {
     expect(full).not.toContain("AI agent");
     const text = read("public/key/llms.txt");
     expect(text.startsWith("# Quantum Key Risk Check\n")).toBe(true);
-    expect(text).toMatch(/\n> Free, read-only/);
+    expect(text).toMatch(/\n> Quantum Key Risk Check/);
+    expect(text).toContain("does not ask for a seed phrase");
     expect(text).toContain("https://xeye.io/key/llms-full.txt");
     expect(text).toContain("Xeye Labs");
   });
@@ -314,13 +315,23 @@ describe("brand hub", () => {
     expect(html).toContain("https://www.safepal.com/store/s1?ref=nzrkywq");
     expect(html).toContain('rel="sponsored noopener"');
     expect(html).toContain('rel="canonical" href="https://xeye.io/"');
-    expect(html).toContain("Web3 安全研究团队。研究公开，工具只读。");
-    expect(html).toContain('"description": "Web3 security research team"');
+    expect(html).toContain(">Web3 安全研究团队</h1>");
+    expect(html).toContain("我们研究区块链、钱包和交易所的安全问题。");
+    expect(html).not.toContain("研究公开，工具只读");
+    expect(html).toContain('"description": "We research blockchain, wallet and exchange security."');
     expect(html).toContain('"alternateName": "Xeye"');
     expect(html).toContain("https://x.com/cybermaxluo");
     expect(html).toContain("抗量子迁移");
     expect(html).toContain("Quantum-Safe Migration");
     expect(html).toContain('href="/migrate"');
+    const rail = html.slice(html.indexOf('<nav class="rail"'), html.indexOf("</nav>", html.indexOf('<nav class="rail"')));
+    const navIds = [...rail.matchAll(/data-nav="([^"]+)"/g)].map((match) => match[1]);
+    expect(navIds).toEqual(["key", "approve", "poison", "contract", "lookup", "migrate", "intel", "research"]);
+    expect(html).toContain("你在担心什么");
+    expect(html).toContain('id="alert-ticker" class="ticker" hidden');
+    expect(html).not.toContain("已上线");
+    expect(html.indexOf('href="/research/investigation"')).toBeLessThan(html.indexOf('href="/research/architecture"'));
+    expect(html).toContain("只读公开链上数据，不广播交易。");
     expect(html).not.toContain("rail-soon");
     expect(html).not.toContain("尚未发表");
     expect(html).not.toContain("AI 代理");
@@ -333,10 +344,10 @@ describe("brand hub", () => {
 
   it("renders English on the server", async () => {
     const en = await renderBrandEnglish(html);
-    expect(en).toContain("<title>Xeye Labs — Web3 security research team</title>");
+    expect(en).toContain("<title>Xeye Labs — Web3 Security Research Team</title>");
     expect(en).toContain('rel="canonical" href="https://xeye.io/?lang=en"');
-    expect(en).toContain("A Web3 security research team. Research in public, tools read-only.");
-    expect(en).toContain("Xeye Labs is a Web3 security research team.");
+    expect(en).toContain(">Web3 Security Research Team</h1>");
+    expect(en).toContain("We research blockchain, wallet and exchange security.");
     expect(en).toContain('id="lang-field" value="en"');
     expect(en).not.toContain("Xeye Team");
   });

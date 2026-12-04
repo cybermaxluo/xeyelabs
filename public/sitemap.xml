@@ -100,6 +100,24 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xeye.io/migrate"/>
   </url>
   <url>
+    <loc>https://xeye.io/intel</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/intel"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xeye.io/intel?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xeye.io/intel"/>
+  </url>
+  <url>
+    <loc>https://xeye.io/intel?lang=en</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/intel"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xeye.io/intel?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xeye.io/intel"/>
+  </url>
+  <url>
     <loc>https://xeye.io/migrate?lang=en</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>

@@ -31,12 +31,12 @@ export function statusDocument(code: 404 | 410): string {
   const enTitle = code === 410 ? "The old blog is gone" : "This page is not on xeye.io";
   const zhBody =
     code === 410
-      ? "xeye.io 以前的博客不再提供。这里现在是 Xeye Labs 的工具站。"
-      : "这个路径没有对应的页面。";
+      ? "xeye.io 以前的博客不再提供。这个站现在发布安全研究，也提供几个读取公开数据的检查。"
+      : "这个路径没有页面。";
   const enBody =
     code === 410
-      ? "The previous blog on xeye.io is gone. This site is now the Xeye Labs tool hub."
-      : "Nothing on this site lives at that path.";
+      ? "The previous blog on xeye.io is no longer here. The site now publishes security research and a few checks that read public data."
+      : "There is no page at this path.";
   return `<!doctype html>
 <html lang="zh-CN" data-title-zh="${zhTitle}" data-title-en="${enTitle}">
 <head>

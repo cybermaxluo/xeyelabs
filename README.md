@@ -2,7 +2,7 @@
 
 品牌站 [https://xeye.io](https://xeye.io)。量子密钥风险检测在 [https://xeye.io/key](https://xeye.io/key)。
 
-查钱包公钥有没有上链。只读，不连钱包。`key.xeye.io` 只做跳转。
+量子密钥风险检测查看公钥有没有上链。页面读取公开数据，不连接钱包。`key.xeye.io` 只做跳转。
 
 简体中文在上；English below.
 
@@ -67,6 +67,27 @@ Worker 名仍是 `xeye-key`。品牌站在 `https://xeye.io/`，量子密钥风�
 - `DEEP_TLS_PROBE_URL`（可选。外部 TLS 探针，请求方式不变）
 - `GITHUB_TOKEN`（可选，提高 GitHub API 速率）
 - `TELEGRAM_BOT_TOKEN`、`TELEGRAM_WEBHOOK_SECRET`（可选）
+
+### 钱包安全情报
+
+情报存在 KV，不随页面一起发布。先建命名空间，把返回的 id 写进 `wrangler.toml` 里 `ALERTS` 的 `id`（现在是占位的 32 个 0），再设密钥。不要把密钥写进仓库。
+
+```bash
+npx wrangler kv namespace create ALERTS
+npx wrangler secret put ALERTS_ADMIN_TOKEN
+npx wrangler deploy
+```
+
+写入一条（把令牌换成刚才设的密钥，正文按 schema）：
+
+```bash
+curl -sS -X POST https://xeye.io/api/admin/alerts \
+  -H "Authorization: Bearer REPLACE_WITH_TOKEN" \
+  -H "content-type: application/json" \
+  -d '{"items":[{"id":"example-note","date":"2026-12-04","title_zh":"示例标题","title_en":"Example title","source_handle":"xeye","url":"https://x.com/example/status/1","severity":"info","what_zh":"发生了什么。","what_en":"What happened.","who_zh":"谁会碰到。","who_en":"Who is affected.","action_zh":["打开 /approve 看授权。"],"action_en":["Open /approve and read the allowances."],"affected":["Ethereum"],"sources":["https://x.com/example/status/1"]}]}'
+```
+
+删除：`curl -X DELETE https://xeye.io/api/admin/alerts/example-note -H "Authorization: Bearer REPLACE_WITH_TOKEN"`。同一 id 再 POST 会覆盖。列表最多留 200 条，首页滚动条只取最新 12 条。
 
 部署：
 ```bash

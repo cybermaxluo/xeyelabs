@@ -2,7 +2,7 @@
 
 Canonical page: https://xeye.io/
 English page: https://xeye.io/?lang=en
-Organization: Xeye Labs (Xeye), a Web3 security research team, https://xeye.io
+Organization: Xeye Labs (Xeye), https://xeye.io. We research blockchain, wallet and exchange security.
 X: https://x.com/cybermaxluo
 Languages: zh-CN (default) and English, each with its own URL.
 
@@ -10,7 +10,7 @@ This file describes the hub. The chain-by-chain rules for the live scanner are i
 
 ## What the hub is
 
-Xeye Labs is a Web3 security research team. It publishes public research and free, read-only self-check tools. A check does not connect a wallet, does not ask for a seed phrase or a private key, and does not broadcast a transaction. The old blog that used to live on xeye.io is gone. Those URLs return HTTP 410.
+Xeye Labs researches blockchain, wallet, and exchange security. The site publishes that research and four checks. A check reads public chain data and public logs. It does not connect a wallet, and it does not ask for a seed phrase or a private key. It does not broadcast a transaction. The old blog that used to live on xeye.io is gone. Those URLs return HTTP 410.
 
 ## Live tools
 
@@ -30,13 +30,13 @@ Reads Approval and ApprovalForAll logs for an address on Ethereum, BNB Chain, Po
 
 https://xeye.io/poison (English: https://xeye.io/poison?lang=en). POST https://xeye.io/poison/api/check with `{ "address": "0x…" }`.
 
-Reads the latest public page of token and native transfers (up to 50 each) and compares counterparties. A real counterparty is an address this wallet sent a non-zero amount to. A look-alike is a different address with the same first 4 and last 4 hex characters. Zero-value incoming transfers from a look-alike, incoming dust from a look-alike, a copied USDT/USDC/WETH/DAI symbol on Ethereum whose contract is not the canonical one, and scam labels published by the index are flagged. The page explains the trick: a stranger plants a history row so a later copy sends funds to them. An empty result is not a clean bill of health. There is no private blocklist.
+Reads the latest public page of token and native transfers (up to 50 each) and compares counterparties. A real counterparty is an address this wallet sent a non-zero amount to. A look-alike is a different address with the same first 4 and last 4 hex characters. Zero-value incoming transfers from a look-alike, incoming dust from a look-alike, a copied USDT/USDC/WETH/DAI symbol on Ethereum whose contract is not the canonical one, and scam labels published by the index are flagged. The page explains the trick: a stranger plants a history row so a later copy sends funds to them. An empty result only means that page of the index had no match. Older transfers and unlabeled addresses are not covered. There is no private blocklist.
 
 ### Contract risk quick-scan
 
 https://xeye.io/contract (English: https://xeye.io/contract?lang=en). POST https://xeye.io/contract/api/check with `{ "address": "0x…", "chain": "ethereum" }`. `chain` is one of ethereum, bsc, polygon, arbitrum, base, optimism. The default is ethereum.
 
-Public RPCs supply bytecode, the EIP-1967 implementation, admin, and beacon slots, and `owner()`. Sourcify v2 says whether a verified match exists. Bytecode is searched for fixed selectors: mint(address,uint256), pause(), unpause(), blacklist(address), addBlackList(address), setFee(uint256), setTax(uint256), upgradeTo(address), upgradeToAndCall(address,bytes), destroy(), kill(), and execute(address,uint256,bytes). A selector does not prove an outsider can call it. Owner code is classified as an EOA (including EIP-7702 delegation), a multisig when `getOwners()` is present, a timelock when `getMinDelay()` is present, or some other contract. The summary is a heuristic. It is not an audit.
+Public RPCs supply bytecode, the EIP-1967 implementation, admin, and beacon slots, and `owner()`. Sourcify v2 says whether a verified match exists. Bytecode is searched for fixed selectors: mint(address,uint256), pause(), unpause(), blacklist(address), addBlackList(address), setFee(uint256), setTax(uint256), upgradeTo(address), upgradeToAndCall(address,bytes), destroy(), kill(), and execute(address,uint256,bytes). A selector does not prove an outsider can call it. Owner code is classified as an EOA (including EIP-7702 delegation), a multisig when `getOwners()` is present, a timelock when `getMinDelay()` is present, or some other contract. The summary is a heuristic and cannot replace an audit.
 
 ## Exchange security research
 
