@@ -33,3 +33,7 @@ APP_URL = "https://xeye.io/key"
 # TELEGRAM_BOT_TOKEN = ""
 # TELEGRAM_WEBHOOK_SECRET = ""
 
+# Optional. Approvals on chains whose public log index is blocked fall back to
+# https://api.etherscan.io/v2/api when this is set. Leave it empty to degrade.
+# ETHERSCAN_API_KEY = ""
+

@@ -149,6 +149,11 @@ html[data-theme="light"] .announce { background: #e9fff0; color: var(--ink); }
 }
 html[data-theme="light"] .top { background: rgba(244, 255, 247, 0.94); }
 .top-inner { display: flex; align-items: center; gap: 16px; min-height: 64px; }
+.toolnav { border-bottom: 2px solid var(--line); background: var(--intel); }
+.toolnav-inner { display: flex; gap: 2px; flex-wrap: wrap; }
+.toolnav a { font-family: var(--mono); font-size: 12px; text-decoration: none; color: var(--muted); padding: 8px 10px; }
+.toolnav a[aria-current="page"] { background: var(--live); color: var(--ink-on-live); }
+.toolnav a:hover { color: var(--ink); }
 .nav-links { display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; }
 .controls { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }

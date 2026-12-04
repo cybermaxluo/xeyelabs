@@ -15,6 +15,8 @@ import { HSTS_VALUE, canonicalRedirectTarget, redirectStatus } from "./routes/re
 import { localizedHome } from "./routes/locale-html";
 import { brandHome } from "./routes/brand-html";
 import { isLegacyBlogPath, statusDocument } from "./routes/status";
+import { lookupPage, toolLang, toolPage } from "./routes/tool-html";
+import { scanApprovals, scanContract, scanPoison } from "./tools/scan";
 
 type AddressVerdict =
   | { chain: "btc"; address: string; verdict: "EXPOSED_BY_DESIGN" | "EXPOSED_SPENT" | "PROTECTED_HASH_ONLY" | "NO_ACTIVITY"; confirmedBtc?: number }
@@ -80,6 +82,36 @@ app.all("/api/*", (c) => {
 });
 
 app.get("/key/api/health", (c) => c.json({ ok: true }));
+
+const TOOL_IDS = ["approve", "poison", "contract"] as const;
+
+app.post("/approve/api/check", (c) => toolCheck(c, "approve"));
+app.post("/poison/api/check", (c) => toolCheck(c, "poison"));
+app.post("/contract/api/check", (c) => toolCheck(c, "contract"));
+
+async function toolCheck(c: { req: { raw: Request; json: () => Promise<unknown> }; env: Env | undefined; json: (body: unknown, status?: number) => Response }, id: (typeof TOOL_IDS)[number]) {
+  const lang = getPreferredLang(c.req.raw, c.env ?? {});
+  if (!limiter.take(clientIp(c.req.raw))) {
+    return c.json({ error: "RATE_LIMITED", message: T.errors.rateLimited[lang] }, 429);
+  }
+  const body = (await c.req.json().catch(() => ({}))) as { address?: string; chain?: string };
+  const address = typeof body.address === "string" ? body.address.trim() : "";
+  if (!isLikelyEvmAddress(address)) {
+    return c.json({ error: "INVALID_INPUT", message: lang === "en" ? "Need an EVM address that starts with 0x." : "需要一个 0x 开头的 EVM 地址。" }, 400);
+  }
+  try {
+    if (id === "approve") return c.json(await scanApprovals(address, c.env));
+    if (id === "poison") return c.json(await scanPoison(address));
+    const chain = typeof body.chain === "string" && body.chain ? body.chain : "ethereum";
+    return c.json(await scanContract(address, chain));
+  } catch (error) {
+    const code = error instanceof Error ? error.message : "";
+    if (code === "INVALID_INPUT") {
+      return c.json({ error: "INVALID_INPUT", message: lang === "en" ? "Need an EVM address that starts with 0x." : "需要一个 0x 开头的 EVM 地址。" }, 400);
+    }
+    return c.json({ error: "UPSTREAM", message: lang === "en" ? "Public data did not come back completely this time." : "公开数据这次没有返回完整结果。" }, 502);
+  }
+}
 
 for (const path of Object.keys(SEO_CONTENT_TYPES)) {
   app.get(path, (c) => seoAssetResponse(c.req.raw, (req) => c.env.ASSETS.fetch(req), path));
@@ -257,6 +289,30 @@ app.get("/key/", (c) => {
 app.on(["GET", "HEAD"], "/key", (c) => localizedHome(c.req.raw, (req) => c.env.ASSETS.fetch(req)));
 
 app.on(["GET", "HEAD"], "/", (c) => brandHome(c.req.raw, (req) => c.env.ASSETS.fetch(req)));
+
+for (const id of TOOL_IDS) {
+  app.get(`/${id}/`, (c) => {
+    const url = new URL(c.req.url);
+    url.pathname = `/${id}`;
+    return c.redirect(url.toString(), 301);
+  });
+  app.on(["GET", "HEAD"], `/${id}`, (c) => c.html(toolPage(id, toolLang(new URL(c.req.url)))));
+}
+
+app.get("/lookup", (c) => {
+  const url = new URL(c.req.url);
+  const lang = toolLang(url);
+  const address = (url.searchParams.get("address") || "").trim();
+  if (address && !isLikelyEvmAddress(address)) {
+    const dest = new URL(url.toString());
+    dest.pathname = "/key";
+    dest.search = "";
+    dest.searchParams.set("address", address);
+    if (lang === "en") dest.searchParams.set("lang", "en");
+    return c.redirect(dest.toString(), 302);
+  }
+  return c.html(lookupPage(address, lang));
+});
 
 app.all("*", async (c) => {
   const path = new URL(c.req.url).pathname;

@@ -55,7 +55,7 @@
             "publisher": { "@id": "https://xeye.io/#organization" },
             "potentialAction": {
               "@type": "SearchAction",
-              "target": "https://xeye.io/key?address={address}",
+              "target": "https://xeye.io/lookup?address={address}",
               "query-input": "required name=address"
             }
           },
@@ -81,9 +81,51 @@
                   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
                 }
               },
-              { "@type": "ListItem", "position": 2, "name": "代币授权风险检查" },
-              { "@type": "ListItem", "position": 3, "name": "地址投毒与钓鱼检测" },
-              { "@type": "ListItem", "position": 4, "name": "合约风险速查" }
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "item": {
+                  "@type": "WebApplication",
+                  "name": "代币授权风险检查",
+                  "url": "https://xeye.io/approve",
+                  "applicationCategory": "SecurityApplication",
+                  "operatingSystem": "Any",
+                  "isAccessibleForFree": true,
+                  "isPartOf": { "@id": "https://xeye.io/#website" },
+                  "publisher": { "@id": "https://xeye.io/#organization" },
+                  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "item": {
+                  "@type": "WebApplication",
+                  "name": "地址投毒与钓鱼检测",
+                  "url": "https://xeye.io/poison",
+                  "applicationCategory": "SecurityApplication",
+                  "operatingSystem": "Any",
+                  "isAccessibleForFree": true,
+                  "isPartOf": { "@id": "https://xeye.io/#website" },
+                  "publisher": { "@id": "https://xeye.io/#organization" },
+                  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 4,
+                "item": {
+                  "@type": "WebApplication",
+                  "name": "合约风险速查",
+                  "url": "https://xeye.io/contract",
+                  "applicationCategory": "SecurityApplication",
+                  "operatingSystem": "Any",
+                  "isAccessibleForFree": true,
+                  "isPartOf": { "@id": "https://xeye.io/#website" },
+                  "publisher": { "@id": "https://xeye.io/#organization" },
+                  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+                }
+              }
             ]
           }
         ]
@@ -139,14 +181,14 @@
           <p class="eyebrow">Xeye Labs</p>
           <h1 data-en="Web3 security self-check tools. Free, read-only, no wallet connection.">Web3 安全自查工具箱：免费、只读、无需连接钱包</h1>
           <p class="lede" data-en="Checks run on public data. No wallet connection, no seed phrase, no private key, and no custody.">用公开数据做检查。不连接钱包，不读取私钥或助记词，不托管资产。</p>
-          <form class="lookup" action="/key" method="get">
+          <form class="lookup" action="/lookup" method="get">
             <label class="hint" for="address" data-en="Public address">公开地址</label>
             <div class="lookup-row">
               <input id="address" name="address" type="text" required autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="bc1… / 0x… / Solana" data-en-placeholder="bc1… / 0x… / Solana" />
               <input type="hidden" id="lang-field" value="" disabled name="lang" />
-              <button type="submit" data-en="Check on Xeye Key">去 Xeye Key 检查</button>
+              <button type="submit" data-en="Open the matching tools">查看对应工具</button>
             </div>
-            <p class="hint" data-en="Sends only this address to Xeye Key. No wallet connection.">只把这个地址发给 Xeye Key，不连钱包。</p>
+            <p class="hint" data-en="An EVM address opens Key, approvals, poisoning, and the contract scan. Other addresses open Xeye Key. No wallet connection.">EVM 地址会列出 Key、授权、投毒和合约速查。其他地址进入 Xeye Key。不连钱包。</p>
           </form>
           <ul class="facts">
             <li><b>01</b><span data-en="Public data only">只读公开数据</span></li>
@@ -178,8 +220,8 @@
       <section class="section" id="tools">
         <div class="wrap">
           <p class="kicker" data-en="Tools">工具</p>
-          <h2 data-en="One live tool. Three still being built.">已经能用的，和还在做的</h2>
-          <p class="intro" data-en="Coming-soon cards are not products yet. There is no mailing list. Updates are posted on X.">即将推出的卡片还不是产品。没有邮件名单，上线消息发在 X。</p>
+          <h2 data-en="Four live tools.">四个都能用</h2>
+          <p class="intro" data-en="Each tool is read-only. Research titles further down are not published articles.">四个工具都是只读的。再往下的研究标题还不是已发表文章。</p>
           <div class="tools">
             <a class="tool tool-live" href="/key">
               <span class="badge live" data-en="Live">已上线</span>
@@ -188,24 +230,24 @@
               <span class="go" data-en="Open Xeye Key">打开 Xeye Key</span>
             </a>
             <div class="stack">
-              <article class="tool soon">
-                <span class="badge" data-en="Coming soon">即将推出</span>
+              <a class="tool tool-live" href="/approve">
+                <span class="badge live" data-en="Live">已上线</span>
                 <h3 data-en="Token approval risk check">代币授权风险检查</h3>
                 <p data-en="Reads token allowances on an address and flags unlimited or stale approvals.">查看地址授出的代币额度，标出无限授权和长期未用的授权。</p>
-                <a href="https://x.com/cybermaxluo" target="_blank" rel="noopener noreferrer" data-en="Notify me on X">上线时通知我</a>
-              </article>
-              <article class="tool soon">
-                <span class="badge" data-en="Coming soon">即将推出</span>
+                <span class="go" data-en="Open the approval check">打开授权检查</span>
+              </a>
+              <a class="tool tool-live" href="/poison">
+                <span class="badge live" data-en="Live">已上线</span>
                 <h3 data-en="Address poisoning and phishing detection">地址投毒与钓鱼检测</h3>
                 <p data-en="Compares transfer counterparties and flags lookalike addresses and known phishing patterns.">对照转账对手，找出形似地址和已知钓鱼模式。</p>
-                <a href="https://x.com/cybermaxluo" target="_blank" rel="noopener noreferrer" data-en="Notify me on X">上线时通知我</a>
-              </article>
-              <article class="tool soon">
-                <span class="badge" data-en="Coming soon">即将推出</span>
+                <span class="go" data-en="Open the poisoning check">打开投毒检测</span>
+              </a>
+              <a class="tool tool-live" href="/contract">
+                <span class="badge live" data-en="Live">已上线</span>
                 <h3 data-en="Contract risk quick-scan">合约风险速查</h3>
-                <p data-en="A read-only look at proxies, privileges, verified source, and common dangerous functions.">只读查看代理、权限、已验证源码和常见危险函数。</p>
-                <a href="https://x.com/cybermaxluo" target="_blank" rel="noopener noreferrer" data-en="Notify me on X">上线时通知我</a>
-              </article>
+                <p data-en="A read-only look at proxies, privileges, verified source, and common dangerous functions. Not an audit.">只读查看代理、权限、已验证源码和常见危险函数。这不是审计。</p>
+                <span class="go" data-en="Open the contract scan">打开合约速查</span>
+              </a>
             </div>
           </div>
         </div>

@@ -36,4 +36,58 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://xeye.io/key?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xeye.io/key"/>
   </url>
+  <url>
+    <loc>https://xeye.io/approve</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/approve"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xeye.io/approve?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xeye.io/approve"/>
+  </url>
+  <url>
+    <loc>https://xeye.io/approve?lang=en</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/approve"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xeye.io/approve?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xeye.io/approve"/>
+  </url>
+  <url>
+    <loc>https://xeye.io/poison</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/poison"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xeye.io/poison?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xeye.io/poison"/>
+  </url>
+  <url>
+    <loc>https://xeye.io/poison?lang=en</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/poison"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xeye.io/poison?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xeye.io/poison"/>
+  </url>
+  <url>
+    <loc>https://xeye.io/contract</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/contract"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xeye.io/contract?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xeye.io/contract"/>
+  </url>
+  <url>
+    <loc>https://xeye.io/contract?lang=en</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/contract"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xeye.io/contract?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xeye.io/contract"/>
+  </url>
 </urlset>

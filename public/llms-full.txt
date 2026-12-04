@@ -12,22 +12,39 @@ This file describes the hub. The chain-by-chain rules for the live scanner are i
 
 Xeye Labs publishes free, read-only Web3 security self-check tools. A check does not connect a wallet, does not ask for a seed phrase or a private key, and does not broadcast a transaction. The old blog that used to live on xeye.io is gone. Those URLs return HTTP 410.
 
-## Live tool
+## Live tools
 
 Xeye Key, https://xeye.io/key (English: https://xeye.io/key?lang=en).
 
 It answers whether a Bitcoin, EVM, or Solana public key is already on-chain, and it reads crt.sh plus a public GitHub tree for RSA and elliptic-curve use. API routes are under https://xeye.io/key/api/. The detailed rules, the genesis-address exception, the P2SH (BIP 16) distinction, the FAQ, and the cold-wallet steps are cited from https://xeye.io/key/llms-full.txt.
 
-An address typed on the hub is sent only to Xeye Key as `https://xeye.io/key?address=...`.
+An address typed on the hub goes to https://xeye.io/lookup. An EVM address gets a chooser for Key, approvals, poisoning, and the contract scan. Any other address is sent to Xeye Key as `https://xeye.io/key?address=...`.
+
+### Token approval risk check
+
+https://xeye.io/approve (English: https://xeye.io/approve?lang=en). POST https://xeye.io/approve/api/check with `{ "address": "0x…" }`.
+
+Reads Approval and ApprovalForAll logs for an address on Ethereum, BNB Chain, Polygon, Arbitrum, Base, and Optimism. Ethereum and Optimism use the public Blockscout log index. BNB Chain has no keyless index. Polygon, Arbitrum, and Base indexes often sit behind a challenge, so those chains return a per-chain error unless `ETHERSCAN_API_KEY` is set. A still-positive ERC-20 allowance is rechecked with `allowance()` on a public RPC. The page lists at most 24 still-open rows per chain and links to revoke.cash and the chain's token-approval checker. It does not build or sign a revoke transaction. A missing row is not proof of revocation. Unlimited means the remaining allowance is at least 2^255 or 10^27. Stale means the Approval log is at least 180 days old.
+
+### Address poisoning and phishing detection
+
+https://xeye.io/poison (English: https://xeye.io/poison?lang=en). POST https://xeye.io/poison/api/check with `{ "address": "0x…" }`.
+
+Reads the latest public page of token and native transfers (up to 50 each) and compares counterparties. A real counterparty is an address this wallet sent a non-zero amount to. A look-alike is a different address with the same first 4 and last 4 hex characters. Zero-value incoming transfers from a look-alike, incoming dust from a look-alike, a copied USDT/USDC/WETH/DAI symbol on Ethereum whose contract is not the canonical one, and scam labels published by the index are flagged. The page explains the trick: a stranger plants a history row so a later copy sends funds to them. An empty result is not a clean bill of health. There is no private blocklist.
+
+### Contract risk quick-scan
+
+https://xeye.io/contract (English: https://xeye.io/contract?lang=en). POST https://xeye.io/contract/api/check with `{ "address": "0x…", "chain": "ethereum" }`. `chain` is one of ethereum, bsc, polygon, arbitrum, base, optimism. The default is ethereum.
+
+Public RPCs supply bytecode, the EIP-1967 implementation, admin, and beacon slots, and `owner()`. Sourcify v2 says whether a verified match exists. Bytecode is searched for fixed selectors: mint(address,uint256), pause(), unpause(), blacklist(address), addBlackList(address), setFee(uint256), setTax(uint256), upgradeTo(address), upgradeToAndCall(address,bytes), destroy(), kill(), and execute(address,uint256,bytes). A selector does not prove an outsider can call it. Owner code is classified as an EOA (including EIP-7702 delegation), a multisig when `getOwners()` is present, a timelock when `getMinDelay()` is present, or some other contract. The summary is a heuristic. It is not an audit.
 
 ## Not published
 
-These names are placeholders. There is no product, no article, and no mailing list behind them.
+Research titles on the homepage are not published articles. There is no body text and no mailing list behind them.
 
-- Token approval risk check
-- Address poisoning and phishing detection
-- Contract risk quick-scan
-- Research topics listed on the homepage: CEX security architecture, post-quantum readiness for wallets, AI agent security
+- CEX security architecture
+- Post-quantum readiness for wallets
+- AI agent security
 
 Updates, when they exist, are posted at https://x.com/cybermaxluo.
 
@@ -37,4 +54,4 @@ Xeye Labs. The work is done by security practitioners with 13 years in offensive
 
 ## Crawlers
 
-https://xeye.io/robots.txt allows the search and AI crawlers named there and asks them not to fetch `/api/` or `/key/api/`. The sitemap is https://xeye.io/sitemap.xml.
+https://xeye.io/robots.txt allows the search and AI crawlers named there and asks them not to fetch `/api/`, `/key/api/`, `/approve/api/`, `/poison/api/`, or `/contract/api/`. The sitemap is https://xeye.io/sitemap.xml.

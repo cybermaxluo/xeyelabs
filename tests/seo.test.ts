@@ -36,6 +36,9 @@ describe("crawler files", () => {
     expect(robots).toContain("Allow: /");
     expect(robots).toContain("Disallow: /api/");
     expect(robots).toContain("Disallow: /key/api/");
+    expect(robots).toContain("Disallow: /approve/api/");
+    expect(robots).toContain("Disallow: /poison/api/");
+    expect(robots).toContain("Disallow: /contract/api/");
     expect(robots).toContain("Sitemap: https://xeye.io/sitemap.xml");
     expect(robots.toLowerCase()).not.toContain("noindex");
   });
@@ -272,7 +275,11 @@ describe("brand hub", () => {
     expect(html).not.toContain("罗棋琛");
     expect(html).not.toContain("Qichen");
     expect(html).not.toContain("Max Luo");
-    expect(html).toContain('action="/key"');
+    expect(html).toContain('action="/lookup"');
+    expect(html).toContain('href="/approve"');
+    expect(html).toContain('href="/poison"');
+    expect(html).toContain('href="/contract"');
+    expect(html).toContain("https://xeye.io/approve");
     expect(html).toContain('name="address"');
     expect(html).toContain("https://onekey.so/r/AJRSF2");
     expect(html).toContain("https://www.ellipal.com/?rfsn=9442876.e21210");
