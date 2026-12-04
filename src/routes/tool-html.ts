@@ -33,8 +33,8 @@ const TOOLS: Record<ToolId, ToolCopy> = {
       {
         q: { zh: "数据从哪来？", en: "Where does the data come from?" },
         a: {
-          zh: "Approval 和 ApprovalForAll 日志来自各链的 Blockscout 公开索引；BNB Chain 在没有索引时会跳过，除非配置了 ETHERSCAN_API_KEY。仍大于 0 的 ERC-20 额度会再用公开 RPC 的 allowance() 复核。",
-          en: "Approval and ApprovalForAll logs come from each chain's public Blockscout index. BNB Chain is skipped when that index is missing, unless ETHERSCAN_API_KEY is set. A still-positive ERC-20 allowance is rechecked with allowance() on a public RPC.",
+          zh: "以太坊、Polygon、Arbitrum 的 Approval 与 ApprovalForAll 日志来自 Etherscan API V2。BNB Chain、Base、Optimism 不走这把密钥：BNB Chain 没有免密钥日志索引，Base 和 Optimism 仍用各自的公开索引。仍大于 0 的 ERC-20 额度会再用公开 RPC 的 allowance() 复核。",
+          en: "Approval and ApprovalForAll logs on Ethereum, Polygon, and Arbitrum come from Etherscan API V2. That key is not used for BNB Chain, Base, or Optimism. BNB Chain has no keyless log index. Base and Optimism stay on their public indexes. A still-positive ERC-20 allowance is rechecked with allowance() on a public RPC.",
         },
       },
       {

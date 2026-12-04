@@ -163,9 +163,6 @@ function shell(opts) {
   <link rel="alternate" hreflang="x-default" href="${zhUrl}" />`
     : `<link rel="alternate" hreflang="zh-CN" href="${zhUrl}" />
   <link rel="alternate" hreflang="x-default" href="${zhUrl}" />`;
-  const langNav = opts.hasEn
-    ? `<a href="${opts.path}" ${lang === "zh" ? 'aria-current="page"' : ""}>中文</a><a href="${opts.path}?lang=en" ${lang === "en" ? 'aria-current="page"' : ""}>EN</a>`
-    : `<a href="${opts.path}" aria-current="page">中文</a><span class="hint">${lang === "en" ? "Chinese only" : "只有中文"}</span>`;
   const bounce = opts.hasEn
     ? `<script>(function(){try{var url=new URL(location.href);if(!url.searchParams.get("lang")&&localStorage.getItem("lang")==="en"){url.searchParams.set("lang","en");location.replace(url.toString());}}catch(e){}})();</script>`
     : "";
@@ -205,7 +202,6 @@ function shell(opts) {
 <body data-tool="research">
   ${shellOpen({ path: opts.path, lang, current: "research" })}
   <div class="wrap article">
-    <p class="hint">${langNav}</p>
     <p class="crumbs">${opts.crumbs}</p>
     <p class="byline">${escapeHtml(opts.byline)}</p>
     <div class="doc">${toc}<article class="prose${opts.wide ? " wide" : ""}">${opts.body}</article></div>

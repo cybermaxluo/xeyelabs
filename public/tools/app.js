@@ -33,6 +33,7 @@ const copy = {
     noIndex: "这条链没有可用的免密钥日志索引。",
     indexFailed: "这条链的公开索引这次没有返回。",
     rpcFailed: "这条链的公开节点这次没有返回。",
+    rateLimit: "这条链的公开索引刚碰到速率上限，请稍后再查。",
     token: "代币",
     spender: "被授权方",
     amount: "额度",
@@ -92,6 +93,7 @@ const copy = {
     noIndex: "This chain has no keyless log index.",
     indexFailed: "This chain's public index did not answer.",
     rpcFailed: "This chain's public node did not answer.",
+    rateLimit: "This chain's public index just hit its rate limit. Try again shortly.",
     token: "Token",
     spender: "Spender",
     amount: "Amount",
@@ -143,6 +145,7 @@ function chainError(code) {
   if (code === "NO_INDEX") return t.noIndex;
   if (code === "RPC_FAILED") return t.rpcFailed;
   if (code === "INDEX_FAILED") return t.indexFailed;
+  if (code === "RATE_LIMIT") return t.rateLimit;
   return code || t.fail;
 }
 

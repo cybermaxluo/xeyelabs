@@ -7,10 +7,7 @@ const ITEMS = [
   { id: "research", href: "/research", zh: "研究", en: "Research" },
 ];
 
-const SOON = [
-  { zh: "后量子钱包", en: "Post-quantum wallets" },
-  { zh: "AI 代理", en: "AI agents" },
-];
+const SOON = [{ zh: "抗量子迁移", en: "Quantum-safe migration" }];
 
 const CHAINS = [
   ["ethereum", "Ethereum"],
@@ -64,7 +61,8 @@ export function shellTopHtml({ path, lang, addr = "", chain = "ethereum" }) {
 }
 
 export function shellOpen({ path, lang, current, addr, chain }) {
-  return `${shellTopHtml({ path, lang, addr, chain })}
+  return `<a class="skip" href="#shell-main"><span class="zh">跳到正文</span><span class="en">Skip to content</span></a>
+${shellTopHtml({ path, lang, addr, chain })}
 <div class="app-shell">
 ${railHtml(current)}
 <main id="shell-main">`;

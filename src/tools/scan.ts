@@ -27,6 +27,7 @@ import {
   type TransferView,
 } from "./heuristics";
 import { CHAINS, ETH_CANONICAL, addressUrl, chainById, explorerApprovals, revokeUrl, type ChainInfo } from "./chains";
+import { etherscanGet, interpretEtherscan, usesEtherscan } from "./etherscan";
 import { cachedJson, padAddress, rpc } from "./net";
 
 const CONFIRM_LIMIT = 24;
@@ -45,6 +46,10 @@ type ScoutAddress = { hash?: string; is_scam?: boolean; reputation?: string };
 type ScoutTransfer = { from?: ScoutAddress; to?: ScoutAddress };
 
 function indexCode(message: string): string {
+  if (message === "NO_INDEX" || message === "RATE_LIMIT" || message === "INDEX_FAILED" || message === "INDEX_UNAVAILABLE" || message === "RPC_FAILED") {
+    return message;
+  }
+  if (/rate limit|max calls per sec|too many requests/i.test(message)) return "RATE_LIMIT";
   if (/apikey=/i.test(message)) return "INDEX_FAILED";
   if (/HTTP 403|HTTP 429|HTTP 503|HTTP 502/.test(message)) return "INDEX_UNAVAILABLE";
   if (/no public|not supported|invalid api key|missing api/i.test(message)) return "NO_INDEX";
@@ -65,57 +70,71 @@ async function headBlock(chain: ChainInfo): Promise<number> {
   return value;
 }
 
+function blockNumberOf(item: LogLike): number {
+  const raw = item.blockNumber ?? "0";
+  return raw.startsWith("0x") ? Number.parseInt(raw, 16) : Number.parseInt(raw, 10);
+}
+
 async function pullLogs(
   chain: ChainInfo,
   owner: string,
   topic: string,
   apiKey?: string
 ): Promise<{ logs: LogLike[]; truncated: boolean; error?: string }> {
-  if (!chain.blockscout && !apiKey) return { logs: [], truncated: false, error: "NO_INDEX" };
+  const useEs = usesEtherscan(chain.chainId, apiKey);
+  if (!useEs && !chain.blockscout) return { logs: [], truncated: false, error: "NO_INDEX" };
   const padded = `0x${padAddress(owner)}`;
-  const head = await headBlock(chain);
-  let from = Math.max(1, head - chain.lookback);
+  let head = 0;
+  try {
+    head = await headBlock(chain);
+  } catch {
+    return { logs: [], truncated: false, error: "RPC_FAILED" };
+  }
   const logs: LogLike[] = [];
   let truncated = false;
-  for (let page = 0; page < chain.pages && from <= head; page += 1) {
-    const query = `module=logs&action=getLogs&fromBlock=${from}&toBlock=${head}&topic0=${topic}&topic1=${padded}&topic0_1_opr=and`;
-    let data: LogResponse | null = null;
+  let from = useEs ? 1 : Math.max(1, head - chain.lookback);
+  const pageCap = useEs ? 6 : chain.pages;
+  for (let page = 0; page < pageCap && from <= head; page += 1) {
+    const query = `module=logs&action=getLogs&fromBlock=${from}&toBlock=${head}&topic0=${topic}&topic1=${padded}&topic0_1_opr=and&page=1&offset=1000`;
+    let result: LogLike[] | null = null;
     let failed = "INDEX_FAILED";
-    if (chain.blockscout) {
+    if (useEs && apiKey) {
       try {
-        data = await cachedJson<LogResponse>(`${chain.blockscout}/api?${query}`, 12000);
+        const data = await etherscanGet(chain.chainId, query, apiKey, `logs:${chain.chainId}:${owner}:${topic}:${from}`);
+        const parsed = interpretEtherscan<LogLike>(data);
+        if (parsed.error) {
+          if (!logs.length) return { logs, truncated, error: parsed.error };
+          break;
+        }
+        result = parsed.rows;
       } catch (error) {
         failed = indexCode(error instanceof Error ? error.message : "INDEX_FAILED");
+        if (!logs.length) return { logs, truncated, error: failed };
+        break;
       }
-    }
-    if (!data && apiKey) {
+    } else if (chain.blockscout) {
       try {
-        data = await cachedJson<LogResponse>(
-          `https://api.etherscan.io/v2/api?chainid=${chain.chainId}&${query}&apikey=${encodeURIComponent(apiKey)}`,
-          12000
-        );
-        failed = "INDEX_FAILED";
+        const data = await cachedJson<LogResponse>(`${chain.blockscout}/api?${query}`, 12000);
+        const raw = data.result;
+        if (!Array.isArray(raw)) {
+          const note = String(data.message ?? raw ?? "");
+          if (page === 0 && /no logs/i.test(note)) return { logs: [], truncated: false };
+          if (page === 0) return { logs: [], truncated: false, error: indexCode(note) };
+          break;
+        }
+        result = raw;
       } catch (error) {
         failed = indexCode(error instanceof Error ? error.message : "INDEX_FAILED");
+        if (!logs.length) return { logs, truncated, error: failed };
+        break;
       }
     }
-    if (!data) return { logs, truncated, error: failed };
-    const result = data.result;
-    if (!Array.isArray(result)) {
-      const note = String(data.message ?? result ?? "");
-      if (page === 0 && /no logs/i.test(note)) return { logs: [], truncated: false };
-      if (page === 0) return { logs: [], truncated: false, error: indexCode(note) };
-      break;
-    }
+    if (!result) return { logs, truncated, error: failed };
     logs.push(...result);
     if (result.length < 1000) break;
     truncated = true;
-    if (page === chain.pages - 1) break;
-    const blocks = result.map((item) => {
-      const raw = item.blockNumber ?? "0";
-      return raw.startsWith("0x") ? Number.parseInt(raw, 16) : Number.parseInt(raw, 10);
-    });
-    const max = Math.max(...blocks.filter((n) => Number.isFinite(n)));
+    if (page === pageCap - 1) break;
+    const max = Math.max(...result.map(blockNumberOf).filter((n) => Number.isFinite(n)));
     if (!Number.isFinite(max) || max < from || max >= head) break;
     from = max + 1;
   }
@@ -257,28 +276,44 @@ async function accountRows(host: string, action: string, owner: string): Promise
   return data.result;
 }
 
-export async function scanPoison(address: string) {
+async function accountRowsEither(chain: ChainInfo, action: string, owner: string, apiKey?: string): Promise<V1Row[]> {
+  if (usesEtherscan(chain.chainId, apiKey) && apiKey) {
+    const query = `module=account&action=${action}&address=${owner}&page=1&offset=50&sort=desc`;
+    const data = await etherscanGet(chain.chainId, query, apiKey, `acct:${chain.chainId}:${action}:${owner}`);
+    const parsed = interpretEtherscan<V1Row>(data);
+    if (parsed.error) throw new Error(parsed.error);
+    return parsed.rows;
+  }
+  if (!chain.blockscout) throw new Error("NO_INDEX");
+  return accountRows(chain.blockscout, action, owner);
+}
+
+export async function scanPoison(address: string, env?: Pick<Env, "ETHERSCAN_API_KEY">) {
   const owner = normalizeHexAddress(address);
   if (!owner) throw new Error("INVALID_INPUT");
+  const apiKey = env?.ETHERSCAN_API_KEY?.trim() || undefined;
   const chains = await Promise.all(
     CHAINS.map(async (chain) => {
-      if (!chain.blockscout) {
+      const useEs = usesEtherscan(chain.chainId, apiKey);
+      if (!useEs && !chain.blockscout) {
         return { chain: chain.id, name: chain.name, error: "NO_INDEX", findings: [], transfersSeen: 0 };
       }
       try {
         const [tokens, txs] = await Promise.all([
-          accountRows(chain.blockscout, "tokentx", owner),
-          accountRows(chain.blockscout, "txlist", owner),
+          accountRowsEither(chain, "tokentx", owner, apiKey),
+          accountRowsEither(chain, "txlist", owner, apiKey),
         ]);
         const scam = new Set<string>();
-        try {
-          const extra = await cachedJson<{ items?: ScoutTransfer[] }>(`${chain.blockscout}/api/v2/addresses/${owner}/token-transfers`);
-          for (const item of extra.items ?? []) {
-            if (scamFlag(item.from) && item.from?.hash) scam.add(item.from.hash.toLowerCase());
-            if (scamFlag(item.to) && item.to?.hash) scam.add(item.to.hash.toLowerCase());
+        if (!useEs && chain.blockscout) {
+          try {
+            const extra = await cachedJson<{ items?: ScoutTransfer[] }>(`${chain.blockscout}/api/v2/addresses/${owner}/token-transfers`);
+            for (const item of extra.items ?? []) {
+              if (scamFlag(item.from) && item.from?.hash) scam.add(item.from.hash.toLowerCase());
+              if (scamFlag(item.to) && item.to?.hash) scam.add(item.to.hash.toLowerCase());
+            }
+          } catch {
+            /* The v1 page still stands when the scam labels are unavailable. */
           }
-        } catch {
-          /* The v1 page still stands when the scam labels are unavailable. */
         }
         const transfers: TransferView[] = [];
         for (const item of tokens) {

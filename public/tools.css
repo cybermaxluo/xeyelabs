@@ -102,6 +102,7 @@ table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th, td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 2px solid var(--line); }
 th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--cyan); }
 .mono, td.addr { font-family: var(--mono); font-size: 12px; overflow-wrap: anywhere; }
+.table-wrap { overflow-x: auto; max-width: 100%; }
 .links { display: flex; gap: 8px; flex-wrap: wrap; }
 .links a { color: var(--cyan); font-family: var(--mono); font-size: 12px; }
 .error { border: 2px solid var(--high); color: #ffb3cc; padding: 10px; }
@@ -123,11 +124,11 @@ th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; text-tra
   .form { flex-direction: column; }
   .form button, .form input, .form select { width: 100%; }
   .frame { padding: 16px; box-shadow: 4px 4px 0 var(--shadow); }
-  table, thead, tbody, tr, th, td { display: block; width: 100%; }
-  thead { display: none; }
-  tr { padding: 8px 0 10px; border-bottom: 2px solid var(--line); }
-  td { border: 0; padding: 2px 0; }
-  td[data-label]::before {
+  #shell-main #out :is(table, thead, tbody, tr, th, td) { display: block; width: 100%; }
+  #shell-main #out thead { display: none; }
+  #shell-main #out tr { padding: 8px 0 10px; border-bottom: 2px solid var(--line); }
+  #shell-main #out td { border: 0; padding: 2px 0; }
+  #shell-main #out td[data-label]::before {
     content: attr(data-label);
     display: block;
     color: var(--cyan);

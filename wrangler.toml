@@ -33,7 +33,8 @@ APP_URL = "https://xeye.io/key"
 # TELEGRAM_BOT_TOKEN = ""
 # TELEGRAM_WEBHOOK_SECRET = ""
 
-# Optional. Approvals on chains whose public log index is blocked fall back to
-# https://api.etherscan.io/v2/api when this is set. Leave it empty to degrade.
+# Optional. Etherscan API V2 is the log and transfer index for Ethereum,
+# Polygon, and Arbitrum only. It is never called for BNB Chain, Base, or
+# Optimism. Leave it empty to use keyless indexes only.
 # ETHERSCAN_API_KEY = ""
 

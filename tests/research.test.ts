@@ -91,7 +91,8 @@ describe("published research", () => {
     expect(attack).toContain("TechArticle");
     const guide = readFileSync(path.join(root, "public/research/pages/zh/architecture.html"), "utf8");
     expect(guide).not.toContain('hreflang="en"');
-    expect(guide).toContain("只有中文");
+    expect(guide).toContain('class="shell-lang"');
+    expect(guide).not.toContain("只有中文");
     const hub = readFileSync(path.join(root, "public/research/pages/zh/index.html"), "utf8");
     expect(hub).toContain("98");
     expect(hub).toContain("11,582.86");

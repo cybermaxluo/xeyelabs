@@ -115,11 +115,19 @@
   }
 
   function ensureStyle(href) {
-    if ([...document.querySelectorAll("link[rel='stylesheet']")].some((link) => (link.getAttribute("href") || "") === href)) return;
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = href;
-    document.head.appendChild(link);
+    const existing = [...document.querySelectorAll("link[rel='stylesheet']")].find((link) => (link.getAttribute("href") || "") === href);
+    if (existing && (existing.sheet || existing.disabled)) return Promise.resolve();
+    return new Promise((resolve) => {
+      const link = existing || document.createElement("link");
+      const done = () => resolve();
+      link.addEventListener("load", done, { once: true });
+      link.addEventListener("error", done, { once: true });
+      if (!existing) {
+        link.rel = "stylesheet";
+        link.href = href;
+        document.head.appendChild(link);
+      }
+    });
   }
 
   function applyStyles(tool) {
@@ -142,20 +150,22 @@
   async function boot(swapped) {
     markRail();
     const tool = document.body.dataset.tool;
-    if (tool === "home") ensureStyle("/styles.css");
+    const styles = [];
+    if (tool === "home") styles.push(ensureStyle("/styles.css"));
     if (tool === "research") {
-      ensureStyle("/tools.css");
-      ensureStyle("/research.css");
+      styles.push(ensureStyle("/tools.css"));
+      styles.push(ensureStyle("/research.css"));
     }
-    if (tool === "approve" || tool === "poison" || tool === "contract" || tool === "lookup") ensureStyle("/tools.css");
+    if (tool === "approve" || tool === "poison" || tool === "contract" || tool === "lookup") styles.push(ensureStyle("/tools.css"));
+    if (tool === "key") styles.push(ensureStyle("/key/styles.css?v=mark14"));
+    await Promise.all(styles);
     if (tool === "key") {
-      ensureStyle("/key/styles.css?v=mark14");
       if (swapped || !window.__xeyeKeySeen) {
         await import(`/key/app.js?swap=${Date.now()}`);
       }
     }
     if (SCAN[tool]) {
-      ensureStyle("/tools.css");
+      await ensureStyle("/tools.css");
       if (!window.xeyeBootScan) {
         await new Promise((resolve, reject) => {
           const script = document.createElement("script");

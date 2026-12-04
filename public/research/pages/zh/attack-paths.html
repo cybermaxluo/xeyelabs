@@ -27,7 +27,8 @@
   <script>(function(){try{var url=new URL(location.href);if(!url.searchParams.get("lang")&&localStorage.getItem("lang")==="en"){url.searchParams.set("lang","en");location.replace(url.toString());}}catch(e){}})();</script>
 </head>
 <body data-tool="research">
-  <header class="shell-top">
+  <a class="skip" href="#shell-main"><span class="zh">跳到正文</span><span class="en">Skip to content</span></a>
+<header class="shell-top">
   <a class="shell-brand" data-shell href="/"><img src="/favicon.svg" alt="" width="28" height="28" /><span class="shell-word">XEYE</span><span class="shell-labs">LABS</span></a>
   <form id="shared-query" class="shared" action="/research/attack-paths" method="get">
     <label for="shared-addr"><span class="zh">地址</span><span class="en">Address</span></label>
@@ -42,10 +43,9 @@
   </nav>
 </header>
 <div class="app-shell">
-<nav class="rail" aria-label="工具集"><a data-shell data-nav="key" href="/key"><span class="zh">Xeye Key</span><span class="en">Xeye Key</span></a><a data-shell data-nav="approve" href="/approve"><span class="zh">授权检查</span><span class="en">Approvals</span></a><a data-shell data-nav="poison" href="/poison"><span class="zh">地址投毒</span><span class="en">Poisoning</span></a><a data-shell data-nav="contract" href="/contract"><span class="zh">合约检查</span><span class="en">Contract</span></a><a data-shell data-nav="lookup" href="/lookup"><span class="zh">地址查询</span><span class="en">Lookup</span></a><a data-shell data-nav="research" href="/research" aria-current="page"><span class="zh">研究</span><span class="en">Research</span></a><span class="rail-soon" aria-disabled="true"><span class="zh">后量子钱包</span><span class="en">Post-quantum wallets</span></span><span class="rail-soon" aria-disabled="true"><span class="zh">AI 代理</span><span class="en">AI agents</span></span></nav>
+<nav class="rail" aria-label="工具集"><a data-shell data-nav="key" href="/key"><span class="zh">Xeye Key</span><span class="en">Xeye Key</span></a><a data-shell data-nav="approve" href="/approve"><span class="zh">授权检查</span><span class="en">Approvals</span></a><a data-shell data-nav="poison" href="/poison"><span class="zh">地址投毒</span><span class="en">Poisoning</span></a><a data-shell data-nav="contract" href="/contract"><span class="zh">合约检查</span><span class="en">Contract</span></a><a data-shell data-nav="lookup" href="/lookup"><span class="zh">地址查询</span><span class="en">Lookup</span></a><a data-shell data-nav="research" href="/research" aria-current="page"><span class="zh">研究</span><span class="en">Research</span></a><span class="rail-soon" aria-disabled="true"><span class="zh">抗量子迁移</span><span class="en">Quantum-safe migration</span></span></nav>
 <main id="shell-main">
   <div class="wrap article">
-    <p class="hint"><a href="/research/attack-paths" aria-current="page">中文</a><a href="/research/attack-paths?lang=en" >EN</a></p>
     <p class="crumbs"><a href="/">首页</a> / <a href="/research">研究</a> / <a href="/research/attack-paths">交易所六类攻击路径解读</a></p>
     <p class="byline">Max Luo, Morgan Chen @ Xeye Labs</p>
     <div class="doc"><nav class="toc" aria-label="目录"><p>目录</p><ol><li class="d2"><a href="#分类规则与覆盖">分类规则与覆盖</a></li><li class="d2"><a href="#p1-签名材料失守">P1 · 签名材料失守</a></li><li class="d2"><a href="#p2-交易意图与执行内容脱节">P2 · 交易意图与执行内容脱节</a></li><li class="d2"><a href="#p3-账户及提现授权失守">P3 · 账户及提现授权失守</a></li><li class="d2"><a href="#p4-交易与估值被操纵">P4 · 交易与估值被操纵</a></li><li class="d2"><a href="#p5-账面权益与实际结算脱节">P5 · 账面权益与实际结算脱节</a></li><li class="d2"><a href="#p6-客户受骗后主动授权">P6 · 客户受骗后主动授权</a></li><li class="d2"><a href="#外部机制对照">外部机制对照</a></li></ol></nav><article class="prose"><h1 id="交易所六类攻击路径解读">交易所六类攻击路径解读</h1>

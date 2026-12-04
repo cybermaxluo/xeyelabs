@@ -86,6 +86,11 @@ describe("llm discovery files", () => {
     expect(hub).toContain("https://xeye.io/key/llms-full.txt");
     expect(hub).toContain("seed phrase");
     expect(hub).toContain("not published");
+    expect(hub).toContain("Quantum-safe migration");
+    expect(hub).not.toContain("AI agent");
+    const full = read("public/llms-full.txt");
+    expect(full).toContain("Quantum-safe migration");
+    expect(full).not.toContain("AI agent");
     const text = read("public/key/llms.txt");
     expect(text.startsWith("# Xeye Key\n")).toBe(true);
     expect(text).toMatch(/\n> Free, read-only/);
@@ -304,6 +309,10 @@ describe("brand hub", () => {
     expect(html).toContain('"description": "Web3 security research team"');
     expect(html).toContain('"alternateName": "Xeye"');
     expect(html).toContain("https://x.com/cybermaxluo");
+    expect(html).toContain("抗量子迁移");
+    expect(html).toContain("Quantum-safe migration");
+    expect(html).not.toContain("AI 代理");
+    expect(html).not.toContain("AI agent");
     const png = readFileSync(resolve(root, "public/og-image.png"));
     expect(png.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
     expect(png.readUInt32BE(16)).toBe(1200);

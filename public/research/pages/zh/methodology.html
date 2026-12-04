@@ -27,7 +27,8 @@
   <script>(function(){try{var url=new URL(location.href);if(!url.searchParams.get("lang")&&localStorage.getItem("lang")==="en"){url.searchParams.set("lang","en");location.replace(url.toString());}}catch(e){}})();</script>
 </head>
 <body data-tool="research">
-  <header class="shell-top">
+  <a class="skip" href="#shell-main"><span class="zh">跳到正文</span><span class="en">Skip to content</span></a>
+<header class="shell-top">
   <a class="shell-brand" data-shell href="/"><img src="/favicon.svg" alt="" width="28" height="28" /><span class="shell-word">XEYE</span><span class="shell-labs">LABS</span></a>
   <form id="shared-query" class="shared" action="/research/methodology" method="get">
     <label for="shared-addr"><span class="zh">地址</span><span class="en">Address</span></label>
@@ -42,10 +43,9 @@
   </nav>
 </header>
 <div class="app-shell">
-<nav class="rail" aria-label="工具集"><a data-shell data-nav="key" href="/key"><span class="zh">Xeye Key</span><span class="en">Xeye Key</span></a><a data-shell data-nav="approve" href="/approve"><span class="zh">授权检查</span><span class="en">Approvals</span></a><a data-shell data-nav="poison" href="/poison"><span class="zh">地址投毒</span><span class="en">Poisoning</span></a><a data-shell data-nav="contract" href="/contract"><span class="zh">合约检查</span><span class="en">Contract</span></a><a data-shell data-nav="lookup" href="/lookup"><span class="zh">地址查询</span><span class="en">Lookup</span></a><a data-shell data-nav="research" href="/research" aria-current="page"><span class="zh">研究</span><span class="en">Research</span></a><span class="rail-soon" aria-disabled="true"><span class="zh">后量子钱包</span><span class="en">Post-quantum wallets</span></span><span class="rail-soon" aria-disabled="true"><span class="zh">AI 代理</span><span class="en">AI agents</span></span></nav>
+<nav class="rail" aria-label="工具集"><a data-shell data-nav="key" href="/key"><span class="zh">Xeye Key</span><span class="en">Xeye Key</span></a><a data-shell data-nav="approve" href="/approve"><span class="zh">授权检查</span><span class="en">Approvals</span></a><a data-shell data-nav="poison" href="/poison"><span class="zh">地址投毒</span><span class="en">Poisoning</span></a><a data-shell data-nav="contract" href="/contract"><span class="zh">合约检查</span><span class="en">Contract</span></a><a data-shell data-nav="lookup" href="/lookup"><span class="zh">地址查询</span><span class="en">Lookup</span></a><a data-shell data-nav="research" href="/research" aria-current="page"><span class="zh">研究</span><span class="en">Research</span></a><span class="rail-soon" aria-disabled="true"><span class="zh">抗量子迁移</span><span class="en">Quantum-safe migration</span></span></nav>
 <main id="shell-main">
   <div class="wrap article">
-    <p class="hint"><a href="/research/methodology" aria-current="page">中文</a><a href="/research/methodology?lang=en" >EN</a></p>
     <p class="crumbs"><a href="/">首页</a> / <a href="/research">研究</a> / <a href="/research/methodology">统计方法与数据说明</a></p>
     <p class="byline">Max Luo, Morgan Chen @ Xeye Labs</p>
     <div class="doc"><nav class="toc" aria-label="目录"><p>目录</p><ol><li class="d2"><a href="#研究范围">研究范围</a></li><li class="d2"><a href="#金额口径">金额口径</a></li><li class="d2"><a href="#证据归因与攻击路径">证据、归因与攻击路径</a></li><li class="d2"><a href="#响应指标">响应指标</a></li><li class="d2"><a href="#数据文件与字段">数据文件与字段</a></li></ol></nav><article class="prose"><h1 id="统计方法与数据说明">统计方法与数据说明</h1>

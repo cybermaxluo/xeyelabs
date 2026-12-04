@@ -102,7 +102,7 @@ async function toolCheck(c: { req: { raw: Request; json: () => Promise<unknown> 
   }
   try {
     if (id === "approve") return c.json(await scanApprovals(address, c.env));
-    if (id === "poison") return c.json(await scanPoison(address));
+    if (id === "poison") return c.json(await scanPoison(address, c.env));
     const chain = typeof body.chain === "string" && body.chain ? body.chain : "ethereum";
     return c.json(await scanContract(address, chain));
   } catch (error) {

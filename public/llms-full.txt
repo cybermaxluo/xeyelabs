@@ -63,10 +63,9 @@ Rebuild from the public source with `node scripts/build-research.mjs --from <clo
 
 ## Not published
 
-Two research titles on the homepage are not published articles. There is no body text and no mailing list behind them.
+One research title on the homepage is not published. There is no body text and no mailing list behind it.
 
-- Post-quantum readiness for wallets
-- AI agent security
+- Quantum-safe migration
 
 Updates, when they exist, are posted at https://x.com/cybermaxluo.
 
