@@ -126,6 +126,8 @@ describe("page metadata", () => {
     expect(app.isAccessibleForFree).toBe(true);
     expect(app.offers.price).toBe("0");
     expect(html).toContain('rel="canonical" href="https://key.xeye.io/"');
+    expect(html).toContain('class="brand-link" href="/"');
+    expect(html).not.toContain('class="brand-link" href="https://xeye.io"');
     expect(html).toContain('rel="alternate" type="text/markdown" href="/llms.txt"');
     expect(html).toContain("summary_large_image");
     expect(html).not.toContain("noindex");
