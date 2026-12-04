@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { resolveResearch } from "../src/routes/research";
-import { findForbidden, rewriteHref, scrubMarkdown } from "../scripts/research-lib.mjs";
+import { GUIDE_BYLINE, REVIEW_BYLINE, findForbidden, rewriteHref, scrubMarkdown } from "../scripts/research-lib.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 
@@ -29,8 +29,8 @@ describe("research conversion", () => {
     expect(rewriteHref("https://example.com/a", "docs/zh-CN/research.md")).toBe("https://example.com/a");
   });
 
-  it("replaces author blocks and keeps third-party names", () => {
-    const source = [
+  it("writes collection bylines and drops the legal name", () => {
+    const review = scrubMarkdown([
       "**作者：**",
       "",
       "Max Luo｜角色<br>",
@@ -38,36 +38,45 @@ describe("research conversion", () => {
       "",
       "> 正文",
       "",
+      "Heather Morgan 参与洗钱。",
+    ].join("\n"), "review");
+    expect(findForbidden(review)).toEqual([]);
+    expect(review).toContain(REVIEW_BYLINE);
+    expect(review).toContain("Heather Morgan");
+    expect(review).not.toContain("Extrader-home");
+    const guide = scrubMarkdown([
       "> **作者简介**",
       ">",
       "> Max Luo（罗棋琛），Qichen Luo。",
       "",
-      "Heather Morgan 参与洗钱。",
       "结合过去几年的研究与实践，我以近十年的真实攻击案例为参考，整理形成本系列指南。",
-    ].join("\n");
-    const scrubbed = scrubMarkdown(source);
-    expect(findForbidden(scrubbed)).toEqual([]);
-    expect(scrubbed).toContain("Xeye Labs");
-    expect(scrubbed).toContain("Heather Morgan");
-    expect(scrubbed).not.toContain("我以近十年");
-  });
-
-  it("allows the X account and the issues URL, and rejects a profile link", () => {
-    expect(findForbidden("勘误 https://x.com/cybermaxluo 与 https://github.com/cybermaxluo/crypto-exchange-security-research/issues")).toEqual([]);
-    expect(findForbidden("作者 [cybermaxluo](https://github.com/cybermaxluo)。")).toContain("cybermaxluo");
+    ].join("\n"), "guide");
+    expect(findForbidden(guide)).toEqual([]);
+    expect(guide).toContain(GUIDE_BYLINE);
+    expect(guide).toContain("Max Luo 以近十年");
+    expect(guide).not.toContain("罗棋琛");
+    expect(findForbidden("Qichen Luo")).toContain("Qichen Luo");
   });
 });
 
 describe("published research", () => {
   const files = walk(path.join(root, "public/research")).filter((file) => file.endsWith(".html") || file.endsWith(".md"));
 
-  it("ships HTML without personal author names", () => {
+  it("ships HTML without the legal name and with the collection byline", () => {
     expect(files.length).toBeGreaterThan(10);
     for (const file of files) {
       const text = readFileSync(file, "utf8");
       expect(findForbidden(text), file).toEqual([]);
       expect(text).toContain("Xeye Labs");
     }
+    const review = readFileSync(path.join(root, "public/research/pages/zh/investigation.html"), "utf8");
+    expect(review).toContain(REVIEW_BYLINE);
+    expect(review).toContain('"@type":"Person"');
+    expect(review).toContain("Morgan Chen");
+    expect(review).toContain('"affiliation"');
+    const guide = readFileSync(path.join(root, "public/research/pages/zh/architecture.html"), "utf8");
+    expect(guide).toContain(GUIDE_BYLINE);
+    expect(guide).not.toContain("Morgan Chen");
   });
 
   it("points attack paths at the read-only tools and keeps architecture in Chinese", () => {

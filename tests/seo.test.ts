@@ -287,7 +287,10 @@ describe("brand hub", () => {
     expect(html).toContain("https://www.safepal.com/store/s1?ref=nzrkywq");
     expect(html).toContain('rel="sponsored noopener"');
     expect(html).toContain('rel="canonical" href="https://xeye.io/"');
-    expect(html).toContain("Web3 安全自查工具箱：免费、只读、无需连接钱包");
+    expect(html).toContain("Web3 安全研究团队。研究公开，工具只读。");
+    expect(html).toContain('"description": "Web3 security research team"');
+    expect(html).toContain('"alternateName": "Xeye"');
+    expect(html).toContain("https://x.com/cybermaxluo");
     const png = readFileSync(resolve(root, "public/og-image.png"));
     expect(png.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
     expect(png.readUInt32BE(16)).toBe(1200);
@@ -296,9 +299,10 @@ describe("brand hub", () => {
 
   it("renders English on the server", async () => {
     const en = await renderBrandEnglish(html);
-    expect(en).toContain("<title>Xeye Labs — Web3 security self-check tools</title>");
+    expect(en).toContain("<title>Xeye Labs — Web3 security research team</title>");
     expect(en).toContain('rel="canonical" href="https://xeye.io/?lang=en"');
-    expect(en).toContain("Web3 security self-check tools. Free, read-only, no wallet connection.");
+    expect(en).toContain("A Web3 security research team. Research in public, tools read-only.");
+    expect(en).toContain("Xeye Labs is a Web3 security research team.");
     expect(en).toContain('id="lang-field" value="en"');
     expect(en).not.toContain("Xeye Team");
   });

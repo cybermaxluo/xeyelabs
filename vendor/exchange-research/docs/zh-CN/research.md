@@ -4,7 +4,7 @@
 
 **调查正文** · [六类攻击路径](attack-paths.md) · [防御矩阵](defense-matrix.md) · [案例目录](case-catalogue.md) · [统计方法](methodology.md)
 
-**发布：** Xeye Labs
+**作者：** Max Luo, Morgan Chen @ Xeye Labs
 
 
 > 回溯交易所近十年的安全事件，追踪攻击者如何进入系统、取得资金控制权，分析防御失效的环节与反复出现的安全盲点。

@@ -21,7 +21,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/tools.css" />
   <link rel="stylesheet" href="/research.css" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"交易所安全架构02｜资产与市场准入","description":"假设一家交易所提供以太坊主网原生ETH的充值和买卖服务。客户小林从外部地址转入2 ETH，随后打算在站内卖出其中一部分。这涉及两套记录：外部转账写在以太坊区块链上，小林在交易所里的余额则记在交易所自己的账务系统里。 区块链记录网络中的交易和资产状态。原生币是由网络协议直接维护的资产，ETH就是以太坊网络的原生币，不需要通过某个项目发行的代币合约来维护余额。本","url":"https://xeye.io/research/architecture/02-asset-and-market-admission","inLanguage":"zh-CN","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"},"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xeye.io/"},{"@type":"ListItem","position":2,"name":"研究","item":"https://xeye.io/research"},{"@type":"ListItem","position":3,"name":"安全架构指南","item":"https://xeye.io/research/architecture"},{"@type":"ListItem","position":4,"name":"交易所安全架构02｜资产与市场准入","item":"https://xeye.io/research/architecture/02-asset-and-market-admission"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"交易所安全架构02｜资产与市场准入","description":"假设一家交易所提供以太坊主网原生ETH的充值和买卖服务。客户小林从外部地址转入2 ETH，随后打算在站内卖出其中一部分。这涉及两套记录：外部转账写在以太坊区块链上，小林在交易所里的余额则记在交易所自己的账务系统里。 区块链记录网络中的交易和资产状态。原生币是由网络协议直接维护的资产，ETH就是以太坊网络的原生币，不需要通过某个项目发行的代币合约来维护余额。本","url":"https://xeye.io/research/architecture/02-asset-and-market-admission","inLanguage":"zh-CN","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":[{"@type":"Person","name":"Max Luo","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}}],"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xeye.io/"},{"@type":"ListItem","position":2,"name":"研究","item":"https://xeye.io/research"},{"@type":"ListItem","position":3,"name":"安全架构指南","item":"https://xeye.io/research/architecture"},{"@type":"ListItem","position":4,"name":"交易所安全架构02｜资产与市场准入","item":"https://xeye.io/research/architecture/02-asset-and-market-admission"}]}]}</script>
   
 </head>
 <body>
@@ -33,12 +33,11 @@
   <nav class="toolnav" aria-label="工具"><div class="wrap toolnav-inner"><a href="/">首页</a><a href="/key">Key</a><a href="/approve">授权</a><a href="/poison">投毒</a><a href="/contract">合约</a><a href="/research" aria-current="page">研究</a></div></nav>
   <main class="wrap article">
     <p class="crumbs"><a href="/">首页</a> / <a href="/research">研究</a> / <a href="/research/architecture">安全架构指南</a> / <a href="/research/architecture/02-asset-and-market-admission">交易所安全架构02｜资产与市场准入</a></p>
-    <p class="byline">Xeye Labs</p>
+    <p class="byline">Max Luo @ Xeye Labs</p>
     <div class="doc"><nav class="toc" aria-label="目录"><p>目录</p><ol><li class="d2"><a href="#1-业务场景与保护目标">1　业务场景与保护目标</a></li><li class="d3"><a href="#11-资产识别与充值记账">1.1　资产识别与充值记账</a></li><li class="d3"><a href="#12-场内交易与链上收付">1.2　场内交易与链上收付</a></li><li class="d3"><a href="#13-抵押借贷与回收风险">1.3　抵押借贷与回收风险</a></li><li class="d3"><a href="#14-资产赎回与桥接风险">1.4　资产赎回与桥接风险</a></li><li class="d3"><a href="#15-合约管理与资产风险">1.5　合约管理与资产风险</a></li><li class="d2"><a href="#2-安全架构与设计取舍">2　安全架构与设计取舍</a></li><li class="d3"><a href="#21-资产定义与用途授权">2.1　资产定义与用途授权</a></li><li class="d3"><a href="#22-组件职责与权限边界">2.2　组件职责与权限边界</a></li><li class="d3"><a href="#23-抵押估值与贷款额度">2.3　抵押估值与贷款额度</a></li><li class="d3"><a href="#24-兑换履约与服务范围">2.4　兑换履约与服务范围</a></li><li class="d3"><a href="#25-合约变更风险与业务限额">2.5　合约变更风险与业务限额</a></li><li class="d3"><a href="#26-准入证据与批准记录">2.6　准入证据与批准记录</a></li><li class="d2"><a href="#3-关键控制与工程实现">3　关键控制与工程实现</a></li><li class="d3"><a href="#31-资产计量与金额解析">3.1　资产计量与金额解析</a></li><li class="d3"><a href="#32-转账结果与入账证据">3.2　转账结果与入账证据</a></li><li class="d3"><a href="#33-链状态与到账确认">3.3　链状态与到账确认</a></li><li class="d3"><a href="#34-合约权限与升级约束">3.4　合约权限与升级约束</a></li><li class="d3"><a href="#35-配置生效与业务并发">3.5　配置生效与业务并发</a></li><li class="d2"><a href="#4-持续运营与治理">4　持续运营与治理</a></li><li class="d3"><a href="#41-持续复审与责任分工">4.1　持续复审与责任分工</a></li><li class="d3"><a href="#42-用途限制与恢复条件">4.2　用途限制与恢复条件</a></li><li class="d3"><a href="#43-信息隔离与利益冲突">4.3　信息隔离与利益冲突</a></li><li class="d3"><a href="#44-资产退出与客户安排">4.4　资产退出与客户安排</a></li><li class="d3"><a href="#引用来源">引用来源</a></li></ol></nav><article class="prose"><h1 id="交易所安全架构02资产与市场准入">交易所安全架构02｜资产与市场准入</h1>
 <p><a href="/research#阅读入口">中文首页</a> · <a href="/research/architecture#系列目录">系列目录</a></p>
 <blockquote>
-<p><strong>Xeye Labs</strong></p>
-<p>本页由 Xeye Labs 发布。</p>
+<p><strong>Max Luo @ Xeye Labs</strong></p>
 </blockquote>
 <p><img src="/research/media/architecture/02-asset-and-market-admission/cover.jpg" alt="资产与市场准入封面" loading="lazy" decoding="async"></p>
 <h2 id="1-业务场景与保护目标">1　业务场景与保护目标</h2>
@@ -205,7 +204,7 @@
 </article></div>
     
     <nav class="pager"><a href="/research/architecture/01-identity-and-account-access">上一篇</a><a href="/research/architecture/03-trading-settlement-and-credit">下一篇</a></nav>
-    <p class="errata">Xeye Labs 发布。勘误请发到 <a href="https://x.com/cybermaxluo">X</a> 或 <a href="https://github.com/cybermaxluo/crypto-exchange-security-research/issues">GitHub issues</a>。第三方来源仍归原发布者。</p>
+    <p class="errata">勘误请发到 <a href="https://github.com/cybermaxluo/crypto-exchange-security-research/issues">GitHub issues</a>。第三方来源仍归原发布者。</p>
   </main>
 </body>
 </html>

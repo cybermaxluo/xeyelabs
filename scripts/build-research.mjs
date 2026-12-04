@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync, cpSync, rmSync } from "node:fs";
 import path from "node:path";
 import { Marked } from "marked";
-import { DOCUMENTS, dataFiles, findForbidden, pageUrl, relatedTools, rewriteHref, scrubMarkdown } from "./research-lib.mjs";
+import { DOCUMENTS, GUIDE_BYLINE, REVIEW_BYLINE, authorEntities, bylineFor, dataFiles, findForbidden, pageUrl, relatedTools, rewriteHref, scrubMarkdown } from "./research-lib.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const vendor = path.join(root, "vendor/exchange-research");
@@ -50,7 +50,8 @@ if (from) {
     ...DOCUMENTS.flatMap((doc) => [doc.zh, doc.en].filter(Boolean)),
   ];
   for (const rel of markdown) {
-    const scrubbed = scrubMarkdown(readFileSync(path.join(from, rel), "utf8"));
+    const kind = rel.includes("architecture-guide") ? "guide" : rel.startsWith("README") ? "readme" : "review";
+    const scrubbed = scrubMarkdown(readFileSync(path.join(from, rel), "utf8"), kind);
     const hits = findForbidden(scrubbed);
     if (hits.length) throw new Error(`${rel} still contains ${hits.join(", ")}`);
     const target = path.join(vendor, rel);
@@ -98,6 +99,8 @@ function descriptionOf(markdown) {
     const trimmed = line.trim();
     if (!trimmed || trimmed.startsWith("#") || trimmed.startsWith("[") || trimmed.startsWith(">") || trimmed.startsWith("|") || trimmed.startsWith("!")) continue;
     if (trimmed.startsWith("**") && trimmed.endsWith("**")) continue;
+    if (/^\*\*(作者|Authors)/.test(trimmed) || trimmed.includes("](")) continue;
+    if (trimmed === REVIEW_BYLINE || trimmed === GUIDE_BYLINE) continue;
     parts.push(trimmed.replace(/[*_`[\]]/g, ""));
     if (parts.join(" ").length > 180) break;
   }
@@ -182,8 +185,8 @@ function shell(opts) {
     : "";
   const pager = `<nav class="pager">${opts.prev ? `<a href="${pageUrl(opts.prev.slug, lang)}">${lang === "en" ? "Previous" : "上一篇"}</a>` : "<span></span>"}${opts.next ? `<a href="${pageUrl(opts.next.slug, lang)}">${lang === "en" ? "Next" : "下一篇"}</a>` : "<span></span>"}</nav>`;
   const errata = lang === "en"
-    ? `Published by Xeye Labs. Corrections go to <a href="https://x.com/cybermaxluo">X</a> or <a href="https://github.com/cybermaxluo/crypto-exchange-security-research/issues">GitHub issues</a>. Third-party sources stay with their publishers.`
-    : `Xeye Labs 发布。勘误请发到 <a href="https://x.com/cybermaxluo">X</a> 或 <a href="https://github.com/cybermaxluo/crypto-exchange-security-research/issues">GitHub issues</a>。第三方来源仍归原发布者。`;
+    ? `Corrections: <a href="https://github.com/cybermaxluo/crypto-exchange-security-research/issues">GitHub issues</a>. Third-party sources stay with their publishers.`
+    : `勘误请发到 <a href="https://github.com/cybermaxluo/crypto-exchange-security-research/issues">GitHub issues</a>。第三方来源仍归原发布者。`;
   return `<!doctype html>
 <html lang="${lang === "en" ? "en" : "zh-CN"}">
 <head>
@@ -218,7 +221,7 @@ function shell(opts) {
   <nav class="toolnav" aria-label="${lang === "en" ? "Tools" : "工具"}"><div class="wrap toolnav-inner">${nav}</div></nav>
   <main class="wrap article">
     <p class="crumbs">${opts.crumbs}</p>
-    <p class="byline">Xeye Labs</p>
+    <p class="byline">${escapeHtml(opts.byline)}</p>
     <div class="doc">${toc}<article class="prose${opts.wide ? " wide" : ""}">${opts.body}</article></div>
     ${opts.related}
     ${pager}
@@ -228,7 +231,7 @@ function shell(opts) {
 </html>`;
 }
 
-function articleJson(title, description, pathName, lang, crumbs) {
+function articleJson(title, description, pathName, lang, crumbs, authors) {
   const url = `https://xeye.io${pathName}${lang === "en" ? "?lang=en" : ""}`;
   return {
     "@context": "https://schema.org",
@@ -242,7 +245,7 @@ function articleJson(title, description, pathName, lang, crumbs) {
         datePublished: modified,
         dateModified: modified,
         isPartOf: { "@id": "https://xeye.io/#website" },
-        author: { "@type": "Organization", "@id": "https://xeye.io/#organization", name: "Xeye Labs", url: "https://xeye.io/" },
+        author: authors,
         publisher: { "@type": "Organization", "@id": "https://xeye.io/#organization", name: "Xeye Labs", url: "https://xeye.io/" },
       },
       {
@@ -294,11 +297,12 @@ for (const doc of DOCUMENTS) {
       hasEn: Boolean(doc.en),
       toc: rendered.toc,
       body: rendered.html,
+      byline: bylineFor(doc.collection),
       related: relatedTools(doc.id, lang),
       prev,
       next,
       crumbs: crumbs.map((item, index) => `${index ? " / " : ""}<a href="${item.item.replace("https://xeye.io", "") || "/"}">${escapeHtml(item.name)}</a>`).join(""),
-      jsonLd: articleJson(title, description, pathName, lang, crumbs),
+      jsonLd: articleJson(title, description, pathName, lang, crumbs, authorEntities(doc.collection)),
     });
     const asset = `/research/pages/${lang}/${doc.slug}.html`;
     writePage(path.join(root, "public", asset), html);
@@ -345,10 +349,10 @@ function hub(lang) {
     ? `统计截至 ${stats.as_of}。金额是事发时的名义美元估值，未扣除冻结、追回或赔付，也不是审计后的净损失。目录更容易收录大额和披露充分的事件，不能当成全部攻击的普查，也不能用来计算发生率。其中一部分记录目前只有索引。防御矩阵里的建设项是待验证的建议，不代表已经完成生产验收。`
     : `Figures are as of ${stats.as_of}. Amounts are nominal US dollars at the time of the incident. They are not reduced by freezes, recoveries, or reimbursement, and they are not an audited net loss. The registry is easier to fill with large, well-disclosed events. It is not a census and it does not support an incident rate. Some records are index-only. Defense items are proposals to validate, not evidence that a production control already passed.`}</p>
 <h2>${zh ? "十年攻防复盘" : "Ten-year review"}</h2>
-<p>${zh ? "中文和英文都有。" : "Chinese and English."}</p>
+<p>${zh ? `中文和英文都有。署名 ${REVIEW_BYLINE}。` : `Chinese and English. ${REVIEW_BYLINE}.`}</p>
 <div class="cards">${cards(review)}</div>
 <h2>${zh ? "安全架构指南" : "Architecture guide"}</h2>
-<p>${zh ? "总导读和七篇专题。这一套目前只有中文。" : "Overview and seven chapters. This collection is in Chinese only."}</p>
+<p>${zh ? `总导读和七篇专题。这一套目前只有中文。署名 ${GUIDE_BYLINE}。` : `Overview and seven chapters. This collection is in Chinese only. ${GUIDE_BYLINE}.`}</p>
 <div class="cards">${cards(guide)}</div>
 <h2>${zh ? "数据" : "Data"}</h2>
 <ul>${downloads}</ul>`;
@@ -371,7 +375,7 @@ function hub(lang) {
     { name: zh ? "首页" : "Home", item: zh ? "https://xeye.io/" : "https://xeye.io/?lang=en" },
     { name: zh ? "研究" : "Research", item: zh ? "https://xeye.io/research" : "https://xeye.io/research?lang=en" },
   ];
-  const jsonLd = articleJson(title, description, "/research", lang, crumbs);
+  const jsonLd = articleJson(title, description, "/research", lang, crumbs, authorEntities("review"));
   jsonLd["@graph"].splice(1, 0, dataset);
   jsonLd["@graph"][0]["@type"] = "Article";
   return shell({
@@ -382,6 +386,7 @@ function hub(lang) {
     hasEn: true,
     toc: [],
     wide: true,
+    byline: "Xeye Labs",
     body,
     related: "",
     prev: null,

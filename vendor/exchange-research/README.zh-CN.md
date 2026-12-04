@@ -71,6 +71,7 @@ python3 scripts/render_figures.py
 
 ## 勘误
 
-本系列由 Xeye Labs 发布。
+十年攻防复盘：Max Luo, Morgan Chen @ Xeye Labs。
+安全架构指南：Max Luo @ Xeye Labs。
 
-勘误请发到 [X](https://x.com/cybermaxluo)，或在 [GitHub issues](https://github.com/cybermaxluo/crypto-exchange-security-research/issues) 提交。请附事件 ID、原文位置、来源 URL，以及该来源支持的修改。已确认事实、调查判断和建议的验证场景要分开写。第三方来源仍归原发布者。
+勘误请在 [GitHub issues](https://github.com/cybermaxluo/crypto-exchange-security-research/issues) 提交。请附事件 ID、原文位置、来源 URL，以及该来源支持的修改。已确认事实、调查判断和建议的验证场景要分开写。第三方来源仍归原发布者。

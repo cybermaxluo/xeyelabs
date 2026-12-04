@@ -1,8 +1,8 @@
 # Xeye Labs
 
-> Xeye Labs (https://xeye.io) publishes free, read-only Web3 security self-check tools. Nothing on this site connects a wallet or asks for a seed phrase or a private key.
+> Xeye Labs (https://xeye.io) is a Web3 security research team. It publishes public research and free, read-only self-check tools. Nothing on this site connects a wallet or asks for a seed phrase or a private key.
 
-Xeye Labs is the hub. Four tools are live: Xeye Key, token approval risk, address poisoning and phishing detection, and a contract risk quick-scan. The exchange security research is published at https://xeye.io/research. zh-CN is the default. English is a `?lang=en` URL where a translation exists. Two other research titles on the homepage are not published articles.
+Xeye Labs is a Web3 security research team. Four tools are live: Xeye Key, token approval risk, address poisoning and phishing detection, and a contract risk quick-scan. The exchange security research is published at https://xeye.io/research. zh-CN is the default. English is a `?lang=en` URL where a translation exists. Two other research titles on the homepage are not published articles.
 
 ## Tools
 

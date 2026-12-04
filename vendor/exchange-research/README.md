@@ -71,6 +71,7 @@ Chinese illustrations retain the source article's figures. Both language edition
 
 ## Corrections
 
-Published by Xeye Labs.
+Ten-year review: Max Luo, Morgan Chen @ Xeye Labs.
+Architecture guide: Max Luo @ Xeye Labs.
 
-Send a correction on [X](https://x.com/cybermaxluo) or open a [GitHub issue](https://github.com/cybermaxluo/crypto-exchange-security-research/issues). Include the case ID, the passage, the source URL, and the change that source supports. Keep confirmed facts, investigative assessments, and proposed validation scenarios distinct. Third-party sources remain the work of their publishers.
+Open a [GitHub issue](https://github.com/cybermaxluo/crypto-exchange-security-research/issues) for a correction. Include the case ID, the passage, the source URL, and the change that source supports. Keep confirmed facts, investigative assessments, and proposed validation scenarios distinct. Third-party sources remain the work of their publishers.

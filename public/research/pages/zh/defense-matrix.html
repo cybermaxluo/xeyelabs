@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#070a09" />
   <title>从资损案例看交易所防御 — Xeye Labs</title>
-  <meta name="description" content="本矩阵以近十年加密交易所公开披露的真实资损安全事件为主要依据，从攻击者取得权限、绕过防御到转走资产的过程，推导交易所的防御建设与验收要求，并结合成功阻断及相关技术案例补充验证场景。六条攻击路径对应18项建设工作，逐项列出业务团队与安全团队的责任、协作方式和验收证据。建设项围绕资金业务、人员权限、技术防护和响应恢复组织；应用安全、GRC、红队等专业职能参与相应" />
+  <meta name="description" content="Coinbase 2023的MFA阻断了直接登录，后续社工还需要人员响应；Binance VIA的外提被拦，但部分受害成交无法撤回。验证结果分别记录入侵是否继续、资金是否转出，以及客户权益是否已经受损。 每条资金路径先记录以下内容。仅对本方已开展的业务填写；未开展的质押、借贷等标为不适用。 业务和技术团队负责本方系统的控制实现与持续运行，安全团队参与风险分析" />
   <link rel="canonical" href="https://xeye.io/research/defense-matrix" />
   <link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research/defense-matrix" />
   <link rel="alternate" hreflang="en" href="https://xeye.io/research/defense-matrix?lang=en" />
@@ -13,7 +13,7 @@
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Xeye Labs" />
   <meta property="og:title" content="从资损案例看交易所防御" />
-  <meta property="og:description" content="本矩阵以近十年加密交易所公开披露的真实资损安全事件为主要依据，从攻击者取得权限、绕过防御到转走资产的过程，推导交易所的防御建设与验收要求，并结合成功阻断及相关技术案例补充验证场景。六条攻击路径对应18项建设工作，逐项列出业务团队与安全团队的责任、协作方式和验收证据。建设项围绕资金业务、人员权限、技术防护和响应恢复组织；应用安全、GRC、红队等专业职能参与相应" />
+  <meta property="og:description" content="Coinbase 2023的MFA阻断了直接登录，后续社工还需要人员响应；Binance VIA的外提被拦，但部分受害成交无法撤回。验证结果分别记录入侵是否继续、资金是否转出，以及客户权益是否已经受损。 每条资金路径先记录以下内容。仅对本方已开展的业务填写；未开展的质押、借贷等标为不适用。 业务和技术团队负责本方系统的控制实现与持续运行，安全团队参与风险分析" />
   <meta property="og:url" content="https://xeye.io/research/defense-matrix" />
   <meta property="og:image" content="https://xeye.io/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -22,7 +22,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/tools.css" />
   <link rel="stylesheet" href="/research.css" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"从资损案例看交易所防御","description":"本矩阵以近十年加密交易所公开披露的真实资损安全事件为主要依据，从攻击者取得权限、绕过防御到转走资产的过程，推导交易所的防御建设与验收要求，并结合成功阻断及相关技术案例补充验证场景。六条攻击路径对应18项建设工作，逐项列出业务团队与安全团队的责任、协作方式和验收证据。建设项围绕资金业务、人员权限、技术防护和响应恢复组织；应用安全、GRC、红队等专业职能参与相应","url":"https://xeye.io/research/defense-matrix","inLanguage":"zh-CN","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"},"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xeye.io/"},{"@type":"ListItem","position":2,"name":"研究","item":"https://xeye.io/research"},{"@type":"ListItem","position":3,"name":"从资损案例看交易所防御","item":"https://xeye.io/research/defense-matrix"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"从资损案例看交易所防御","description":"Coinbase 2023的MFA阻断了直接登录，后续社工还需要人员响应；Binance VIA的外提被拦，但部分受害成交无法撤回。验证结果分别记录入侵是否继续、资金是否转出，以及客户权益是否已经受损。 每条资金路径先记录以下内容。仅对本方已开展的业务填写；未开展的质押、借贷等标为不适用。 业务和技术团队负责本方系统的控制实现与持续运行，安全团队参与风险分析","url":"https://xeye.io/research/defense-matrix","inLanguage":"zh-CN","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":[{"@type":"Person","name":"Max Luo","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"Person","name":"Morgan Chen","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}}],"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xeye.io/"},{"@type":"ListItem","position":2,"name":"研究","item":"https://xeye.io/research"},{"@type":"ListItem","position":3,"name":"从资损案例看交易所防御","item":"https://xeye.io/research/defense-matrix"}]}]}</script>
   <script>(function(){try{var url=new URL(location.href);if(!url.searchParams.get("lang")&&localStorage.getItem("lang")==="en"){url.searchParams.set("lang","en");location.replace(url.toString());}}catch(e){}})();</script>
 </head>
 <body>
@@ -34,7 +34,7 @@
   <nav class="toolnav" aria-label="工具"><div class="wrap toolnav-inner"><a href="/">首页</a><a href="/key">Key</a><a href="/approve">授权</a><a href="/poison">投毒</a><a href="/contract">合约</a><a href="/research" aria-current="page">研究</a></div></nav>
   <main class="wrap article">
     <p class="crumbs"><a href="/">首页</a> / <a href="/research">研究</a> / <a href="/research/defense-matrix">从资损案例看交易所防御</a></p>
-    <p class="byline">Xeye Labs</p>
+    <p class="byline">Max Luo, Morgan Chen @ Xeye Labs</p>
     <div class="doc"><nav class="toc" aria-label="目录"><p>目录</p><ol><li class="d2"><a href="#一攻击路径与检查缺口">一、攻击路径与检查缺口</a></li><li class="d2"><a href="#二资金业务与责任分工">二、资金业务与责任分工</a></li><li class="d3"><a href="#21-安全团队的专业职能">2.1 安全团队的专业职能</a></li><li class="d3"><a href="#22-设计开发与风险例外的交接">2.2 设计、开发与风险例外的交接</a></li><li class="d3"><a href="#23-事件触发与部门交接">2.3 事件触发与部门交接</a></li><li class="d2"><a href="#三建设项与验收证据">三、建设项与验收证据</a></li><li class="d3"><a href="#31-业务人员与基础设施">3.1 业务、人员与基础设施</a></li><li class="d3"><a href="#32-客户交易与资金控制">3.2 客户、交易与资金控制</a></li><li class="d3"><a href="#33-运营协作与持续验证">3.3 运营、协作与持续验证</a></li><li class="d2"><a href="#四联合验证场景">四、联合验证场景</a></li><li class="d2"><a href="#五建设顺序与效果评价">五、建设顺序与效果评价</a></li><li class="d2"><a href="#参考依据">参考依据</a></li></ol></nav><article class="prose"><h1 id="从资损案例看交易所防御">从资损案例看交易所防御</h1>
 <p><a href="/research">仓库首页</a> · <a href="/research/defense-matrix?lang=en">English</a> | <strong>简体中文</strong></p>
 <p><a href="/research/investigation">调查正文</a> · <a href="/research/attack-paths">六类攻击路径</a> · <strong>防御矩阵</strong> · <a href="/research/case-catalogue">案例目录</a> · <a href="/research/methodology">统计方法</a></p>
@@ -586,7 +586,7 @@
 </article></div>
     
     <nav class="pager"><a href="/research/attack-paths">上一篇</a><a href="/research/case-catalogue">下一篇</a></nav>
-    <p class="errata">Xeye Labs 发布。勘误请发到 <a href="https://x.com/cybermaxluo">X</a> 或 <a href="https://github.com/cybermaxluo/crypto-exchange-security-research/issues">GitHub issues</a>。第三方来源仍归原发布者。</p>
+    <p class="errata">勘误请发到 <a href="https://github.com/cybermaxluo/crypto-exchange-security-research/issues">GitHub issues</a>。第三方来源仍归原发布者。</p>
   </main>
 </body>
 </html>

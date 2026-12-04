@@ -2,9 +2,7 @@
 
 [中文首页](../../../README.zh-CN.md#阅读入口) · [系列目录](README.md#系列目录)
 
-> **Xeye Labs**
->
-> 本页由 Xeye Labs 发布。
+> **Max Luo @ Xeye Labs**
 
 ![客户身份与账户访问封面](assets/01-identity-and-account-access/cover.jpg)
 

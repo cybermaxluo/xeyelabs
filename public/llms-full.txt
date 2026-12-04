@@ -2,7 +2,7 @@
 
 Canonical page: https://xeye.io/
 English page: https://xeye.io/?lang=en
-Organization: Xeye Labs (Xeye), https://xeye.io
+Organization: Xeye Labs (Xeye), a Web3 security research team, https://xeye.io
 X: https://x.com/cybermaxluo
 Languages: zh-CN (default) and English, each with its own URL.
 
@@ -10,7 +10,7 @@ This file describes the hub. The chain-by-chain rules for the live scanner are i
 
 ## What the hub is
 
-Xeye Labs publishes free, read-only Web3 security self-check tools. A check does not connect a wallet, does not ask for a seed phrase or a private key, and does not broadcast a transaction. The old blog that used to live on xeye.io is gone. Those URLs return HTTP 410.
+Xeye Labs is a Web3 security research team. It publishes public research and free, read-only self-check tools. A check does not connect a wallet, does not ask for a seed phrase or a private key, and does not broadcast a transaction. The old blog that used to live on xeye.io is gone. Those URLs return HTTP 410.
 
 ## Live tools
 
@@ -42,7 +42,9 @@ Public RPCs supply bytecode, the EIP-1967 implementation, admin, and beacon slot
 
 Canonical hub: https://xeye.io/research
 English hub: https://xeye.io/research?lang=en
-Publisher: Xeye Labs. The pages do not carry a personal byline.
+Publisher: Xeye Labs, a Web3 security research team.
+Ten-year review byline: Max Luo, Morgan Chen @ Xeye Labs.
+Architecture guide byline: Max Luo @ Xeye Labs.
 
 The hub publishes two collections. The architecture guide (overview and chapters 01–07) is Chinese only. The ten-year review has Chinese and English: the investigation, six attack paths, an 18-item defense matrix, the case catalogue, and the methodology.
 
@@ -70,7 +72,7 @@ Updates, when they exist, are posted at https://x.com/cybermaxluo.
 
 ## Who
 
-Xeye Labs. The work is done by security practitioners with 13 years in offensive security, including OSCE3 and OSCP. Hardware-wallet links on the site are affiliate links. A purchase can earn a commission and does not change a scan result.
+Xeye Labs is a Web3 security research team. The work is done by security practitioners with 13 years in offensive security, including OSCE3 and OSCP. Hardware-wallet links on the site are affiliate links. A purchase can earn a commission and does not change a scan result.
 
 ## Crawlers
 

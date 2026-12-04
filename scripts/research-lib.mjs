@@ -104,14 +104,30 @@ const DATA_FILES = [
   "data/sources.json",
 ];
 
-export const ALLOWED_URLS = [
-  "https://x.com/cybermaxluo",
-  "https://github.com/cybermaxluo/crypto-exchange-security-research/issues",
-  "https://github.com/cybermaxluo/crypto-exchange-security-research",
-  "@cybermaxluo",
-];
+export const REVIEW_BYLINE = "Max Luo, Morgan Chen @ Xeye Labs";
+export const GUIDE_BYLINE = "Max Luo @ Xeye Labs";
+const ISSUES = "https://github.com/cybermaxluo/crypto-exchange-security-research/issues";
 
-export const FORBIDDEN_NAMES = ["Max Luo", "Morgan Chen", "罗棋琛", "Qichen Luo", "Qichen", "Extrader-home"];
+export const FORBIDDEN_NAMES = ["罗棋琛", "Qichen Luo", "Qichen"];
+
+export function bylineFor(collection) {
+  return collection === "guide" ? GUIDE_BYLINE : REVIEW_BYLINE;
+}
+
+export function authorEntities(collection) {
+  const person = (name) => ({
+    "@type": "Person",
+    name,
+    affiliation: {
+      "@type": "Organization",
+      "@id": "https://xeye.io/#organization",
+      name: "Xeye Labs",
+      url: "https://xeye.io/",
+    },
+  });
+  const names = collection === "guide" ? ["Max Luo"] : ["Max Luo", "Morgan Chen"];
+  return names.map(person);
+}
 
 export function pageUrl(slug, lang = "zh") {
   const base = slug ? `/research/${slug}` : "/research";
@@ -145,39 +161,40 @@ export function rewriteHref(href, fromFile) {
   return `${mapped}${hash}`;
 }
 
-export function scrubMarkdown(text) {
-  let out = text.replace(/\*\*作者：\*\*\n\n[\s\S]*?(?=\n> )/, "**发布：** Xeye Labs\n\n");
-  out = out.replace(/\*\*Authors\*\*\n\n[\s\S]*?(?=\n> )/, "**Published by** Xeye Labs\n\n");
-  out = out.replace(/^> \*\*作者简介\*\*\n(?:>.*\n)*/gm, "> **Xeye Labs**\n>\n> 本页由 Xeye Labs 发布。\n");
-  out = out.replace(
-    "结合过去几年的研究与实践，我以近十年的真实攻击案例为参考",
-    "结合过去几年的研究与实践，Xeye Labs 以近十年的真实攻击案例为参考"
-  );
+export function scrubMarkdown(text, kind = "review") {
+  const byline = kind === "guide" ? GUIDE_BYLINE : REVIEW_BYLINE;
+  let out = text.replace(/\*\*作者：\*\*\n\n[\s\S]*?(?=\n> )/, `**作者：** ${byline}\n\n`);
+  out = out.replace(/\*\*Authors\*\*\n\n[\s\S]*?(?=\n> )/, `**Authors:** ${byline}\n\n`);
+  out = out.replace(/^> \*\*作者简介\*\*\n(?:>.*\n)*/gm, `> **${GUIDE_BYLINE}**\n`);
+  if (kind === "guide") {
+    out = out.replace(
+      "结合过去几年的研究与实践，我以近十年的真实攻击案例为参考",
+      "结合过去几年的研究与实践，Max Luo 以近十年的真实攻击案例为参考"
+    );
+  }
   out = out.replace(/## 作者与勘误[\s\S]*$/, [
     "## 勘误",
     "",
-    "本系列由 Xeye Labs 发布。",
+    `十年攻防复盘：${REVIEW_BYLINE}。`,
+    `安全架构指南：${GUIDE_BYLINE}。`,
     "",
-    "勘误请发到 [X](https://x.com/cybermaxluo)，或在 [GitHub issues](https://github.com/cybermaxluo/crypto-exchange-security-research/issues) 提交。请附事件 ID、原文位置、来源 URL，以及该来源支持的修改。已确认事实、调查判断和建议的验证场景要分开写。第三方来源仍归原发布者。",
+    `勘误请在 [GitHub issues](${ISSUES}) 提交。请附事件 ID、原文位置、来源 URL，以及该来源支持的修改。已确认事实、调查判断和建议的验证场景要分开写。第三方来源仍归原发布者。`,
     "",
   ].join("\n"));
   out = out.replace(/## Authors and corrections[\s\S]*$/, [
     "## Corrections",
     "",
-    "Published by Xeye Labs.",
+    `Ten-year review: ${REVIEW_BYLINE}.`,
+    `Architecture guide: ${GUIDE_BYLINE}.`,
     "",
-    "Send a correction on [X](https://x.com/cybermaxluo) or open a [GitHub issue](https://github.com/cybermaxluo/crypto-exchange-security-research/issues). Include the case ID, the passage, the source URL, and the change that source supports. Keep confirmed facts, investigative assessments, and proposed validation scenarios distinct. Third-party sources remain the work of their publishers.",
+    `Open a [GitHub issue](${ISSUES}) for a correction. Include the case ID, the passage, the source URL, and the change that source supports. Keep confirmed facts, investigative assessments, and proposed validation scenarios distinct. Third-party sources remain the work of their publishers.`,
     "",
   ].join("\n"));
   return out;
 }
 
 export function findForbidden(text) {
-  let stripped = text;
-  for (const url of ALLOWED_URLS) stripped = stripped.split(url).join("");
-  const hits = FORBIDDEN_NAMES.filter((name) => stripped.includes(name));
-  if (stripped.includes("cybermaxluo")) hits.push("cybermaxluo");
-  return hits;
+  return FORBIDDEN_NAMES.filter((name) => text.includes(name));
 }
 
 export function relatedTools(id, lang) {

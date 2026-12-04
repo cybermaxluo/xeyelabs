@@ -4,7 +4,7 @@
 
 **Research** · [Attack paths](attack-paths.md) · [Defense matrix](defense-matrix.md) · [Case catalogue](case-catalogue.md) · [Methodology](methodology.md)
 
-**Published by** Xeye Labs
+**Authors:** Max Luo, Morgan Chen @ Xeye Labs
 
 
 > A review of exchange security incidents over the past decade: how attackers entered systems, obtained control over funds, and exploited recurring weaknesses in exchange defenses.

@@ -29,7 +29,7 @@ git clone https://github.com/cybermaxluo/crypto-exchange-security-research /tmp/
 node scripts/build-research.mjs --from /tmp/research-src
 ```
 
-脚本会去掉个人署名，改成 Xeye Labs，并把 Markdown 转成 `public/research`。GitHub 仓库的 README 应加上指向 https://xeye.io/research 的链接；本仓库的构建不会改那个 GitHub 仓库。
+脚本把十年攻防复盘的署名写成 Max Luo, Morgan Chen @ Xeye Labs，把架构指南的署名写成 Max Luo @ Xeye Labs，去掉法律姓名，并把 Markdown 转成 `public/research`。GitHub 仓库的 README 应加上指向 https://xeye.io/research 的链接；本仓库的构建不会改那个 GitHub 仓库。
 
 ## 本地开发
 

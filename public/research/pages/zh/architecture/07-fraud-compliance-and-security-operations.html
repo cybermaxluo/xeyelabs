@@ -21,7 +21,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/tools.css" />
   <link rel="stylesheet" href="/research.css" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"交易所安全架构07｜反欺诈、合规与安全运营","description":"交易所每天的登录、充值、交易和提款绝大多数来自客户本人，其余由冒名登录者、诈骗者、洗钱者或入侵生产系统的攻击者发起。安全运营、反欺诈与合规团队要从中识别账户接管后的提款、客户受骗发起的付款、涉及制裁对象或非法来源的转账，以及员工账号被盗后的后台操作。保护目标有三个：高风险提款在生成签名请求前被暂缓，法律要求的筛查、信息传递和报告按时完成，正常客户不因错误或过","url":"https://xeye.io/research/architecture/07-fraud-compliance-and-security-operations","inLanguage":"zh-CN","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"},"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xeye.io/"},{"@type":"ListItem","position":2,"name":"研究","item":"https://xeye.io/research"},{"@type":"ListItem","position":3,"name":"安全架构指南","item":"https://xeye.io/research/architecture"},{"@type":"ListItem","position":4,"name":"交易所安全架构07｜反欺诈、合规与安全运营","item":"https://xeye.io/research/architecture/07-fraud-compliance-and-security-operations"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"交易所安全架构07｜反欺诈、合规与安全运营","description":"交易所每天的登录、充值、交易和提款绝大多数来自客户本人，其余由冒名登录者、诈骗者、洗钱者或入侵生产系统的攻击者发起。安全运营、反欺诈与合规团队要从中识别账户接管后的提款、客户受骗发起的付款、涉及制裁对象或非法来源的转账，以及员工账号被盗后的后台操作。保护目标有三个：高风险提款在生成签名请求前被暂缓，法律要求的筛查、信息传递和报告按时完成，正常客户不因错误或过","url":"https://xeye.io/research/architecture/07-fraud-compliance-and-security-operations","inLanguage":"zh-CN","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":[{"@type":"Person","name":"Max Luo","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}}],"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xeye.io/"},{"@type":"ListItem","position":2,"name":"研究","item":"https://xeye.io/research"},{"@type":"ListItem","position":3,"name":"安全架构指南","item":"https://xeye.io/research/architecture"},{"@type":"ListItem","position":4,"name":"交易所安全架构07｜反欺诈、合规与安全运营","item":"https://xeye.io/research/architecture/07-fraud-compliance-and-security-operations"}]}]}</script>
   
 </head>
 <body>
@@ -33,12 +33,11 @@
   <nav class="toolnav" aria-label="工具"><div class="wrap toolnav-inner"><a href="/">首页</a><a href="/key">Key</a><a href="/approve">授权</a><a href="/poison">投毒</a><a href="/contract">合约</a><a href="/research" aria-current="page">研究</a></div></nav>
   <main class="wrap article">
     <p class="crumbs"><a href="/">首页</a> / <a href="/research">研究</a> / <a href="/research/architecture">安全架构指南</a> / <a href="/research/architecture/07-fraud-compliance-and-security-operations">交易所安全架构07｜反欺诈、合规与安全运营</a></p>
-    <p class="byline">Xeye Labs</p>
+    <p class="byline">Max Luo @ Xeye Labs</p>
     <div class="doc"><nav class="toc" aria-label="目录"><p>目录</p><ol><li class="d2"><a href="#1-业务场景与保护目标">1　业务场景与保护目标</a></li><li class="d3"><a href="#11-安全运营反欺诈与合规的组成">1.1　安全运营、反欺诈与合规的组成</a></li><li class="d3"><a href="#12-事件到处置的流程">1.2　事件到处置的流程</a></li><li class="d3"><a href="#13-主要风险与损害">1.3　主要风险与损害</a></li><li class="d3"><a href="#14-典型攻击路径">1.4　典型攻击路径</a></li><li class="d2"><a href="#2-安全架构与设计取舍">2　安全架构与设计取舍</a></li><li class="d3"><a href="#21-反欺诈合规与安全运营总体架构">2.1　反欺诈、合规与安全运营总体架构</a></li><li class="d3"><a href="#22-事件数据质量与业务关联">2.2　事件数据质量与业务关联</a></li><li class="d3"><a href="#23-账户接管检测与付款前核验">2.3　账户接管检测与付款前核验</a></li><li class="d3"><a href="#24-授权推送支付诈骗干预">2.4　授权推送支付诈骗干预</a></li><li class="d3"><a href="#25-制裁筛查链上分析与旅行规则">2.5　制裁筛查、链上分析与旅行规则</a></li><li class="d3"><a href="#26-限制管理与自动化响应权限">2.6　限制管理与自动化响应权限</a></li><li class="d3"><a href="#27-安全事件检测与业务联动">2.7　安全事件检测与业务联动</a></li><li class="d2"><a href="#3-关键控制与工程实现">3　关键控制与工程实现</a></li><li class="d3"><a href="#31-事件契约与去重">3.1　事件契约与去重</a></li><li class="d3"><a href="#32-迟到事件与付款前在线核验">3.2　迟到事件与付款前在线核验</a></li><li class="d3"><a href="#33-检测规则实现">3.3　检测规则实现</a></li><li class="d3"><a href="#34-限制命令与状态版本">3.4　限制命令与状态版本</a></li><li class="d3"><a href="#35-筛查与旅行规则数据">3.5　筛查与旅行规则数据</a></li><li class="d3"><a href="#36-安全告警接入与响应剧本">3.6　安全告警接入与响应剧本</a></li><li class="d3"><a href="#37-防线测试">3.7　防线测试</a></li><li class="d2"><a href="#4-持续运营与治理">4　持续运营与治理</a></li><li class="d3"><a href="#41-限制与资金占用对账">4.1　限制与资金占用对账</a></li><li class="d3"><a href="#42-检测效果评估与规则发布">4.2　检测效果评估与规则发布</a></li><li class="d3"><a href="#43-检测缺口与规则漏洞管理">4.3　检测缺口与规则漏洞管理</a></li><li class="d3"><a href="#44-安全事件处置与分范围恢复">4.4　安全事件处置与分范围恢复</a></li><li class="d3"><a href="#45-客户告知与申诉">4.5　客户告知与申诉</a></li><li class="d3"><a href="#46-制度职责分离与人员管理">4.6　制度、职责分离与人员管理</a></li><li class="d3"><a href="#47-监管要求对照">4.7　监管要求对照</a></li><li class="d3"><a href="#48-认证审计与供应商评估">4.8　认证审计与供应商评估</a></li><li class="d3"><a href="#引用来源">引用来源</a></li></ol></nav><article class="prose"><h1 id="交易所安全架构07反欺诈合规与安全运营">交易所安全架构07｜反欺诈、合规与安全运营</h1>
 <p><a href="/research#阅读入口">中文首页</a> · <a href="/research/architecture#系列目录">系列目录</a></p>
 <blockquote>
-<p><strong>Xeye Labs</strong></p>
-<p>本页由 Xeye Labs 发布。</p>
+<p><strong>Max Luo @ Xeye Labs</strong></p>
 </blockquote>
 <p><img src="/research/media/architecture/07-fraud-compliance-and-security-operations/cover.jpg" alt="反欺诈、合规与安全运营封面" loading="lazy" decoding="async"></p>
 <h2 id="1-业务场景与保护目标">1　业务场景与保护目标</h2>
@@ -318,7 +317,7 @@ WHERE p.address IS NULL;
 </article></div>
     
     <nav class="pager"><a href="/research/architecture/06-production-infrastructure-and-data">上一篇</a><span></span></nav>
-    <p class="errata">Xeye Labs 发布。勘误请发到 <a href="https://x.com/cybermaxluo">X</a> 或 <a href="https://github.com/cybermaxluo/crypto-exchange-security-research/issues">GitHub issues</a>。第三方来源仍归原发布者。</p>
+    <p class="errata">勘误请发到 <a href="https://github.com/cybermaxluo/crypto-exchange-security-research/issues">GitHub issues</a>。第三方来源仍归原发布者。</p>
   </main>
 </body>
 </html>

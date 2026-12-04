@@ -21,7 +21,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/tools.css" />
   <link rel="stylesheet" href="/research.css" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"中心化交易所安全架构指南","description":"过去十年，加密货币交易所遭遇的攻击遍及客户账户、场内市场和资产托管系统。攻击者利用钓鱼和账户找回漏洞接管账户，盗用交易 API 转移场内权益，或操纵价格影响抵押品估值。上币计划外泄可能被用于提前交易，双花、失真的 RPC 数据和伪造的跨链消息则可能导致平台误判资产到账情况或兑付能力。TraderTraitor 等定向攻击还会经由员工终端或供应商侵入生产系统，","url":"https://xeye.io/research/architecture","inLanguage":"zh-CN","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"},"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xeye.io/"},{"@type":"ListItem","position":2,"name":"研究","item":"https://xeye.io/research"},{"@type":"ListItem","position":3,"name":"中心化交易所安全架构指南","item":"https://xeye.io/research/architecture"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"中心化交易所安全架构指南","description":"过去十年，加密货币交易所遭遇的攻击遍及客户账户、场内市场和资产托管系统。攻击者利用钓鱼和账户找回漏洞接管账户，盗用交易 API 转移场内权益，或操纵价格影响抵押品估值。上币计划外泄可能被用于提前交易，双花、失真的 RPC 数据和伪造的跨链消息则可能导致平台误判资产到账情况或兑付能力。TraderTraitor 等定向攻击还会经由员工终端或供应商侵入生产系统，","url":"https://xeye.io/research/architecture","inLanguage":"zh-CN","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":[{"@type":"Person","name":"Max Luo","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}}],"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xeye.io/"},{"@type":"ListItem","position":2,"name":"研究","item":"https://xeye.io/research"},{"@type":"ListItem","position":3,"name":"中心化交易所安全架构指南","item":"https://xeye.io/research/architecture"}]}]}</script>
   
 </head>
 <body>
@@ -33,17 +33,16 @@
   <nav class="toolnav" aria-label="工具"><div class="wrap toolnav-inner"><a href="/">首页</a><a href="/key">Key</a><a href="/approve">授权</a><a href="/poison">投毒</a><a href="/contract">合约</a><a href="/research" aria-current="page">研究</a></div></nav>
   <main class="wrap article">
     <p class="crumbs"><a href="/">首页</a> / <a href="/research">研究</a> / <a href="/research/architecture">中心化交易所安全架构指南</a></p>
-    <p class="byline">Xeye Labs</p>
+    <p class="byline">Max Luo @ Xeye Labs</p>
     <div class="doc"><nav class="toc" aria-label="目录"><p>目录</p><ol><li class="d2"><a href="#系列目录">系列目录</a></li><li class="d3"><a href="#1-客户身份账户与访问">1. 客户身份、账户与访问</a></li><li class="d3"><a href="#2-资产与市场准入">2. 资产与市场准入</a></li><li class="d3"><a href="#3-交易结算与信用">3. 交易、结算与信用</a></li><li class="d3"><a href="#4-钱包财资与支付渠道">4. 钱包、财资与支付渠道</a></li><li class="d3"><a href="#5-生产基础设施与数据安全">5. 生产基础设施与数据安全</a></li><li class="d3"><a href="#6-反欺诈合规与安全运营">6. 反欺诈、合规与安全运营</a></li></ol></nav><article class="prose"><h1 id="中心化交易所安全架构指南">中心化交易所安全架构指南</h1>
 <p><a href="/research#阅读入口">中文首页</a> · <a href="/research?lang=en#reading-guide">English home</a> · <a href="#系列目录">系列目录</a> · <a href="/research/investigation">十年攻防复盘</a></p>
 <blockquote>
-<p><strong>Xeye Labs</strong></p>
-<p>本页由 Xeye Labs 发布。</p>
+<p><strong>Max Luo @ Xeye Labs</strong></p>
 </blockquote>
 <p><img src="/research/media/architecture/guide/cover.jpg" alt="中心化交易所安全架构指南封面" loading="lazy" decoding="async"></p>
 <p>过去十年，加密货币交易所遭遇的攻击遍及客户账户、场内市场和资产托管系统。攻击者利用钓鱼和账户找回漏洞接管账户，盗用交易 API 转移场内权益，或操纵价格影响抵押品估值。上币计划外泄可能被用于提前交易，双花、失真的 RPC 数据和伪造的跨链消息则可能导致平台误判资产到账情况或兑付能力。TraderTraitor 等定向攻击还会经由员工终端或供应商侵入生产系统，进而威胁签名服务与资产控制权。拒绝服务攻击可能阻断撤单，泄露的客服资料也可能被用于冒充平台、诱骗付款。</p>
 <p>这些风险往往跨越多个业务与技术系统，不能仅靠加固单个系统来应对。中心化交易所的安全架构，需要围绕客户身份、市场运行和资产流转，明确系统之间的信任关系与权限边界，并以生产基础设施和数据安全为基础，将风险预防、监测与处置贯穿业务全流程。其目标不仅是防止入侵，也是在局部失陷时限制风险扩散，保护客户资产与市场秩序，并在可信依据下恢复业务。</p>
-<p>结合过去几年的研究与实践，Xeye Labs 以近十年的真实攻击案例为参考，借鉴业内的安全架构理念与方法，整理形成本系列指南，尝试从业务风险出发，系统梳理中心化交易所的安全架构。</p>
+<p>结合过去几年的研究与实践，Max Luo 以近十年的真实攻击案例为参考，借鉴业内的安全架构理念与方法，整理形成本系列指南，尝试从业务风险出发，系统梳理中心化交易所的安全架构。</p>
 <p><img src="/research/media/architecture/guide/01.png" alt="中心化交易所安全总体架构" loading="lazy" decoding="async"></p>
 <h2 id="系列目录">系列目录</h2>
 <p>本系列围绕以下六个主题展开，各主题均从业务需求、架构逻辑、工程技术和运营服务四个层次，讨论保护目标、架构设计、控制实现与持续运营。</p>
@@ -68,7 +67,7 @@
 </article></div>
     
     <nav class="pager"><span></span><a href="/research/architecture/01-identity-and-account-access">下一篇</a></nav>
-    <p class="errata">Xeye Labs 发布。勘误请发到 <a href="https://x.com/cybermaxluo">X</a> 或 <a href="https://github.com/cybermaxluo/crypto-exchange-security-research/issues">GitHub issues</a>。第三方来源仍归原发布者。</p>
+    <p class="errata">勘误请发到 <a href="https://github.com/cybermaxluo/crypto-exchange-security-research/issues">GitHub issues</a>。第三方来源仍归原发布者。</p>
   </main>
 </body>
 </html>
