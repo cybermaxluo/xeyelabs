@@ -158,7 +158,7 @@
       styles.push(ensureStyle("/research.css"));
     }
     if (tool === "approve" || tool === "poison" || tool === "contract" || tool === "lookup" || tool === "migrate" || tool === "intel") styles.push(ensureStyle("/tools.css"));
-    if (tool === "key") styles.push(ensureStyle("/key/styles.css?v=mark14"));
+    if (tool === "key") styles.push(ensureStyle("/key/styles.css?v=mark15"));
     await Promise.all(styles);
     if (tool === "key") {
       if (swapped || !window.__xeyeKeySeen) {
@@ -179,7 +179,78 @@
       window.xeyeBootScan?.();
     }
     applyStyles(tool);
+    hydrateBulletin();
     document.documentElement.dataset.shellReady = location.pathname + location.search;
+  }
+
+  function escBulletin(value) {
+    return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function bi(zh, en) {
+    return `<span class="zh">${escBulletin(zh)}</span><span class="en">${escBulletin(en)}</span>`;
+  }
+
+  function chainTag(item) {
+    const words = ["ethereum", "eth", "以太坊", "bsc", "bnb", "polygon", "matic", "arbitrum", "base", "optimism", "bitcoin", "btc", "比特币", "solana", "sol"];
+    const values = [...(item.affected || []), item.chain || ""];
+    for (const value of values) {
+      const text = String(value || "").trim();
+      if (!text) continue;
+      const parts = text.toLowerCase().split(/[^a-z0-9\u4e00-\u9fff]+/);
+      if (words.some((word) => parts.includes(word))) return text;
+    }
+    return "";
+  }
+
+  function applyDismiss() {
+    const strip = document.getElementById("intel-strip");
+    if (!strip || !strip.dataset.id) return;
+    try {
+      if (localStorage.getItem("xeye-intel-dismiss") === strip.dataset.id) strip.hidden = true;
+    } catch { /* private mode */ }
+  }
+
+  function fillBulletin(items) {
+    const board = document.getElementById("intel-board");
+    if (!board) return;
+    const rows = items.slice(0, 6).map((item) => {
+      const tag = chainTag(item);
+      const tagHtml = tag ? `<span class="chain-tag">${escBulletin(tag)}</span>` : "";
+      const date = escBulletin(String(item.date || "").slice(0, 10));
+      return `<li><a href="/intel/${encodeURIComponent(item.id)}"><span class="dot ${escBulletin(item.severity)}" aria-hidden="true"></span><time datetime="${date}">${date.slice(5, 10)}</time><span class="intel-board-name">${bi(item.title_zh, item.title_en)}</span>${tagHtml}</a></li>`;
+    }).join("");
+    board.innerHTML = `<p id="intel-board-title" class="intel-board-title">${bi("情报公告栏", "Intel Board")}</p><ol class="intel-board-list">${rows}</ol><a class="intel-board-all" href="/intel">${bi("全部情报", "All intel")}</a>`;
+    const featured = items.find((item) => item.severity === "high") || items[0];
+    const strip = document.getElementById("intel-strip");
+    if (!strip || !featured) return;
+    const tag = chainTag(featured);
+    const tagHtml = tag ? `<span class="chain-tag">${escBulletin(tag)}</span>` : "";
+    const date = escBulletin(String(featured.date || "").slice(0, 10));
+    strip.dataset.id = featured.id;
+    strip.removeAttribute("hidden");
+    strip.setAttribute("role", "region");
+    strip.setAttribute("aria-labelledby", "intel-strip-title");
+    strip.innerHTML = `<p id="intel-strip-title" class="visually-hidden">${bi("情报公告栏", "Intel Board")}</p><a class="intel-strip-link" href="/intel/${encodeURIComponent(featured.id)}"><span class="dot ${escBulletin(featured.severity)}" aria-hidden="true"></span><time datetime="${date}">${date.slice(5, 10)}</time><span class="intel-strip-title">${bi(featured.title_zh, featured.title_en)}</span>${tagHtml}</a><a class="intel-strip-all" href="/intel">${bi("全部情报", "All intel")}</a><button type="button" class="intel-strip-dismiss">${bi("关闭", "Dismiss")}</button>`;
+    applyDismiss();
+  }
+
+  function hydrateBulletin() {
+    const board = document.getElementById("intel-board");
+    if (!board) return;
+    if (board.querySelector(".intel-board-list")) {
+      applyDismiss();
+      return;
+    }
+    fetch("/api/alerts", { headers: { accept: "application/json" } })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        const items = data && Array.isArray(data.items) ? data.items : [];
+        if (!items.length) return;
+        if (board.querySelector(".intel-board-list")) return;
+        fillBulletin(items);
+      })
+      .catch(() => {});
   }
 
   async function load(url, push) {
@@ -212,6 +283,16 @@
 
   document.addEventListener("click", (event) => {
     if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const dismiss = event.target.closest(".intel-strip-dismiss");
+    if (dismiss) {
+      const strip = document.getElementById("intel-strip");
+      if (strip) {
+        event.preventDefault();
+        strip.hidden = true;
+        try { if (strip.dataset.id) localStorage.setItem("xeye-intel-dismiss", strip.dataset.id); } catch { /* private mode */ }
+      }
+      return;
+    }
     const link = event.target.closest("a");
     if (!link || link.target || link.origin !== location.origin) return;
     if (link.classList.contains("skip")) {

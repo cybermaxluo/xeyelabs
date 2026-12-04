@@ -20,7 +20,7 @@ import { migrateAddress, migratePage } from "./routes/migrate-html";
 import { resolveResearch } from "./routes/research";
 import { scanApprovals, scanContract, scanPoison } from "./tools/scan";
 import { authorized, deleteFeedItem, parsePost, readFeed, tickerItems, upsertFeed } from "./alerts";
-import { intelArticlePage, intelListPage, intelSitemap } from "./routes/intel-html";
+import { applyBulletin, intelArticlePage, intelListPage, intelSitemap } from "./routes/intel-html";
 
 type AddressVerdict =
   | { chain: "btc"; address: string; verdict: "EXPOSED_BY_DESIGN" | "EXPOSED_SPENT" | "PROTECTED_HASH_ONLY" | "NO_ACTIVITY"; confirmedBtc?: number }
@@ -378,7 +378,7 @@ app.get("/key/", (c) => {
   return c.redirect(url.toString(), 301);
 });
 
-app.on(["GET", "HEAD"], "/key", (c) => localizedHome(c.req.raw, (req) => c.env.ASSETS.fetch(req)));
+app.on(["GET", "HEAD"], "/key", (c) => localizedHome(c.req.raw, (req) => c.env.ASSETS.fetch(req), "/key/index.html", c.env?.ALERTS));
 
 app.on(["GET", "HEAD"], "/", (c) => brandHome(c.req.raw, (req) => c.env.ASSETS.fetch(req), c.env.ALERTS));
 
@@ -394,7 +394,7 @@ app.on(["GET", "HEAD"], "/intel", async (c) => {
   const page = Number(url.searchParams.get("page") || "1");
   const feed = await readFeed(c.env?.ALERTS);
   c.header("cache-control", "public, max-age=60");
-  return c.html(intelListPage(feed, lang, url.searchParams.get("severity") || "all", url.searchParams.get("chain") || "all", Number.isFinite(page) ? page : 1));
+  return c.html(applyBulletin(intelListPage(feed, lang, url.searchParams.get("severity") || "all", url.searchParams.get("chain") || "all", Number.isFinite(page) ? page : 1), feed));
 });
 
 app.on(["GET", "HEAD"], "/intel/:id", async (c) => {
@@ -412,7 +412,7 @@ app.on(["GET", "HEAD"], "/intel/:id", async (c) => {
     return c.html(statusDocument(404), 404);
   }
   c.header("cache-control", "public, max-age=60");
-  return c.html(intelArticlePage(item, lang, feed.updated_at));
+  return c.html(applyBulletin(intelArticlePage(item, lang, feed.updated_at), feed));
 });
 
 for (const id of TOOL_IDS) {
@@ -421,11 +421,12 @@ for (const id of TOOL_IDS) {
     url.pathname = `/${id}`;
     return c.redirect(url.toString(), 301);
   });
-  app.on(["GET", "HEAD"], `/${id}`, (c) => {
+  app.on(["GET", "HEAD"], `/${id}`, async (c) => {
     const url = new URL(c.req.url);
     const addr = (url.searchParams.get("addr") || url.searchParams.get("address") || "").trim();
     const chain = url.searchParams.get("chain") || "ethereum";
-    return c.html(toolPage(id, toolLang(url), addr, chain));
+    const lang = toolLang(url);
+    return c.html(applyBulletin(toolPage(id, lang, addr, chain), await readFeed(c.env?.ALERTS)));
   });
 }
 
@@ -456,7 +457,11 @@ async function researchResponse(c: Context<{ Bindings: Env }>) {
   if (resolved.file.endsWith(".json")) headers.set("content-type", "application/json; charset=utf-8");
   headers.set("x-robots-tag", "all");
   headers.set("cache-control", "public, max-age=300");
-  return new Response(c.req.method === "HEAD" ? null : asset.body, { status: asset.status, headers });
+  if (resolved.kind !== "page") {
+    return new Response(c.req.method === "HEAD" ? null : asset.body, { status: asset.status, headers });
+  }
+  const html = applyBulletin(await asset.text(), await readFeed(c.env?.ALERTS));
+  return new Response(c.req.method === "HEAD" ? null : html, { status: asset.status, headers });
 }
 
 app.get("/migrate/", (c) => {
@@ -465,14 +470,14 @@ app.get("/migrate/", (c) => {
   return c.redirect(url.toString(), 301);
 });
 
-app.on(["GET", "HEAD"], "/migrate", (c) => {
+app.on(["GET", "HEAD"], "/migrate", async (c) => {
   const url = new URL(c.req.url);
   const lang = url.searchParams.get("lang") === "en" ? "en" : "zh";
   const address = migrateAddress(url.searchParams.get("addr") || url.searchParams.get("address"));
-  return c.html(migratePage(lang, address));
+  return c.html(applyBulletin(migratePage(lang, address), await readFeed(c.env?.ALERTS)));
 });
 
-app.get("/lookup", (c) => {
+app.get("/lookup", async (c) => {
   const url = new URL(c.req.url);
   const lang = toolLang(url);
   const address = (url.searchParams.get("addr") || url.searchParams.get("address") || "").trim();
@@ -485,7 +490,7 @@ app.get("/lookup", (c) => {
     if (lang === "en") dest.searchParams.set("lang", "en");
     return c.redirect(dest.toString(), 302);
   }
-  return c.html(lookupPage(address, lang, chain));
+  return c.html(applyBulletin(lookupPage(address, lang, chain), await readFeed(c.env?.ALERTS)));
 });
 
 app.all("*", async (c) => {

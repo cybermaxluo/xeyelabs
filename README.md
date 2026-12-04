@@ -87,7 +87,7 @@ curl -sS -X POST https://xeye.io/api/admin/alerts \
   -d '{"items":[{"id":"example-note","date":"2026-12-04","title_zh":"示例标题","title_en":"Example title","source_handle":"xeye","url":"https://x.com/example/status/1","severity":"info","what_zh":"发生了什么。","what_en":"What happened.","who_zh":"谁会碰到。","who_en":"Who is affected.","action_zh":["打开 /approve 看授权。"],"action_en":["Open /approve and read the allowances."],"affected":["Ethereum"],"sources":["https://x.com/example/status/1"]}]}'
 ```
 
-删除：`curl -X DELETE https://xeye.io/api/admin/alerts/example-note -H "Authorization: Bearer REPLACE_WITH_TOKEN"`。同一 id 再 POST 会覆盖。列表最多留 200 条，首页滚动条只取最新 12 条。
+删除：`curl -X DELETE https://xeye.io/api/admin/alerts/example-note -H "Authorization: Bearer REPLACE_WITH_TOKEN"`。同一 id 再 POST 会覆盖。列表最多留 200 条。`GET /api/alerts` 返回最新 12 条。公告栏显示其中最新 6 条，窄屏那一条优先显示最新的高严重度记录。
 
 部署：
 ```bash

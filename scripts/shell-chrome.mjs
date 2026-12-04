@@ -59,9 +59,22 @@ export function shellTopHtml({ path, lang, addr = "", chain = "ethereum" }) {
 </header>`;
 }
 
+export function intelStripHtml() {
+  return `<div id="intel-strip" class="intel-strip" hidden></div>`;
+}
+
+export function intelBoardHtml() {
+  return `<aside id="intel-board" class="intel-board" aria-labelledby="intel-board-title">
+  <p id="intel-board-title" class="intel-board-title"><span class="zh">情报公告栏</span><span class="en">Intel Board</span></p>
+  <p class="intel-board-empty"><span class="zh">目前没有新的钱包安全情报。</span><span class="en">No wallet-security notes right now.</span></p>
+  <a class="intel-board-all" href="/intel"><span class="zh">全部情报</span><span class="en">All intel</span></a>
+</aside>`;
+}
+
 export function shellOpen({ path, lang, current, addr, chain }) {
   return `<a class="skip" href="#shell-main"><span class="zh">跳到正文</span><span class="en">Skip to content</span></a>
 ${shellTopHtml({ path, lang, addr, chain })}
+${intelStripHtml()}
 <div class="app-shell">
 ${railHtml(current)}
 <main id="shell-main">`;
@@ -69,6 +82,7 @@ ${railHtml(current)}
 
 export function shellClose() {
   return `</main>
+${intelBoardHtml()}
 </div>
 <script src="/shell.js"></script>`;
 }

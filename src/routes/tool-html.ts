@@ -198,7 +198,7 @@ export function toolPage(id: ToolId, lang: Lang, addr = "", chain = "ethereum"):
   <link rel="icon" href="/favicon.ico?v=wordmark-20261204" sizes="any" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=wordmark-20261204" />
   <link rel="stylesheet" href="/tools.css" />
-  <link rel="stylesheet" href="/shell.css?v=wordmark-20261204" />
+  <link rel="stylesheet" href="/shell.css?v=intel-board-20261204" />
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
   <script>
     (function () {
@@ -260,7 +260,7 @@ function lookupDocument(address: string, lang: Lang, chain: string, body: string
   <link rel="alternate" hreflang="en" href="https://xeye.io/lookup?lang=en" />
   <link rel="alternate" hreflang="x-default" href="https://xeye.io/lookup" />
   <link rel="stylesheet" href="/tools.css" />
-  <link rel="stylesheet" href="/shell.css?v=wordmark-20261204" />
+  <link rel="stylesheet" href="/shell.css?v=intel-board-20261204" />
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 </head>
 <body data-tool="lookup">

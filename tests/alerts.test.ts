@@ -124,8 +124,9 @@ describe("wallet security intel", () => {
 
     const high = await app.request("http://127.0.0.1/intel?severity=high", {}, env(kv));
     const highHtml = await high.text();
-    expect(highHtml).toContain("钓鱼页面更新");
-    expect(highHtml).not.toContain("标题 note-b");
+    const highList = highHtml.slice(highHtml.indexOf('class="intel-list"'), highHtml.indexOf("</main>"));
+    expect(highList).toContain("钓鱼页面更新");
+    expect(highList).not.toContain("标题 note-b");
     const chain = await app.request("http://127.0.0.1/intel?chain=solana", {}, env(kv));
     expect(await chain.text()).toContain("note-b");
 
@@ -144,8 +145,17 @@ describe("wallet security intel", () => {
     const homeRes = await app.request("http://127.0.0.1/", {}, env(kv));
     const homeHtml = await homeRes.text();
     expect(homeHtml).toContain("钓鱼页面更新");
-    expect(homeHtml).not.toContain('id="alert-ticker" class="ticker" hidden');
+    expect(homeHtml).toContain('class="intel-board-list"');
+    expect(homeHtml).toContain('class="chain-tag">Ethereum');
+    expect(homeHtml).toContain('data-id="note-a"');
+    expect(homeHtml).not.toContain("alert-ticker");
     expect(homeHtml).toContain('href="/intel/note-a"');
+    const approve = await app.request("http://127.0.0.1/approve", {}, env(kv));
+    const approveHtml = await approve.text();
+    expect(approveHtml).toContain('id="intel-board"');
+    expect(approveHtml).toContain("钓鱼页面更新");
+    const intel = await app.request("http://127.0.0.1/intel", {}, env(kv));
+    expect(await intel.text()).toContain('data-tool="intel"');
 
     const removed = await app.request("http://127.0.0.1/api/admin/alerts/note-b", { method: "DELETE", headers: { authorization: "Bearer test-token" } }, env(kv));
     expect(removed.status).toBe(200);
@@ -158,10 +168,35 @@ describe("wallet security intel", () => {
     const bare = await app.request("http://127.0.0.1/intel", {}, { ...env(memoryKv()), ALERTS: memoryKv() });
     expect(await bare.text()).toContain("目前没有新的钱包安全情报。");
     const quiet = await app.request("http://127.0.0.1/", {}, env(memoryKv()));
-    expect(await quiet.text()).toContain('id="alert-ticker" class="ticker" hidden');
+    const quietHtml = await quiet.text();
+    expect(quietHtml).toContain("目前没有新的钱包安全情报。");
+    expect(quietHtml).toContain('id="intel-strip" class="intel-strip" hidden');
+    expect(quietHtml).not.toContain("intel-board-list");
+    expect(quietHtml).not.toContain("alert-ticker");
   });
 
-  it("keeps at most 200 notes and shows 12 on the ticker", async () => {
+  it("keeps six notes on the board and uses the newest high-severity item on the strip", async () => {
+    const kv = memoryKv();
+    await post(kv, {
+      items: [
+        item("new-info", "2026-12-04", { severity: "info", title_zh: "新的提示", affected: ["MetaMask"] }),
+        item("old-high", "2026-12-01", { severity: "high", title_zh: "较早的高危", affected: ["Ethereum"] }),
+      ],
+    });
+    const homeRes = await app.request("http://127.0.0.1/", {}, env(kv));
+    const html = await homeRes.text();
+    expect(html).toContain('data-id="old-high"');
+    expect(html).toContain('class="chain-tag">Ethereum');
+    expect(html).not.toContain('class="chain-tag">MetaMask');
+    const list = html.slice(html.indexOf('class="intel-board-list"'), html.indexOf("</ol>", html.indexOf('class="intel-board-list"')));
+    expect(list.indexOf("新的提示")).toBeLessThan(list.indexOf("较早的高危"));
+    const css = readFileSync(resolve(root, "public/shell.css"), "utf8");
+    expect(css).toContain("grid-template-columns: 220px minmax(0, 1fr) 300px");
+    expect(css).toContain('body:not([data-tool="intel"]) .intel-board { display: block; }');
+    expect(css).toContain(".intel-strip:not([hidden]) { display: flex; }");
+  });
+
+  it("keeps at most 200 notes, returns 12 from the API, and renders 6 on the board", async () => {
     const kv = memoryKv();
     const many = Array.from({ length: 201 }, (_, index) => item(`n${String(index).padStart(3, "0")}`, `2026-01-${String((index % 28) + 1).padStart(2, "0")}T00:00:${String(index % 60).padStart(2, "0")}Z`));
     const feed = await upsertFeed(kv, many);
@@ -172,5 +207,9 @@ describe("wallet security intel", () => {
     const newest = payload.items[0];
     const oldestShown = payload.items[11];
     expect(Boolean(newest && oldestShown && newest.date >= oldestShown.date)).toBe(true);
+    const boardPage = await app.request("http://127.0.0.1/approve", {}, env(kv));
+    const boardHtml = await boardPage.text();
+    const list = boardHtml.slice(boardHtml.indexOf('class="intel-board-list"'), boardHtml.indexOf("</ol>"));
+    expect(list.match(/<li>/g)?.length).toBe(6);
   });
 });

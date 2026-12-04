@@ -21,7 +21,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=wordmark-20261204" />
   <link rel="stylesheet" href="/tools.css" />
   <link rel="stylesheet" href="/research.css" />
-  <link rel="stylesheet" href="/shell.css?v=wordmark-20261204" />
+  <link rel="stylesheet" href="/shell.css?v=intel-board-20261204" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"交易所安全架构06｜生产基础设施与数据安全","description":"交易所的撮合、记账、钱包请求和客户资料，都运行在同一套生产基础设施上：云账号与网络、容器集群、数据库，以及构建和发布系统。这一层要守住三件事：生产上运行的是经过批准的程序，每个程序和每个人只取得本职需要的数据与权限，系统被破坏后能回到正确的业务状态。风险相应集中在代码交付链、运行权限与数据暴露、备份与恢复三处，共同点是攻击者借用系统里已有的权限。 代码交付链","url":"https://xeye.io/research/architecture/06-production-infrastructure-and-data","inLanguage":"zh-CN","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":[{"@type":"Person","name":"Max Luo","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}}],"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xeye.io/"},{"@type":"ListItem","position":2,"name":"研究","item":"https://xeye.io/research"},{"@type":"ListItem","position":3,"name":"安全架构指南","item":"https://xeye.io/research/architecture"},{"@type":"ListItem","position":4,"name":"交易所安全架构06｜生产基础设施与数据安全","item":"https://xeye.io/research/architecture/06-production-infrastructure-and-data"}]}]}</script>
   
 </head>
@@ -41,6 +41,7 @@
     <a data-shell data-lang-link="en" href="/research/architecture/06-production-infrastructure-and-data?lang=en" >EN</a>
   </nav>
 </header>
+<div id="intel-strip" class="intel-strip" hidden></div>
 <div class="app-shell">
 <nav class="rail" aria-label="工具集"><a data-shell data-nav="key" href="/key"><span class="zh">量子密钥风险检测</span><span class="en">Quantum Key Risk Check</span></a><a data-shell data-nav="approve" href="/approve"><span class="zh">授权检查</span><span class="en">Approvals</span></a><a data-shell data-nav="poison" href="/poison"><span class="zh">地址投毒</span><span class="en">Poisoning</span></a><a data-shell data-nav="contract" href="/contract"><span class="zh">合约检查</span><span class="en">Contract</span></a><a data-shell data-nav="lookup" href="/lookup"><span class="zh">地址查询</span><span class="en">Lookup</span></a><a data-shell data-nav="migrate" href="/migrate"><span class="zh">抗量子迁移</span><span class="en">Quantum-Safe Migration</span></a><a data-shell data-nav="intel" href="/intel"><span class="zh">钱包安全情报</span><span class="en">Wallet Security Intel</span></a><a data-shell data-nav="research" href="/research" aria-current="page"><span class="zh">研究</span><span class="en">Research</span></a></nav>
 <main id="shell-main">
@@ -348,6 +349,11 @@ GRANT SELECT ON trade.v_order_query TO order_query_svc;
     <p class="errata">勘误请发到 <a href="https://github.com/cybermaxluo/crypto-exchange-security-research/issues">GitHub issues</a>。第三方来源仍归原发布者。</p>
   </div>
   </main>
+<aside id="intel-board" class="intel-board" aria-labelledby="intel-board-title">
+  <p id="intel-board-title" class="intel-board-title"><span class="zh">情报公告栏</span><span class="en">Intel Board</span></p>
+  <p class="intel-board-empty"><span class="zh">目前没有新的钱包安全情报。</span><span class="en">No wallet-security notes right now.</span></p>
+  <a class="intel-board-all" href="/intel"><span class="zh">全部情报</span><span class="en">All intel</span></a>
+</aside>
 </div>
 <script src="/shell.js"></script>
 </body>

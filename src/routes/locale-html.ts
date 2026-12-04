@@ -1,3 +1,6 @@
+import { readFeed, type AlertKv } from "../alerts";
+import { applyBulletin } from "./intel-html";
+
 export const ZH_PAGE = "https://xeye.io/key";
 export const EN_PAGE = "https://xeye.io/key?lang=en";
 
@@ -131,7 +134,8 @@ export function renderEnglishDocument(html: string): string {
 export async function localizedHome(
   request: Request,
   fetchAsset: (input: Request) => Promise<Response>,
-  assetPath = "/key/index.html"
+  assetPath = "/key/index.html",
+  alerts?: AlertKv
 ): Promise<Response> {
   const url = new URL(request.url);
   const assetUrl = new URL(url.toString());
@@ -140,7 +144,12 @@ export async function localizedHome(
   const asset = await fetchAsset(new Request(assetUrl.toString(), { method: "GET" }));
   const source = await asset.text();
   const english = url.searchParams.get("lang") === "en";
-  const body = english ? renderEnglishDocument(source) : source;
+  let body = english ? renderEnglishDocument(source) : source;
+  try {
+    body = applyBulletin(body, await readFeed(alerts));
+  } catch {
+    /* An empty board stays as the calm line. */
+  }
   const headers = new Headers();
   headers.set("content-type", "text/html; charset=utf-8");
   headers.set("content-language", english ? "en" : "zh-CN");

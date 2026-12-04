@@ -22,7 +22,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=wordmark-20261204" />
   <link rel="stylesheet" href="/tools.css" />
   <link rel="stylesheet" href="/research.css" />
-  <link rel="stylesheet" href="/shell.css?v=wordmark-20261204" />
+  <link rel="stylesheet" href="/shell.css?v=intel-board-20261204" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"统计方法与数据说明","description":"研究覆盖2016年至2026年11月1日的公开材料，不包含访问受害方内网、非公开访谈或独立链上全量取证。 事件目录包含98条事件及线索：90条交易所及客户相关事件、8条关联服务事件。除盗币外，也保留成功阻断、数据事件和研究授权争议。其中38条目前仅有事件索引，5条在性质或归属上存在争议。Mango Markets和Parity用于解释外部机制，不进入事件及金","url":"https://xeye.io/research/methodology","inLanguage":"zh-CN","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":[{"@type":"Person","name":"Max Luo","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"Person","name":"Morgan Chen","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}}],"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xeye.io/"},{"@type":"ListItem","position":2,"name":"研究","item":"https://xeye.io/research"},{"@type":"ListItem","position":3,"name":"统计方法与数据说明","item":"https://xeye.io/research/methodology"}]}]}</script>
   <script>(function(){try{var url=new URL(location.href);if(!url.searchParams.get("lang")&&localStorage.getItem("lang")==="en"){url.searchParams.set("lang","en");location.replace(url.toString());}}catch(e){}})();</script>
 </head>
@@ -42,6 +42,7 @@
     <a data-shell data-lang-link="en" href="/research/methodology?lang=en" >EN</a>
   </nav>
 </header>
+<div id="intel-strip" class="intel-strip" hidden></div>
 <div class="app-shell">
 <nav class="rail" aria-label="工具集"><a data-shell data-nav="key" href="/key"><span class="zh">量子密钥风险检测</span><span class="en">Quantum Key Risk Check</span></a><a data-shell data-nav="approve" href="/approve"><span class="zh">授权检查</span><span class="en">Approvals</span></a><a data-shell data-nav="poison" href="/poison"><span class="zh">地址投毒</span><span class="en">Poisoning</span></a><a data-shell data-nav="contract" href="/contract"><span class="zh">合约检查</span><span class="en">Contract</span></a><a data-shell data-nav="lookup" href="/lookup"><span class="zh">地址查询</span><span class="en">Lookup</span></a><a data-shell data-nav="migrate" href="/migrate"><span class="zh">抗量子迁移</span><span class="en">Quantum-Safe Migration</span></a><a data-shell data-nav="intel" href="/intel"><span class="zh">钱包安全情报</span><span class="en">Wallet Security Intel</span></a><a data-shell data-nav="research" href="/research" aria-current="page"><span class="zh">研究</span><span class="en">Research</span></a></nav>
 <main id="shell-main">
@@ -187,6 +188,11 @@
     <p class="errata">勘误请发到 <a href="https://github.com/cybermaxluo/crypto-exchange-security-research/issues">GitHub issues</a>。第三方来源仍归原发布者。</p>
   </div>
   </main>
+<aside id="intel-board" class="intel-board" aria-labelledby="intel-board-title">
+  <p id="intel-board-title" class="intel-board-title"><span class="zh">情报公告栏</span><span class="en">Intel Board</span></p>
+  <p class="intel-board-empty"><span class="zh">目前没有新的钱包安全情报。</span><span class="en">No wallet-security notes right now.</span></p>
+  <a class="intel-board-all" href="/intel"><span class="zh">全部情报</span><span class="en">All intel</span></a>
+</aside>
 </div>
 <script src="/shell.js"></script>
 </body>

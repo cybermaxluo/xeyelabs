@@ -112,7 +112,7 @@ html:not([lang="en"]) .en { display: none; }
 .shell-lang a[aria-current="page"] { background: #39f58a; color: #04140c; }
 
 .app-shell { display: block; min-width: 0; }
-#shell-main { min-width: 0; }
+#shell-main { min-width: 0; container-type: inline-size; container-name: shell; }
 #shell-main img,
 #shell-main video,
 #shell-main svg {
@@ -182,3 +182,159 @@ body[data-tool="key"] #shell-main .toolnav { display: none; }
 body[data-tool="key"] #shell-main .top { position: static; background: transparent; border-bottom: 0; }
 body[data-tool="key"] #shell-main .brand { display: none; }
 body[data-tool="key"] #shell-main .controls .seg { display: none; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.intel-strip,
+.intel-board { display: none; }
+.intel-strip[hidden] { display: none !important; }
+
+.intel-strip {
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  overflow: hidden;
+  padding: 8px 12px;
+  background: #08110d;
+  border-bottom: 2px solid #1c3a2a;
+  color: #e9ffe8;
+  font-size: 13px;
+}
+.intel-strip-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+  color: inherit;
+  text-decoration: none;
+}
+.intel-strip-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.intel-strip time,
+.intel-board time {
+  flex: 0 0 auto;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  color: #9bb5a4;
+}
+.intel-strip-all,
+.intel-board-all {
+  flex: 0 0 auto;
+  color: #39f58a;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+}
+.intel-strip-dismiss {
+  flex: 0 0 auto;
+  height: 32px;
+  border: 2px solid #1c3a2a;
+  background: transparent;
+  color: #9bb5a4;
+  padding: 0 8px;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  cursor: pointer;
+}
+.intel-strip .dot,
+.intel-board .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #7af0ff;
+  display: inline-block;
+  flex: 0 0 auto;
+}
+.intel-strip .dot.high,
+.intel-board .dot.high { background: #ff4d8d; }
+.intel-strip .dot.medium,
+.intel-board .dot.medium { background: #e6b325; }
+.intel-strip .chain-tag,
+.intel-board .chain-tag {
+  flex: 0 0 auto;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: #04140c;
+  background: #39f58a;
+  padding: 0 6px;
+}
+
+.intel-board {
+  position: sticky;
+  top: 58px;
+  align-self: start;
+  box-sizing: border-box;
+  width: 100%;
+  max-height: calc(100vh - 74px);
+  overflow: auto;
+  padding: 16px 14px 24px;
+  border-left: 2px solid #1c3a2a;
+  background: #08110d;
+  color: #e9ffe8;
+}
+.intel-board-title {
+  margin: 0 0 12px;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: #39f58a;
+}
+.intel-board-empty { margin: 0 0 12px; color: #9bb5a4; font-size: 14px; }
+.intel-board-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.intel-board-list a {
+  display: grid;
+  grid-template-columns: 8px auto minmax(0, 1fr);
+  column-gap: 8px;
+  row-gap: 4px;
+  align-items: center;
+  padding: 8px;
+  border: 1px solid #1c3a2a;
+  color: inherit;
+  text-decoration: none;
+}
+.intel-board-list .dot { grid-row: 1 / span 2; }
+.intel-board-name { min-width: 0; overflow-wrap: anywhere; }
+.intel-board-list .chain-tag { grid-column: 2 / span 2; justify-self: start; }
+.intel-board a:hover .intel-board-name,
+.intel-strip-link:hover .intel-strip-title { color: #39f58a; }
+.intel-board a:focus-visible,
+.intel-strip a:focus-visible,
+.intel-strip-dismiss:focus-visible {
+  outline: 2px solid #39f58a;
+  outline-offset: 2px;
+}
+
+@media (min-width: 1280px) {
+  body:not([data-tool="intel"]) .app-shell {
+    grid-template-columns: 220px minmax(0, 1fr) 300px;
+  }
+  body:not([data-tool="intel"]) .intel-board { display: block; }
+}
+
+@media (max-width: 1279px) {
+  body:not([data-tool="intel"]) .intel-strip:not([hidden]) { display: flex; }
+}

@@ -21,7 +21,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=wordmark-20261204" />
   <link rel="stylesheet" href="/tools.css" />
   <link rel="stylesheet" href="/research.css" />
-  <link rel="stylesheet" href="/shell.css?v=wordmark-20261204" />
+  <link rel="stylesheet" href="/shell.css?v=intel-board-20261204" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"交易所安全架构05｜财资与支付渠道","description":"客户用法币入金和提款时，钱在平台账本和银行账户之间流动：客户从本人银行账户汇款到平台的客户资金专户，平台确认到账后给他记余额；提款时，平台从专户付款到他名下的账户。财资与支付要守住三样东西：每笔付款付给该收的人、只付一次，每笔入账都有真实到账支持，客户资金与平台自有资金分开存放且随时够付。风险相应集中在三处：付款内容与发单权限，入账依据，付款结果与头寸。 付","url":"https://xeye.io/research/architecture/05-treasury-and-payment-channels","inLanguage":"zh-CN","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":[{"@type":"Person","name":"Max Luo","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}}],"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xeye.io/"},{"@type":"ListItem","position":2,"name":"研究","item":"https://xeye.io/research"},{"@type":"ListItem","position":3,"name":"安全架构指南","item":"https://xeye.io/research/architecture"},{"@type":"ListItem","position":4,"name":"交易所安全架构05｜财资与支付渠道","item":"https://xeye.io/research/architecture/05-treasury-and-payment-channels"}]}]}</script>
   
 </head>
@@ -41,6 +41,7 @@
     <a data-shell data-lang-link="en" href="/research/architecture/05-treasury-and-payment-channels?lang=en" >EN</a>
   </nav>
 </header>
+<div id="intel-strip" class="intel-strip" hidden></div>
 <div class="app-shell">
 <nav class="rail" aria-label="工具集"><a data-shell data-nav="key" href="/key"><span class="zh">量子密钥风险检测</span><span class="en">Quantum Key Risk Check</span></a><a data-shell data-nav="approve" href="/approve"><span class="zh">授权检查</span><span class="en">Approvals</span></a><a data-shell data-nav="poison" href="/poison"><span class="zh">地址投毒</span><span class="en">Poisoning</span></a><a data-shell data-nav="contract" href="/contract"><span class="zh">合约检查</span><span class="en">Contract</span></a><a data-shell data-nav="lookup" href="/lookup"><span class="zh">地址查询</span><span class="en">Lookup</span></a><a data-shell data-nav="migrate" href="/migrate"><span class="zh">抗量子迁移</span><span class="en">Quantum-Safe Migration</span></a><a data-shell data-nav="intel" href="/intel"><span class="zh">钱包安全情报</span><span class="en">Wallet Security Intel</span></a><a data-shell data-nav="research" href="/research" aria-current="page"><span class="zh">研究</span><span class="en">Research</span></a></nav>
 <main id="shell-main">
@@ -717,6 +718,11 @@ COMMIT;                                       -- 提交后才调用银行接口
     <p class="errata">勘误请发到 <a href="https://github.com/cybermaxluo/crypto-exchange-security-research/issues">GitHub issues</a>。第三方来源仍归原发布者。</p>
   </div>
   </main>
+<aside id="intel-board" class="intel-board" aria-labelledby="intel-board-title">
+  <p id="intel-board-title" class="intel-board-title"><span class="zh">情报公告栏</span><span class="en">Intel Board</span></p>
+  <p class="intel-board-empty"><span class="zh">目前没有新的钱包安全情报。</span><span class="en">No wallet-security notes right now.</span></p>
+  <a class="intel-board-all" href="/intel"><span class="zh">全部情报</span><span class="en">All intel</span></a>
+</aside>
 </div>
 <script src="/shell.js"></script>
 </body>

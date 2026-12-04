@@ -450,7 +450,7 @@ async function browserSuite() {
       await page.click("#gen-share");
       const card = await page.$eval("#share-card", (el) => el.innerText);
       assert(card.includes("量子密钥风险检测"), card.slice(0, 120));
-      assert(await page.$("#share-card .wordmark"), "share card missing wordmark");
+      assert(await page.$("#share-card .brand-logo"), "share card missing logo");
       const open = await page.$eval("#share-modal", (el) => el.classList.contains("open"));
       assert(open, "modal closed");
 

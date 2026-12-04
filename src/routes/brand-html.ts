@@ -1,6 +1,6 @@
 import type { AlertKv } from "../alerts";
 import { readFeed } from "../alerts";
-import { applyHomeFeed } from "./intel-html";
+import { applyBulletin, applyHomeFeed } from "./intel-html";
 import { decodeAttr, setMeta, swapLeafText, swapOpenAttrs } from "./locale-html";
 
 export const BRAND_ZH = "https://xeye.io/";
@@ -58,9 +58,12 @@ export async function brandHome(request: Request, fetchAsset: (input: Request) =
   const english = url.searchParams.get("lang") === "en";
   let body = english ? renderBrandEnglish(source) : source;
   try {
-    body = applyHomeFeed(body, await readFeed(alerts), english ? "en" : "zh");
+    const feed = await readFeed(alerts);
+    const lang = english ? "en" : "zh";
+    body = applyBulletin(body, feed);
+    body = applyHomeFeed(body, feed, lang);
   } catch {
-    /* An empty ticker stays hidden. */
+    /* An empty board stays as the calm line. */
   }
   const headers = new Headers();
   headers.set("content-type", "text/html; charset=utf-8");

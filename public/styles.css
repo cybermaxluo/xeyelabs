@@ -65,31 +65,6 @@ button, input { font: inherit; color: inherit; }
 .lang { display: flex; border: 2px solid var(--line); }
 .lang a[aria-current="page"] { background: var(--live); color: #04140c; }
 
-.ticker {
-  overflow: hidden;
-  border-bottom: 2px solid var(--line);
-  background: #08110d;
-  color: var(--ink);
-  font-size: 13px;
-  letter-spacing: 0;
-}
-.ticker[hidden] { display: none; }
-.ticker-track {
-  display: flex;
-  width: max-content;
-  animation: tick 48s linear infinite;
-}
-.ticker a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 18px;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.ticker a:hover { color: var(--live); }
-.ticker:hover .ticker-track,
-.ticker:focus-within .ticker-track { animation-play-state: paused; }
 .dot {
   width: 8px;
   height: 8px;
@@ -100,7 +75,6 @@ button, input { font: inherit; color: inherit; }
 .dot.high { background: var(--pink); }
 .dot.medium { background: #e6b325; }
 .dot.info { background: var(--cyan); }
-.ticker .at { color: var(--faint); }
 
 .hero { padding: 36px 0 12px; }
 .frame {
@@ -281,9 +255,10 @@ h1 {
 .status-links { display: flex; gap: 16px; }
 .status-links a { color: var(--live); }
 
-@keyframes tick {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+.frame { container-type: inline-size; }
+@container (max-width: 780px) {
+  .hero-grid { grid-template-columns: 1fr; }
+  .example { border-left: 0; padding-left: 0; border-top: 2px solid var(--line); padding-top: 16px; }
 }
 
 @media (max-width: 900px) {
@@ -299,7 +274,5 @@ h1 {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .ticker { overflow: visible; }
-  .ticker-track { animation: none; width: auto; flex-wrap: wrap; }
   *, *::before, *::after { transition: none !important; }
 }

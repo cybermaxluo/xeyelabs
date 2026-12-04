@@ -328,7 +328,10 @@ describe("brand hub", () => {
     const navIds = [...rail.matchAll(/data-nav="([^"]+)"/g)].map((match) => match[1]);
     expect(navIds).toEqual(["key", "approve", "poison", "contract", "lookup", "migrate", "intel", "research"]);
     expect(html).toContain("你在担心什么");
-    expect(html).toContain('id="alert-ticker" class="ticker" hidden');
+    expect(html).toContain('id="intel-board"');
+    expect(html).toContain("目前没有新的钱包安全情报。");
+    expect(html).toContain('id="intel-strip" class="intel-strip" hidden');
+    expect(html).not.toContain("alert-ticker");
     expect(html).not.toContain("已上线");
     expect(html.indexOf('href="/research/investigation"')).toBeLessThan(html.indexOf('href="/research/architecture"'));
     expect(html).toContain("只读公开链上数据，不广播交易。");

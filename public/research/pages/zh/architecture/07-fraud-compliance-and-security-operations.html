@@ -21,7 +21,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=wordmark-20261204" />
   <link rel="stylesheet" href="/tools.css" />
   <link rel="stylesheet" href="/research.css" />
-  <link rel="stylesheet" href="/shell.css?v=wordmark-20261204" />
+  <link rel="stylesheet" href="/shell.css?v=intel-board-20261204" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"交易所安全架构07｜反欺诈、合规与安全运营","description":"交易所每天的登录、充值、交易和提款绝大多数来自客户本人，其余由冒名登录者、诈骗者、洗钱者或入侵生产系统的攻击者发起。安全运营、反欺诈与合规团队要从中识别账户接管后的提款、客户受骗发起的付款、涉及制裁对象或非法来源的转账，以及员工账号被盗后的后台操作。保护目标有三个：高风险提款在生成签名请求前被暂缓，法律要求的筛查、信息传递和报告按时完成，正常客户不因错误或过","url":"https://xeye.io/research/architecture/07-fraud-compliance-and-security-operations","inLanguage":"zh-CN","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":[{"@type":"Person","name":"Max Luo","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}}],"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xeye.io/"},{"@type":"ListItem","position":2,"name":"研究","item":"https://xeye.io/research"},{"@type":"ListItem","position":3,"name":"安全架构指南","item":"https://xeye.io/research/architecture"},{"@type":"ListItem","position":4,"name":"交易所安全架构07｜反欺诈、合规与安全运营","item":"https://xeye.io/research/architecture/07-fraud-compliance-and-security-operations"}]}]}</script>
   
 </head>
@@ -41,6 +41,7 @@
     <a data-shell data-lang-link="en" href="/research/architecture/07-fraud-compliance-and-security-operations?lang=en" >EN</a>
   </nav>
 </header>
+<div id="intel-strip" class="intel-strip" hidden></div>
 <div class="app-shell">
 <nav class="rail" aria-label="工具集"><a data-shell data-nav="key" href="/key"><span class="zh">量子密钥风险检测</span><span class="en">Quantum Key Risk Check</span></a><a data-shell data-nav="approve" href="/approve"><span class="zh">授权检查</span><span class="en">Approvals</span></a><a data-shell data-nav="poison" href="/poison"><span class="zh">地址投毒</span><span class="en">Poisoning</span></a><a data-shell data-nav="contract" href="/contract"><span class="zh">合约检查</span><span class="en">Contract</span></a><a data-shell data-nav="lookup" href="/lookup"><span class="zh">地址查询</span><span class="en">Lookup</span></a><a data-shell data-nav="migrate" href="/migrate"><span class="zh">抗量子迁移</span><span class="en">Quantum-Safe Migration</span></a><a data-shell data-nav="intel" href="/intel"><span class="zh">钱包安全情报</span><span class="en">Wallet Security Intel</span></a><a data-shell data-nav="research" href="/research" aria-current="page"><span class="zh">研究</span><span class="en">Research</span></a></nav>
 <main id="shell-main">
@@ -333,6 +334,11 @@ WHERE p.address IS NULL;
     <p class="errata">勘误请发到 <a href="https://github.com/cybermaxluo/crypto-exchange-security-research/issues">GitHub issues</a>。第三方来源仍归原发布者。</p>
   </div>
   </main>
+<aside id="intel-board" class="intel-board" aria-labelledby="intel-board-title">
+  <p id="intel-board-title" class="intel-board-title"><span class="zh">情报公告栏</span><span class="en">Intel Board</span></p>
+  <p class="intel-board-empty"><span class="zh">目前没有新的钱包安全情报。</span><span class="en">No wallet-security notes right now.</span></p>
+  <a class="intel-board-all" href="/intel"><span class="zh">全部情报</span><span class="en">All intel</span></a>
+</aside>
 </div>
 <script src="/shell.js"></script>
 </body>

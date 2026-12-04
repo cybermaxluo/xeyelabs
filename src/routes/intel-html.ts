@@ -39,15 +39,57 @@ function sourceLinks(item: AlertItem): string {
     .join("");
 }
 
-export function renderTicker(items: AlertItem[], lang: Lang): string {
-  const links = items
-    .map((item) => {
-      const title = esc(text(item, lang, "title_zh", "title_en"));
-      return `<a href="/intel/${item.id}${lang === "en" ? "?lang=en" : ""}"><span class="dot ${item.severity}" aria-hidden="true"></span><time datetime="${esc(item.date)}">${mmdd(item.date)}</time><span>${title}</span><span class="at">@${esc(item.source_handle)}</span></a>`;
-    })
-    .join("");
-  const label = lang === "en" ? "Wallet Security Intel" : "钱包安全情报";
-  return `<div id="alert-ticker" class="ticker" role="region" aria-label="${label}"><div class="ticker-track">${links}</div></div>`;
+const BOARD_LIMIT = 6;
+const CHAIN_WORDS = ["ethereum", "eth", "以太坊", "bsc", "bnb", "polygon", "matic", "arbitrum", "base", "optimism", "bitcoin", "btc", "比特币", "solana", "sol"];
+
+export function chainTag(item: AlertItem): string {
+  const values = [...item.affected, item.chain ?? ""];
+  for (const value of values) {
+    const text = value.trim();
+    if (!text) continue;
+    const parts = text.toLowerCase().split(/[^a-z0-9\u4e00-\u9fff]+/);
+    if (CHAIN_WORDS.some((word) => parts.includes(word))) return text;
+  }
+  return "";
+}
+
+function bi(zh: string, en: string): string {
+  return `<span class="zh">${esc(zh)}</span><span class="en">${esc(en)}</span>`;
+}
+
+function itemHref(id: string): string {
+  return `/intel/${id}`;
+}
+
+export function renderBoard(items: AlertItem[]): string {
+  const title = `<p id="intel-board-title" class="intel-board-title">${bi("情报公告栏", "Intel Board")}</p>`;
+  const all = `<a class="intel-board-all" href="/intel">${bi("全部情报", "All intel")}</a>`;
+  const body = items.length
+    ? `<ol class="intel-board-list">${items.slice(0, BOARD_LIMIT).map((item) => boardRow(item)).join("")}</ol>`
+    : `<p class="intel-board-empty">${bi("目前没有新的钱包安全情报。", "No wallet-security notes right now.")}</p>`;
+  return `<aside id="intel-board" class="intel-board" aria-labelledby="intel-board-title">${title}${body}${all}</aside>`;
+}
+
+function boardRow(item: AlertItem): string {
+  const tag = chainTag(item);
+  const tagHtml = tag ? `<span class="chain-tag">${esc(tag)}</span>` : "";
+  return `<li><a href="${itemHref(item.id)}"><span class="dot ${item.severity}" aria-hidden="true"></span><time datetime="${esc(item.date)}">${mmdd(item.date)}</time><span class="intel-board-name">${bi(item.title_zh, item.title_en)}</span>${tagHtml}</a></li>`;
+}
+
+export function renderStrip(item: AlertItem): string {
+  const tag = chainTag(item);
+  const tagHtml = tag ? `<span class="chain-tag">${esc(tag)}</span>` : "";
+  return `<div id="intel-strip" class="intel-strip" data-id="${esc(item.id)}" role="region" aria-labelledby="intel-strip-title"><p id="intel-strip-title" class="visually-hidden">${bi("情报公告栏", "Intel Board")}</p><a class="intel-strip-link" href="${itemHref(item.id)}"><span class="dot ${item.severity}" aria-hidden="true"></span><time datetime="${esc(item.date)}">${mmdd(item.date)}</time><span class="intel-strip-title">${bi(item.title_zh, item.title_en)}</span>${tagHtml}</a><a class="intel-strip-all" href="/intel">${bi("全部情报", "All intel")}</a><button type="button" class="intel-strip-dismiss">${bi("关闭", "Dismiss")}</button></div>`;
+}
+
+export function applyBulletin(html: string, feed: Feed): string {
+  if (!html.includes('id="intel-board"')) return html;
+  const featured = feed.items.find((item) => item.severity === "high") ?? feed.items[0];
+  const board = renderBoard(feed.items);
+  const strip = featured ? renderStrip(featured) : `<div id="intel-strip" class="intel-strip" hidden></div>`;
+  return html
+    .replace(/<aside id="intel-board"[\s\S]*?<\/aside>/, () => board)
+    .replace(/<div id="intel-strip"[\s\S]*?<\/div>/, () => strip);
 }
 
 export function renderLatest(items: AlertItem[], lang: Lang): string {
@@ -60,11 +102,8 @@ export function renderLatest(items: AlertItem[], lang: Lang): string {
 
 export function applyHomeFeed(html: string, feed: Feed, lang: Lang): string {
   if (!feed.items.length) return html;
-  const ticker = renderTicker(feed.items.slice(0, 12), lang);
   const latest = renderLatest(feed.items, lang);
-  return html
-    .replace('<div id="alert-ticker" class="ticker" hidden></div>', ticker)
-    .replace('<section id="latest-intel" class="section" hidden></section>', latest);
+  return html.replace('<section id="latest-intel" class="section" hidden></section>', latest);
 }
 
 function renderCard(item: AlertItem, lang: Lang, compact: boolean): string {
@@ -113,7 +152,7 @@ function pageChrome(lang: Lang, path: string, title: string, description: string
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/tools.css" />
-  <link rel="stylesheet" href="/shell.css" />
+  <link rel="stylesheet" href="/shell.css?v=intel-board-20261204" />
   ${headLd}
 </head>
 <body data-tool="intel">
