@@ -1,5 +1,30 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { parseTelegramCommand, verifyTelegramSecret } from "../src/routes/telegram";
+import app from "../src/index";
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("Telegram checks inside the Worker", () => {
+  it.each([
+    "/check bc1p5cyxnuxmeuwuvkwfem96lxxss9mds5t9w3xv2s",
+    "vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36ZGPTg",
+    "/domain cloudflare.com",
+  ])("handles %s without fetching its own public hostname", async (text) => {
+    vi.stubGlobal("fetch", async (input: string) => {
+      const url = new URL(String(input));
+      // A same-zone network fetch can reach the origin/static fallback, not the Worker router.
+      if (url.hostname === "xeye.io") return new Response("<!doctype html><html></html>");
+      if (url.hostname === "crt.sh") return Response.json([]);
+      return Response.json({ chain_stats: { funded_txo_sum: 0, spent_txo_sum: 0, spent_txo_count: 0 } });
+    });
+    const response = await app.request("https://xeye.io/key/api/telegram/webhook", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ message: { chat: { id: 1 }, text } }),
+    }, {} as any);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ ok: true });
+  });
+});
 
 describe("Telegram command parsing", () => {
   it("/start", () => {

@@ -53,7 +53,7 @@ describe("scan history store", () => {
       { chain: "evm", verdict: "CONTRACT_CHECK_OWNERS" },
     ];
     const stats = chainStats(results);
-    expect(stats).toEqual({ total: 3, exposed: 1, protected: 1, contract: 1 });
+    expect(stats).toEqual({ total: 3, exposed: 1, protected: 1, contract: 1, unknown: 0 });
     expect(chainTitle(["0xabc", "bc1q"])).toContain("+1");
 
     const older = createEntry({ id: "old", kind: "chain", title: "batch", query: "a\nb", at: 1, stats: { exposed: 0, protected: 2, total: 2 } });
@@ -77,5 +77,11 @@ describe("scan history store", () => {
     const storage = memoryStorage();
     storage.setItem("pqc.scanHistory.v1", "{not-json");
     expect(readHistory(storage)).toEqual([]);
+  });
+
+  it("does not count an inconclusive scan as a protected address", () => {
+    expect(chainStats([{ chain: "evm", verdict: "UNKNOWN" }])).toEqual({
+      total: 1, exposed: 0, protected: 0, contract: 0, unknown: 1,
+    });
   });
 });

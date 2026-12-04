@@ -150,7 +150,8 @@ async function apiSuite() {
     assert(item?.chain === "evm", "missing row");
     const spent = item.evmDetails.some((d) => typeof d.nonce === "number" && d.nonce > 0);
     const code = item.evmDetails.some((d) => d.code && d.code !== "0x" && !String(d.code).toLowerCase().startsWith("0xef0100"));
-    if (!spent && !code) assert(item.verdict === "PROTECTED_HASH_ONLY", item.verdict);
+    const incomplete = item.evmDetails.some((d) => d.error || d.code === undefined || !Number.isSafeInteger(d.nonce));
+    if (!spent && !code) assert(item.verdict === (incomplete ? "UNKNOWN" : "PROTECTED_HASH_ONLY"), item.verdict);
     else if (code) assert(item.verdict === "CONTRACT_CHECK_OWNERS", item.verdict);
     else assert(item.verdict === "EXPOSED_SPENT", item.verdict);
     return item.verdict;

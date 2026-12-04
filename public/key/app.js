@@ -1,4 +1,5 @@
 import {
+  resultCategory as category,
   chainStats,
   chainTitle,
   createEntry,
@@ -10,7 +11,7 @@ import {
   removeHistory,
   upsertHistory,
   writeHistory,
-} from "./history.js";
+} from "./history.js?v=rpc-evidence-v1";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -34,9 +35,9 @@ const COPY = {
     cols: ["地址", "网络", "结论", "余额 / 备注", ""],
     algCols: ["类别", "算法或位置", "说明"],
     kinds: { chain: "链上", domain: "域名", github: "仓库" },
-    stats: (s) => `共 ${s.total || 0} 个，已暴露 ${s.exposed || 0}，未暴露 ${s.protected || 0}`,
+    stats: (s) => `共 ${s.total || 0} 个，已暴露 ${s.exposed || 0}，未暴露 ${s.protected || 0}，数据不足 ${s.unknown || 0}`,
     scoreLine: (n) => `分数 ${n}`,
-    names: { exposed: "已暴露", protected: "未暴露", contract: "合约", total: "数量", score: "分数" },
+    names: { exposed: "已暴露", protected: "未暴露", contract: "合约", unknown: "数据不足", total: "数量", score: "分数" },
     demo: "填入示例",
     shareTitle: "量子密钥风险检测",
     chains: "六条链",
@@ -61,9 +62,9 @@ const COPY = {
     cols: ["Address", "Network", "Verdict", "Balance / note", ""],
     algCols: ["Class", "Algorithm or path", "Note"],
     kinds: { chain: "On-chain", domain: "Domain", github: "Repo" },
-    stats: (s) => `${s.total || 0} addresses, ${s.exposed || 0} exposed, ${s.protected || 0} not exposed`,
+    stats: (s) => `${s.total || 0} addresses, ${s.exposed || 0} exposed, ${s.protected || 0} not exposed, ${s.unknown || 0} inconclusive`,
     scoreLine: (n) => `Score ${n}`,
-    names: { exposed: "exposed", protected: "not exposed", contract: "contracts", total: "count", score: "score" },
+    names: { exposed: "exposed", protected: "not exposed", contract: "contracts", unknown: "inconclusive", total: "count", score: "score" },
     demo: "Example",
     shareTitle: "Quantum Key Risk Check",
     chains: "6 chains",
@@ -79,6 +80,7 @@ const VERDICT = {
     PROTECTED_HASH_ONLY: "仅哈希",
     CONTRACT_CHECK_OWNERS: "合约 / 多签",
     NO_ACTIVITY: "无活动",
+    UNKNOWN: "数据不足",
   },
   en: {
     EXPOSED_BY_DESIGN: "Key is the address",
@@ -86,6 +88,7 @@ const VERDICT = {
     PROTECTED_HASH_ONLY: "Hash only",
     CONTRACT_CHECK_OWNERS: "Contract",
     NO_ACTIVITY: "No activity",
+    UNKNOWN: "Insufficient data",
   },
 };
 
@@ -99,6 +102,7 @@ const WHY = {
     btc_none: "浏览器上没有入账，也没有花费。",
     evm_spent: "至少一条 EVM 链 nonce > 0。签过一次，六条链上这把 secp256k1 密钥都算暴露。",
     evm_hash: "六条链 nonce 都是 0，也没有合约代码。链上没广播过交易。Permit 不改 nonce，这里看不见。",
+    unknown: "部分网络没有返回完整的交易次数或合约代码，暂时无法判断公钥是否暴露。",
     contract: "eth_getCode 不是空的。合约没有私钥，去查 owner。",
     sol: "Solana 地址就是 Ed25519 公钥。",
   },
@@ -111,6 +115,7 @@ const WHY = {
     btc_none: "The explorers show no incoming coins and no spends.",
     evm_spent: "Nonce is above 0 on at least one EVM chain. One signature exposes that secp256k1 key on all six.",
     evm_hash: "Nonce is 0 on all six chains, and there is no contract code. No broadcast tx. A Permit does not change nonce, so it is invisible here.",
+    unknown: "Some networks did not return a transaction count or contract code. Public-key exposure cannot be determined yet.",
     contract: "eth_getCode is not empty. The contract has no key. Check the owners.",
     sol: "A Solana address is the Ed25519 public key.",
   },
@@ -125,6 +130,7 @@ const NEXT = {
     sol: ["地址字符串就是 Ed25519 公钥。", "大额拆到不同账户。", "Winternitz Vault 还在早期，金额大可以看一看。"],
     hash: ["第一次花出前，链上还是哈希。", "别用这个地址做链下签名。", "金额大就换一个新地址再花。"],
     none: ["这个地址先别签名。", "只收款不会把公钥带上链。", "花出一次，公钥就进交易。"],
+    unknown: ["稍后重试，并核对下方失败的网络。", "也可以到对应区块浏览器核查交易和合约代码。", "不要把查询失败当作安全结论。"],
   },
   en: {
     btc_taproot: ["Make a new bc1q that has never spent.", "Move once. Do not send change back to this bc1p.", "Stop signing with this key."],
@@ -134,6 +140,7 @@ const NEXT = {
     sol: ["The address string is the Ed25519 public key.", "Split a large balance across accounts.", "Winternitz Vault is still early. Worth a look if the balance is large."],
     hash: ["Before the first spend, the chain still has a hash.", "Do not sign off-chain with this address.", "For a large balance, spend from a new address."],
     none: ["Do not sign with this address yet.", "Receiving alone does not put the key on-chain.", "One spend puts the key in a transaction."],
+    unknown: ["Retry later and review the unavailable networks below.", "Check transactions and contract code in the relevant block explorer.", "A failed query is not evidence of safety."],
   },
 };
 
@@ -355,18 +362,14 @@ function rememberKeyState() {
 }
 let currentEntry = null;
 
-function category(r) {
-  if (r.verdict === "CONTRACT_CHECK_OWNERS") return "contract";
-  if (r.verdict === "EXPOSED_BY_DESIGN" || r.verdict === "EXPOSED_SPENT") return "exposed";
-  return "protected";
-}
 function badgeClass(r) {
   const c = category(r);
   if (c === "exposed") return "bad";
-  if (c === "contract") return "warn";
+  if (c === "contract" || c === "unknown") return "warn";
   return "ok";
 }
 function whyKey(r) {
+  if (category(r) === "unknown") return "unknown";
   if (r.chain === "sol") return "sol";
   if (r.chain === "btc" && r.address === "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa") return "btc_genesis";
   if (r.chain === "btc" && r.verdict === "EXPOSED_BY_DESIGN") return "btc_taproot";
@@ -381,6 +384,7 @@ function whyKey(r) {
 }
 function nextKey(r) {
   const w = whyKey(r);
+  if (w === "unknown") return "unknown";
   if (w === "btc_genesis") return "btc_spent";
   if (w === "btc_taproot" || w === "btc_spent" || w === "evm_spent" || w === "contract" || w === "sol") return w === "evm_spent" ? "evm_spent" : w;
   if (w === "btc_none" || w === "none") return "none";

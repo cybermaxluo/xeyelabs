@@ -38,17 +38,21 @@ export function removeHistory(items, id) {
   return items.filter((x) => x.id !== id);
 }
 
+export function resultCategory(r) {
+  if (r.verdict === "CONTRACT_CHECK_OWNERS") return "contract";
+  if (r.verdict === "EXPOSED_BY_DESIGN" || r.verdict === "EXPOSED_SPENT") return "exposed";
+  if (r.verdict === "PROTECTED_HASH_ONLY" || r.verdict === "NO_ACTIVITY") return "protected";
+  return "unknown";
+}
+
 export function chainStats(results) {
-  const cat = (r) => {
-    if (r.chain === "evm" && r.verdict === "CONTRACT_CHECK_OWNERS") return "contract";
-    if (r.verdict === "EXPOSED_BY_DESIGN" || r.verdict === "EXPOSED_SPENT") return "exposed";
-    return "protected";
-  };
+  const cat = resultCategory;
   return {
     total: results.length,
     exposed: results.filter((r) => cat(r) === "exposed").length,
     protected: results.filter((r) => cat(r) === "protected").length,
     contract: results.filter((r) => cat(r) === "contract").length,
+    unknown: results.filter((r) => cat(r) === "unknown").length,
   };
 }
 
@@ -65,7 +69,7 @@ export function findPreviousSameQuery(items, entry) {
 
 export function diffStats(prev, next) {
   if (!prev || !next) return [];
-  const keys = ["exposed", "protected", "contract", "total", "score"];
+  const keys = ["exposed", "protected", "contract", "unknown", "total", "score"];
   const changes = [];
   for (const key of keys) {
     if (typeof prev[key] === "number" && typeof next[key] === "number" && prev[key] !== next[key]) {

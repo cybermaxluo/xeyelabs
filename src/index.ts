@@ -5,7 +5,7 @@ import { getPreferredLang, T } from "./utils/i18n";
 import { MemoryRateLimiter, clientIp } from "./utils/rateLimiter";
 import { normalizeAddressesInput, isLikelyBitcoinMainnet, isLikelyEvmAddress, isLikelySolanaAddress, isValidPublicHostname } from "./utils/validators";
 import { fetchBtcAddressStats, classifyBitcoinAddress } from "./classifiers/btc";
-import { classifyEvm, queryEvmAcrossChains, type EvmChainResult } from "./classifiers/evm";
+import { classifyEvm, queryEvmAcrossChains, type EvmChainResult, type EvmVerdict } from "./classifiers/evm";
 import { classifySolanaAddress } from "./classifiers/solana";
 import { handleDomainCheck } from "./routes/pqc-domain";
 import { handleGithubScan } from "./routes/pqc-github";
@@ -24,7 +24,7 @@ import { applyBulletin, intelArticlePage, intelListPage, intelSitemap } from "./
 
 type AddressVerdict =
   | { chain: "btc"; address: string; verdict: "EXPOSED_BY_DESIGN" | "EXPOSED_SPENT" | "PROTECTED_HASH_ONLY" | "NO_ACTIVITY"; confirmedBtc?: number }
-  | { chain: "evm"; address: string; verdict: "EXPOSED_SPENT" | "PROTECTED_HASH_ONLY" | "CONTRACT_CHECK_OWNERS"; evmDetails?: EvmChainResult[] }
+  | { chain: "evm"; address: string; verdict: EvmVerdict; evmDetails?: EvmChainResult[] }
   | { chain: "sol"; address: string; verdict: "EXPOSED_BY_DESIGN" };
 
 const DEFAULT_APP_URL = "https://xeye.io/key";
@@ -232,7 +232,7 @@ app.post("/key/api/check", async (c) => {
         const r = classifyBitcoinAddress(addr, stats);
         results.push({ chain: "btc", address: addr, verdict: r.verdict, confirmedBtc: r.confirmedBtc });
       } else if (isLikelyEvmAddress(addr)) {
-        const evmResults = await queryEvmAcrossChains(addr);
+        const evmResults = await queryEvmAcrossChains(addr, c.env.ETHERSCAN_API_KEY);
         const verdict = classifyEvm(evmResults);
         results.push({ chain: "evm", address: addr, verdict, evmDetails: evmResults });
       } else if (isLikelySolanaAddress(addr)) {
@@ -303,11 +303,11 @@ app.post("/key/api/telegram/webhook", async (c) => {
       break;
     case "check": {
       const a = cmd.arg.trim();
-      const resp = await fetch(new URL("/key/api/check", c.req.url).toString(), {
+      const resp = await app.request("/key/api/check", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ addresses: [a] }),
-      });
+      }, c.env);
       const data: any = await resp.json();
       const item = data.results?.[0];
       await telegramReply(
@@ -319,11 +319,11 @@ app.post("/key/api/telegram/webhook", async (c) => {
     }
     case "domain": {
       const d = cmd.arg.trim();
-      const resp = await fetch(new URL("/key/api/pqc/domain", c.req.url).toString(), {
+      const resp = await app.request("/key/api/pqc/domain", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ domain: d }),
-      });
+      }, c.env);
       const data: any = await resp.json();
       await telegramReply(
         c.env,
@@ -339,11 +339,11 @@ app.post("/key/api/telegram/webhook", async (c) => {
     }
     case "address-only": {
       const a = cmd.arg.trim();
-      const resp = await fetch(new URL("/key/api/check", c.req.url).toString(), {
+      const resp = await app.request("/key/api/check", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ addresses: [a] }),
-      });
+      }, c.env);
       const data: any = await resp.json();
       const item = data.results?.[0];
       await telegramReply(

@@ -1,6 +1,7 @@
 import { fetchWithTimeout, json } from "../utils/http";
+import { etherscanGet, usesEtherscan } from "../tools/etherscan";
 
-export type EvmVerdict = "EXPOSED_SPENT" | "PROTECTED_HASH_ONLY" | "CONTRACT_CHECK_OWNERS";
+export type EvmVerdict = "EXPOSED_SPENT" | "PROTECTED_HASH_ONLY" | "CONTRACT_CHECK_OWNERS" | "UNKNOWN";
 
 export type EvmChain =
   | "ethereum"
@@ -27,7 +28,14 @@ export const EVM_ENDPOINTS: Record<EvmChain, string[]> = {
   bsc: ["https://bsc-dataseed.binance.org"],
 };
 
-async function rpcCall(endpoint: string, method: string, params: unknown[], timeoutMs = 6000): Promise<any> {
+function rpcResult(data: { result?: unknown; error?: { message?: string } }, method: string): string {
+  if (data?.error) throw new Error(data.error.message || "RPC error");
+  const pattern = method === "eth_getCode" ? /^0x(?:[0-9a-f]{2})*$/i : /^0x[0-9a-f]+$/i;
+  if (typeof data?.result !== "string" || !pattern.test(data.result)) throw new Error("Invalid RPC result");
+  return data.result;
+}
+
+async function rpcCall(endpoint: string, method: string, params: unknown[], timeoutMs = 6000): Promise<string> {
   const res = await fetchWithTimeout(
     endpoint,
     {
@@ -37,31 +45,42 @@ async function rpcCall(endpoint: string, method: string, params: unknown[], time
     },
     timeoutMs
   );
-  const data = await json<{ result?: any; error?: { message?: string } }>(res);
-  if ("error" in data && data.error) throw new Error(data.error.message || "RPC error");
-  return data.result;
+  if (!res.ok) throw new Error(`RPC HTTP ${res.status}`);
+  return rpcResult(await json(res), method);
 }
 
-export async function queryEvmAcrossChains(address: string): Promise<EvmChainResult[]> {
+export async function queryEvmAcrossChains(address: string, apiKey?: string): Promise<EvmChainResult[]> {
   const chains = Object.keys(EVM_ENDPOINTS) as EvmChain[];
+  const chainIds: Record<EvmChain, number> = { ethereum: 1, base: 8453, arbitrum: 42161, optimism: 10, polygon: 137, bsc: 56 };
   const tasks = chains.map(async (chain): Promise<EvmChainResult> => {
-    const endpoints = EVM_ENDPOINTS[chain];
-    for (const ep of endpoints) {
-      try {
-        const [nonceHex, code, balanceHex] = await Promise.all([
-          rpcCall(ep, "eth_getTransactionCount", [address, "latest"]),
-          rpcCall(ep, "eth_getCode", [address, "latest"]),
-          rpcCall(ep, "eth_getBalance", [address, "latest"]),
-        ]);
-        const nonce = parseInt(nonceHex ?? "0x0", 16);
-        const balance = balanceHex ?? "0x0";
-        return { chain, nonce, code, balance };
-      } catch (e: any) {
-        // try next endpoint
-        continue;
-      }
+    const row: EvmChainResult = { chain };
+    const methods = { nonce: "eth_getTransactionCount", code: "eth_getCode", balance: "eth_getBalance" } as const;
+    const collect = async (request: (method: string) => Promise<string>) => {
+      await Promise.all((Object.keys(methods) as Array<keyof typeof methods>).filter((key) => row[key] === undefined).map(async (key) => {
+        try {
+          const value = await request(methods[key]);
+          if (key === "nonce") {
+            const nonce = Number.parseInt(value, 16);
+            if (!Number.isSafeInteger(nonce) || nonce < 0) throw new Error("Invalid nonce");
+            row.nonce = nonce;
+          } else row[key] = value;
+        } catch {
+          // Keep successful evidence; retry only missing fields on the next source.
+        }
+      }));
+    };
+    for (const endpoint of EVM_ENDPOINTS[chain]) {
+      await collect((method) => rpcCall(endpoint, method, [address, "latest"]));
+      if (row.nonce !== undefined && row.code !== undefined) return row;
     }
-    return { chain, error: "all endpoints failed" };
+    if (usesEtherscan(chainIds[chain], apiKey)) {
+      await collect(async (method) => rpcResult(await etherscanGet(
+        chainIds[chain], `module=proxy&action=${method}&address=${encodeURIComponent(address)}&tag=latest`,
+        apiKey!, `key-check:${chain}:${address.toLowerCase()}:${method}`,
+      ), method));
+    }
+    if (row.nonce === undefined || row.code === undefined) row.error = "RPC data unavailable or incomplete";
+    return row;
   });
   return Promise.all(tasks);
 }
@@ -77,6 +96,7 @@ export function classifyEvm(results: EvmChainResult[]): EvmVerdict {
   if (anyContract) return "CONTRACT_CHECK_OWNERS";
   const anyNonce = results.some((r) => typeof r.nonce === "number" && r.nonce > 0);
   if (anyNonce) return "EXPOSED_SPENT";
+  if (!results.length || results.some((r) => r.error || r.code === undefined || !Number.isSafeInteger(r.nonce) || r.nonce! < 0)) return "UNKNOWN";
   return "PROTECTED_HASH_ONLY";
 }
 

@@ -24,6 +24,7 @@ export const T = {
     PROTECTED_HASH_ONLY: { zh: "只有哈希", en: "Hash only" },
     CONTRACT_CHECK_OWNERS: { zh: "合约，去查 owner", en: "Contract, check owners" },
     NO_ACTIVITY: { zh: "没有链上活动", en: "No on-chain activity" },
+    UNKNOWN: { zh: "数据不足", en: "Insufficient data" },
   },
   errors: {
     rateLimited: { zh: "太频繁了，等一下再试。", en: "Too many requests. Wait and try again." },
