@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-title-zh="Xeye Key — 链上公钥暴露与抗量子加密检测" data-title-en="Xeye Key — On-Chain Public Key Exposure &amp; PQC CBOM Scanner" data-desc-zh="免费、只读、不托管。检查比特币、EVM 与 Solana 公钥是否已上链，并查看域名证书和 GitHub 仓库的抗量子情况。不索取助记词或私钥。" data-desc-en="Free, read-only, non-custodial scan for on-chain public key exposure on Bitcoin, EVM, and Solana, plus PQC CBOM checks for TLS and GitHub. Never asks for a seed phrase or private key.">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Xeye Key — 链上公钥暴露与抗量子加密检测</title>
+    <meta name="description" content="免费、只读、不托管。检查比特币、EVM 与 Solana 公钥是否已上链，并查看域名证书和 GitHub 仓库的抗量子情况。不索取助记词或私钥。" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="canonical" href="https://xeye.io/key" />
+    <link rel="alternate" hreflang="zh-CN" href="https://xeye.io/key" />
+    <link rel="alternate" hreflang="en" href="https://xeye.io/key?lang=en" />
+    <link rel="alternate" hreflang="x-default" href="https://xeye.io/key" />
+    <link rel="alternate" type="text/markdown" href="/key/llms.txt" title="LLM Documentation" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Xeye Key" />
+    <meta property="og:title" content="Xeye Key — 链上公钥暴露与抗量子加密检测" />
+    <meta property="og:description" content="免费、只读、不托管。检查比特币、EVM 与 Solana 公钥是否已上链，并查看域名证书和 GitHub 仓库的抗量子情况。不索取助记词或私钥。" />
+    <meta property="og:url" content="https://xeye.io/key" />
+    <meta property="og:image" content="https://xeye.io/key/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@cybermaxluo" />
+    <meta name="twitter:creator" content="@cybermaxluo" />
+    <meta name="twitter:title" content="Xeye Key — 链上公钥暴露与抗量子加密检测" />
+    <meta name="twitter:description" content="免费、只读、不托管。检查比特币、EVM 与 Solana 公钥是否已上链，并查看域名证书和 GitHub 仓库的抗量子情况。不索取助记词或私钥。" />
+    <meta name="twitter:image" content="https://xeye.io/key/og-image.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/key/styles.css?v=mark12" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://xeye.io/#organization",
+            "name": "Xeye Labs",
+            "alternateName": "Xeye",
+            "url": "https://xeye.io",
+            "logo": "https://xeye.io/logo.svg",
+            "sameAs": ["https://x.com/cybermaxluo", "https://xeye.io/key"]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://xeye.io/#website",
+            "name": "Xeye Labs",
+            "alternateName": "Xeye",
+            "url": "https://xeye.io/",
+            "inLanguage": ["zh-CN", "en"],
+            "publisher": { "@id": "https://xeye.io/#organization" }
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://xeye.io/key#app",
+            "name": "Xeye Key",
+            "url": "https://xeye.io/key",
+            "applicationCategory": "SecurityApplication",
+            "operatingSystem": "Any",
+            "isAccessibleForFree": true,
+            "isPartOf": { "@id": "https://xeye.io/#website" },
+            "publisher": { "@id": "https://xeye.io/#organization" },
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "featureList": [
+              "Bitcoin public key exposure check",
+              "EVM nonce and code check on six chains",
+              "Solana Ed25519 address check",
+              "Certificate transparency read",
+              "GitHub CycloneDX 1.6 CBOM"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://xeye.io/key#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "会要助记词或私钥吗？",
+                "acceptedAnswer": { "@type": "Answer", "text": "不会。页面只读公开链上数据，不连接钱包，也不请求签名。" }
+              },
+              {
+                "@type": "Question",
+                "name": "什么情况下公钥算已经上链？",
+                "acceptedAnswer": { "@type": "Answer", "text": "比特币花出之后，公钥在交易里。bc1p 的调整公钥本来就在链上。P2PKH（1…）和 P2WPKH（bc1q）只收过、没花过时，链上是公钥哈希。3… 是 P2SH（BIP 16），哈希的是赎回脚本，不是公钥；没花出时脚本还没公开，花出后脚本里的公钥才会出现。创世地址 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa 的 coinbase 输出是 P2PK，未压缩公钥写在创世区块的 scriptPubKey 里，不能因为花费次数为 0 就说公钥仍被哈希藏住。任意一条 EVM 链的 nonce 大于 0，表示这把 secp256k1 密钥签过名。Solana 地址字符串就是 Ed25519 公钥。从没发过交易的 EVM 地址，链上仍是地址哈希。本工具只读花费次数和 nonce，除这个创世地址外不解析 scriptPubKey。" }
+              },
+              {
+                "@type": "Question",
+                "name": "Shor 算法改变了哪一步？",
+                "acceptedAnswer": { "@type": "Answer", "text": "Shor 算法可以从已经公开的 RSA 或椭圆曲线公钥推出私钥，包括 secp256k1 和 Ed25519。链上如果还只是哈希，前面仍差一次原像。公钥已经公布，这一步就没了。这个页面只报告公钥有没有公布，不预测量子计算机何时能跑这个算法。" }
+              },
+              {
+                "@type": "Question",
+                "name": "支持哪些网络？",
+                "acceptedAnswer": { "@type": "Answer", "text": "Bitcoin，以及 Ethereum、Base、Arbitrum、Optimism、Polygon、BNB Chain，还有 Solana。六条 EVM 链共用一把 secp256k1 密钥，任意一条上签过名，另外五条也算暴露。" }
+              },
+              {
+                "@type": "Question",
+                "name": "域名和仓库查的是什么？",
+                "acceptedAnswer": { "@type": "Answer", "text": "域名统计 crt.sh 的证书透明日志，看不到 TLS 密钥交换，除非另外配置探针。仓库返回 CycloneDX 1.6 CBOM、0 到 100 的分数，以及读到的文件所对应的 CNSA 2.0 清单。" }
+              },
+              {
+                "@type": "Question",
+                "name": "结果是已暴露，下一步做什么？",
+                "acceptedAnswer": { "@type": "Answer", "text": "在硬件钱包上新建一把还没签过名的密钥，不要把助记词输入任何网站。一次转走，找零不要回到旧地址，然后停用旧密钥。页面上的硬件钱包链接是推广，不改变检测结论。" }
+              }
+            ]
+          },
+          {
+            "@type": "HowTo",
+            "@id": "https://xeye.io/key#howto",
+            "name": "检查地址公钥是否暴露，并迁到硬件冷钱包",
+            "step": [
+              { "@type": "HowToStep", "position": 1, "name": "贴地址、域名，或 owner/repo", "text": "地址一行一个。域名和仓库在旁边那个标签。", "url": "https://xeye.io/key#guide" },
+              { "@type": "HowToStep", "position": 2, "name": "查公开数据", "text": "比特币先问 mempool.space，不行再问 blockstream。EVM 六条链读 nonce 和代码，不会发出签名。", "url": "https://xeye.io/key#guide" },
+              { "@type": "HowToStep", "position": 3, "name": "看结论和下一步", "text": "点开暴露的那一行，下面写了可以怎么做。", "url": "https://xeye.io/key#guide" },
+              { "@type": "HowToStep", "position": 4, "name": "新建一把还没签过名的密钥", "text": "在硬件钱包上生成。不要把助记词输入任何网站。", "url": "https://xeye.io/key#migrate" },
+              { "@type": "HowToStep", "position": 5, "name": "一次转走", "text": "在硬件钱包上签名。找零不要回到旧地址。", "url": "https://xeye.io/key#migrate" },
+              { "@type": "HowToStep", "position": 6, "name": "停用已经暴露的密钥", "text": "旧地址不要再签名。检测结论不因购买硬件钱包而改变。", "url": "https://xeye.io/key#migrate" }
+            ]
+          }
+        ]
+      }
+    </script>
+    <script>
+      try { if (sessionStorage.getItem("xeye.hwbar") === "0") document.documentElement.classList.add("hwbar-off"); } catch (e) {}
+      (function () {
+        var root = document.documentElement;
+        var lang = "zh";
+        try {
+          var url = new URL(location.href);
+          var q = url.searchParams.get("lang");
+          if (q === "en") lang = "en";
+          else if (!q && localStorage.getItem("lang") === "en") {
+            url.searchParams.set("lang", "en");
+            location.replace(url.toString());
+            return;
+          }
+        } catch (e) {}
+        if (lang !== "en") lang = "zh";
+        root.lang = lang === "zh" ? "zh-CN" : "en";
+        var title = lang === "en" ? root.dataset.titleEn : root.dataset.titleZh;
+        var desc = lang === "en" ? root.dataset.descEn : root.dataset.descZh;
+        if (title) document.title = title;
+        var meta = document.querySelector('meta[name="description"]');
+        if (meta && desc) meta.setAttribute("content", desc);
+      })();
+    </script>
+  </head>
+  <body>
+    <svg class="sprite" aria-hidden="true" width="0" height="0">
+      <symbol id="wm-xeye" viewBox="0 0 144.3 36">
+        <path fill="currentColor" d="M 4.76 10.52 L 7.9 8.68 L 13.48 18.2 L 10.34 20.04 Z M 11.38 21.8 L 14.52 19.96 L 20.1 29.48 L 16.96 31.32 Z M 5.66 31.97 L 5.77 31.73 L 5.89 31.49 L 6.01 31.24 L 6.15 30.98 L 6.29 30.72 L 6.44 30.45 L 6.6 30.17 L 6.78 29.88 L 6.96 29.59 L 7.14 29.29 L 7.34 28.98 L 7.55 28.67 L 7.77 28.35 L 7.99 28.02 L 8.23 27.69 L 8.47 27.35 L 8.72 27 L 8.99 26.65 L 9.26 26.29 L 9.54 25.93 L 9.83 25.56 L 10.12 25.18 L 10.43 24.8 L 10.74 24.41 L 11.07 24.02 L 11.4 23.62 L 11.74 23.21 L 12.09 22.8 L 9.65 20.57 L 9.26 20.98 L 8.88 21.37 L 8.51 21.77 L 8.15 22.15 L 7.8 22.54 L 7.46 22.92 L 7.12 23.29 L 6.79 23.66 L 6.47 24.02 L 6.16 24.38 L 5.86 24.74 L 5.57 25.09 L 5.28 25.43 L 5.01 25.78 L 4.74 26.11 L 4.48 26.45 L 4.23 26.77 L 3.98 27.1 L 3.75 27.42 L 3.52 27.73 L 3.3 28.05 L 3.09 28.35 L 2.89 28.66 L 2.7 28.96 L 2.51 29.26 L 2.33 29.55 L 2.16 29.84 L 2 30.13 Z M 15.21 19.28 L 15.64 18.81 L 16.08 18.34 L 16.52 17.86 L 16.98 17.38 L 17.44 16.89 L 17.91 16.39 L 18.39 15.89 L 18.88 15.38 L 19.38 14.87 L 19.88 14.35 L 20.4 13.82 L 20.92 13.29 L 21.45 12.75 L 21.99 12.2 L 22.53 11.65 L 23.09 11.09 L 23.65 10.53 L 24.22 9.96 L 24.79 9.38 L 25.38 8.79 L 25.97 8.19 L 26.57 7.59 L 27.17 6.98 L 27.78 6.36 L 28.39 5.72 L 29 5.07 L 29.6 4.39 L 30.06 3.55 L 29.8 3.25 L 28.9 3.61 L 28.16 4.13 L 27.44 4.66 L 26.74 5.2 L 26.05 5.74 L 25.38 6.28 L 24.72 6.82 L 24.07 7.35 L 23.43 7.88 L 22.8 8.41 L 22.18 8.94 L 21.57 9.46 L 20.97 9.97 L 20.38 10.49 L 19.79 11 L 19.22 11.5 L 18.66 12 L 18.1 12.49 L 17.56 12.98 L 17.02 13.47 L 16.5 13.95 L 15.98 14.42 L 15.47 14.89 L 14.97 15.36 L 14.48 15.82 L 13.99 16.28 L 13.52 16.73 L 13.05 17.18 Z M 50.35 8 L 64.7 8 L 64.7 10.85 L 48.3 10.85 Z M 50.35 18.08 L 64.7 18.08 L 64.7 20.92 L 48.3 20.92 Z M 50.35 28.15 L 64.7 28.15 L 64.7 31 L 48.3 31 Z M 86.95 9.22 L 89.74 7.58 L 102.88 29.98 L 100.09 31.62 Z M 102.47 7.6 L 105.13 9.2 L 99.92 17.91 L 97.26 16.31 Z M 127.95 8 L 142.3 8 L 142.3 10.85 L 125.9 10.85 Z M 127.95 18.08 L 142.3 18.08 L 142.3 20.92 L 125.9 20.92 Z M 127.95 28.15 L 142.3 28.15 L 142.3 31 L 125.9 31 Z"/>
+      </symbol>
+    </svg>
+    <div class="announce" id="announce" role="region" aria-label="冷钱包推荐" data-en-label="Hardware wallet partners">
+      <div class="wrap announce-inner">
+        <div class="announce-copy">
+          <span class="pill" data-en="PARTNER">推荐</span>
+          <span class="announce-line" data-en="Exposed key? Move assets to an air-gapped hardware wallet:">私钥一旦泄露请立即迁移资产至硬件冷钱包：</span>
+          <span class="announce-links">
+            <a href="https://onekey.so/r/AJRSF2" target="_blank" rel="noopener noreferrer sponsored" title="推广链接" data-en-title="Affiliate link" aria-label="OneKey，推广链接" data-en-label="OneKey, affiliate link">OneKey <span aria-hidden="true">↗</span></a>
+            <a href="https://www.ellipal.com/?rfsn=9442876.e21210" target="_blank" rel="noopener noreferrer sponsored" title="推广链接" data-en-title="Affiliate link" aria-label="ELLIPAL，推广链接" data-en-label="ELLIPAL, affiliate link">ELLIPAL <span aria-hidden="true">↗</span></a>
+            <a href="https://keyst.one/?rfsn=9442838.a0eed0&amp;utm_source=refersion&amp;utm_medium=affiliate&amp;utm_campaign=9442838.a0eed0" target="_blank" rel="noopener noreferrer sponsored" title="推广链接" data-en-title="Affiliate link" aria-label="Keystone，推广链接" data-en-label="Keystone, affiliate link">Keystone <span aria-hidden="true">↗</span></a>
+            <a href="https://www.safepal.com/store/s1?ref=nzrkywq" target="_blank" rel="noopener noreferrer sponsored" title="推广链接" data-en-title="Affiliate link" aria-label="SafePal，推广链接" data-en-label="SafePal, affiliate link">SafePal <span aria-hidden="true">↗</span></a>
+          </span>
+        </div>
+        <button type="button" class="announce-x" id="announce-dismiss" aria-label="关闭推荐" data-en-label="Dismiss">×</button>
+      </div>
+    </div>
+    <header class="top">
+      <div class="wrap top-inner">
+        <div class="brand">
+          <a class="brand-link" href="/key" aria-label="Xeye Key">
+            <svg class="wordmark" viewBox="0 0 144.3 36" aria-hidden="true"><use href="#wm-xeye"/></svg>
+          </a>
+          <span class="brand-rule" aria-hidden="true"></span>
+          <a class="brand-key" href="#tool">KEY</a>
+        </div>
+        <nav class="nav-links" aria-label="页面">
+          <a href="#workbench" data-en="Check">查地址</a>
+          <a href="#networks" data-en="Networks">支持网络</a>
+          <a href="#risk" data-en="Risk">风险原理</a>
+          <a href="#playbook" data-en="What to do">怎么处理</a>
+          <a href="#hw-strip" id="nav-hw" class="nav-hw">
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true">
+              <path d="M7.5 1.4 12.6 3.3v4.2c0 2.9-2.2 4.8-5.1 5.7-2.9-.9-5.1-2.8-5.1-5.7V3.3L7.5 1.4Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+              <path d="M5.1 7.5 6.7 9.1 9.9 5.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span data-en="Hardware Wallets">冷钱包加固</span>
+          </a>
+        </nav>
+        <div class="controls">
+          <div class="seg" role="group" aria-label="language">
+            <button type="button" id="lang-zh" aria-pressed="true">中文</button>
+            <button type="button" id="lang-en" aria-pressed="false">EN</button>
+          </div>
+          <button type="button" class="text-btn" id="theme-toggle" data-en="Dark">深色</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero-band" id="tool">
+        <div class="wrap hero">
+          <p class="kicker">BTC · EVM · Solana</p>
+          <h1 data-en="Check if your public key is already exposed on-chain">查一下钱包公钥有没有暴露在链上</h1>
+          <p class="lede" data-en="Read-only lookup from public chain data. No wallet connect, no signatures.">只读查询公开链上数据，不连钱包、不要私钥。</p>
+          <p class="trust" data-en="Also checks domain CT logs and GitHub repos for RSA/ECC usage.">也顺手查域名证书和 GitHub 仓库里的 RSA / ECC 依赖。</p>
+          <div class="hero-actions">
+            <a class="primary" href="#workbench" style="text-decoration:none" data-en="Check">开始检查</a>
+            <a class="ghost" href="#guide" style="text-decoration:none" data-en="How">怎么用</a>
+          </div>
+        </div>
+      </section>
+
+      <div class="wrap workspace">
+        <div class="workbench" id="workbench">
+          <div class="panel">
+            <div class="tabs" role="tablist">
+              <button type="button" id="tab-chain" role="tab" aria-selected="true" aria-controls="panel-chain" data-en="On-chain check">链上公钥自查</button>
+              <button type="button" id="tab-pqc" role="tab" aria-selected="false" aria-controls="panel-pqc" data-en="Domain &amp; GitHub CBOM">域名 &amp; GitHub CBOM</button>
+            </div>
+
+            <div id="panel-chain" role="tabpanel" class="pad stack">
+              <label class="field">
+                <span data-en="One public address per line, 25 max. No seed phrase.">每行一个公开地址，最多 25 个。别贴助记词。</span>
+                <textarea id="addr-input" spellcheck="false" placeholder="bc1q… / bc1p… / 1… / 3… / 0x… / Solana"></textarea>
+              </label>
+              <div class="row-between">
+                <div class="chips" id="addr-chips"></div>
+                <div class="row-between" style="gap:8px">
+                  <span class="count" id="addr-counter">0 / 25</span>
+                  <span class="kbd">⌘/Ctrl + Enter</span>
+                  <button type="button" class="ghost" id="clear-addrs" data-en="Clear">清空</button>
+                  <button type="button" class="primary" id="check-btn" data-en="Check">开始检查</button>
+                </div>
+              </div>
+              <div id="detected" class="detect"></div>
+              <div class="progress" id="scan-progress"></div>
+              <div class="kpis" id="kpis">
+                <button type="button" class="kpi" data-filter="all" aria-pressed="true"><strong id="k-total">0</strong><em data-en="All">全部</em></button>
+                <button type="button" class="kpi" data-filter="exposed" aria-pressed="false"><strong id="k-exposed">0</strong><em data-en="Exposed">已暴露</em></button>
+                <button type="button" class="kpi" data-filter="protected" aria-pressed="false"><strong id="k-protected">0</strong><em data-en="Not exposed">未暴露</em></button>
+                <button type="button" class="kpi" data-filter="contract" aria-pressed="false"><strong id="k-contracts">0</strong><em data-en="Contract">合约</em></button>
+              </div>
+              <div id="result-banner" class="banner" hidden></div>
+              <div class="row-between">
+                <strong data-en="Results">结果</strong>
+                <button type="button" class="ghost" id="gen-share" data-en="Copy summary">复制摘要</button>
+              </div>
+              <div id="addr-result"></div>
+            </div>
+
+            <div id="panel-pqc" role="tabpanel" class="pad stack" hidden>
+              <div class="subtabs">
+                <button type="button" class="chip" id="sub-domain" aria-pressed="true" data-en="Domain">查域名</button>
+                <button type="button" class="chip" id="sub-repo" aria-pressed="false" data-en="GitHub repo">查仓库</button>
+              </div>
+              <div id="subpanel-domain" class="stack">
+                <div class="chips" id="domain-chips"></div>
+                <input id="domain-input" class="input" placeholder="cloudflare.com" />
+                <button type="button" class="primary" id="domain-btn" data-en="Check domain">查域名</button>
+                <div class="meter">
+                  <b id="domain-score">–</b>
+                  <div class="bar" aria-hidden="true"><span id="domain-bar"></span></div>
+                  <span class="grade" id="domain-grade" data-en="Score">分数</span>
+                </div>
+                <div class="table-wrap"><table class="data" id="alg-table"></table></div>
+                <div id="domain-notes" class="muted"></div>
+              </div>
+              <div id="subpanel-repo" class="stack" hidden>
+                <div class="chips" id="repo-chips"></div>
+                <input id="repo-input" class="input" placeholder="owner/repo" />
+                <div class="row-between">
+                  <button type="button" class="primary" id="repo-btn" data-en="Check repo">查仓库</button>
+                  <button type="button" class="ghost" id="download-cbom" data-en="Download CBOM JSON">下载 CBOM JSON</button>
+                  <button type="button" class="ghost" id="copy-cbom" data-en="Copy JSON">复制 JSON</button>
+                </div>
+                <div class="meter">
+                  <b id="repo-score">–</b>
+                  <div class="bar" aria-hidden="true"><span id="repo-bar"></span></div>
+                  <span class="grade" id="repo-grade"></span>
+                </div>
+                <p class="muted" id="repo-meta"></p>
+                <div class="table-wrap"><table class="data" id="finding-table"></table></div>
+                <div id="checklist" class="stack"></div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="rail pad stack" aria-labelledby="history-title">
+            <div class="rail-head">
+              <div class="row-between">
+                <h2 id="history-title" data-en="Past checks">查过的</h2>
+                <button type="button" class="ghost" id="history-clear" data-en="Clear">清空</button>
+              </div>
+              <p class="muted" data-en="Only in this browser. Times are SGT.">只在这台浏览器里。时间是新加坡时间。</p>
+            </div>
+            <input id="history-search" class="input" data-en-placeholder="Address, domain, or repo" placeholder="地址、域名或仓库" />
+            <div class="filter-bar" id="history-filters" role="group" aria-label="history filter">
+              <button type="button" data-hfilter="all" aria-pressed="true" data-en="All">全部</button>
+              <button type="button" data-hfilter="chain" aria-pressed="false" data-en="On-chain">链上</button>
+              <button type="button" data-hfilter="domain" aria-pressed="false" data-en="Domain">域名</button>
+              <button type="button" data-hfilter="github" aria-pressed="false" data-en="Repo">仓库</button>
+            </div>
+            <div id="history-list" class="hlist"></div>
+          </aside>
+        </div>
+        <aside class="intel" id="advisories" aria-labelledby="feed-title">
+          <div class="feed-head">
+            <div class="feed-tools">
+              <h2 id="feed-title" data-en="Advisories &amp; X Feed">近期预警与动态</h2>
+              <button type="button" class="ghost" id="load-x" data-en="Compact cards" aria-pressed="true">极简卡片</button>
+            </div>
+            <div class="filter-bar" id="feed-filters" role="group" aria-label="feed filter">
+              <button type="button" data-ff="all" aria-pressed="true" data-en="All">全部</button>
+              <button type="button" data-ff="official" aria-pressed="false" data-en="Official">官方</button>
+              <button type="button" data-ff="x" aria-pressed="false">X</button>
+            </div>
+          </div>
+          <div class="feed-scroll">
+            <div class="feed-list" id="feed-list">
+              <article class="src" data-kind="official">
+                <header><span class="badge">NSA</span><span class="tag" data-en="Official">官方</span><time datetime="2026-12-02">2026-12-02</time></header>
+                <p class="excerpt" data-en="Advises NSS operators and vendors to immediately accelerate CNSA 2.0 post-quantum transition and inventory public-key dependencies.">要求国家安全系统立即加速向 CNSA 2.0 后量子密码迁移，优先盘点公钥依赖与固件签名。</p>
+                <p class="src-more"><a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/" target="_blank" rel="noopener noreferrer" title="NSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security Systems" data-en="Source ↗">原文 ↗</a><a href="https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF" target="_blank" rel="noopener noreferrer">PDF</a></p>
+              </article>
+              <article class="src" data-kind="official">
+                <header><span class="badge" data-en="ONCD · NSA · CISA">白宫 ONCD · NSA · CISA</span><span class="tag" data-en="Official">官方</span><time datetime="2026-12-02">2026-12-02</time></header>
+                <p class="excerpt" data-en="Frontier AI firms disclosed discoveries affecting some current cryptography; no immediate widespread threat assessed, but urges expedited upgrades.">前沿 AI 公司披露了影响现有部分密码体系的新发现；当前暂无即刻广泛威胁，但需政企加速升级基础设施。</p>
+                <p class="src-more"><a href="https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities" target="_blank" rel="noopener noreferrer" title="Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities" data-en="Source ↗">原文 ↗</a></p>
+              </article>
+              <article class="src" data-kind="x" data-x-url="https://x.com/AnthropicAI/status/2128328091781226844">
+                <header><span class="badge">@AnthropicAI</span><span class="tag">X</span><time datetime="2026-12-03">2026-12-03</time></header>
+                <p class="excerpt">Joint statement from Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, and Oracle on transition to post-quantum cryptography: We strongly support the guidance issued by the U.S. government urging organizations to move to NIST PQC standards as soon as possible.</p>
+                <p class="src-more"><a href="https://x.com/AnthropicAI/status/2128328091781226844" target="_blank" rel="noopener noreferrer" data-en="Source ↗">原文 ↗</a></p>
+                <div class="x-slot"></div>
+              </article>
+              <article class="src" data-kind="x" data-x-url="https://x.com/elonmusk/status/2128358091607642482">
+                <header><span class="badge">@elonmusk</span><span class="tag">X</span><time datetime="2026-12-03">2026-12-03</time></header>
+                <p class="excerpt">Very important to upgrade your cryptography. Older protocols are no longer secure.</p>
+                <p class="src-more"><a href="https://x.com/elonmusk/status/2128358091607642482" target="_blank" rel="noopener noreferrer" data-en="Source ↗">原文 ↗</a><a href="https://x.com/elonmusk/status/2128373091260633307" target="_blank" rel="noopener noreferrer">Ur btc is safe (for now) 😂</a></p>
+                <div class="x-slot"></div>
+              </article>
+              <article class="src" data-kind="x" data-x-url="https://x.com/eastdakota/status/2128381823898337691">
+                <header><span class="badge">@eastdakota</span><span class="tag">X</span><time datetime="2026-12-03">2026-12-03</time></header>
+                <p class="excerpt">The best advice right now is to follow the NSA guidelines and move to post-quantum cryptographic algorithms. We're not doomed... but this is no longer a drill.</p>
+                <p class="src-more"><a href="https://x.com/eastdakota/status/2128381823898337691" target="_blank" rel="noopener noreferrer" data-en="Source ↗">原文 ↗</a><a href="https://x.com/eastdakota/status/2128333858798186982" target="_blank" rel="noopener noreferrer">Assume anything that uses RSA or Elliptic Curve cryptography.</a></p>
+                <div class="x-slot"></div>
+              </article>
+              <article class="src" data-kind="x" data-x-url="https://x.com/Cloudflare/status/2128465067951665343">
+                <header><span class="badge">@Cloudflare</span><span class="tag">X</span><time datetime="2026-12-03">2026-12-03</time></header>
+                <p class="excerpt">Now that AI-accelerated research has made the move to post-quantum even more urgent we’ve moved our deadline to be fully post-quantum from 2029 to 2027.</p>
+                <p class="src-more"><a href="https://x.com/Cloudflare/status/2128465067951665343" target="_blank" rel="noopener noreferrer" data-en="Source ↗">原文 ↗</a></p>
+                <div class="x-slot"></div>
+              </article>
+              <article class="src" data-kind="x" data-x-url="https://x.com/adam3us/status/2128378072122695864">
+                <header><span class="badge">@adam3us</span><span class="tag">X</span><time datetime="2026-12-03">2026-12-03</time></header>
+                <p class="excerpt" data-en="Points back to CISA's statement that recent advances do not present an immediate and widespread threat; cautions against panic.">提醒大家参考 CISA 原文（暂无即刻广泛威胁），不要把加密预警误读成椭圆曲线已被即时攻破。</p>
+                <p class="src-more"><a href="https://x.com/adam3us/status/2128378072122695864" target="_blank" rel="noopener noreferrer" data-en="Source ↗">原文 ↗</a></p>
+                <div class="x-slot"></div>
+              </article>
+              <article class="src" data-kind="x" data-x-url="https://x.com/n1ckler/status/2128251420768166204">
+                <header><span class="badge">@n1ckler</span><span class="tag">X</span><time datetime="2026-12-02">2026-12-02</time></header>
+                <p class="excerpt">NSA says there is no "immediate and widespread threat"... What's new is how urgently NSA wants to move away from classical crypto.</p>
+                <p class="src-more"><a href="https://x.com/n1ckler/status/2128251420768166204" target="_blank" rel="noopener noreferrer" data-en="Source ↗">原文 ↗</a></p>
+                <div class="x-slot"></div>
+              </article>
+            </div>
+          </div>
+          <button type="button" class="ghost" id="feed-more" data-en="Show all 8">展开全部 8 条</button>
+        </aside>
+      </div>
+
+      <div class="docs">
+      <section class="section" id="guide">
+        <div class="wrap">
+          <h2 data-en="How">怎么用</h2>
+          <div class="steps">
+            <article class="step">
+              <b>01</b>
+              <strong data-en="Paste an address, domain, or owner/repo">贴地址、域名，或 owner/repo</strong>
+              <p data-en="One address per line. Domain and repo are the other tab.">地址一行一个。域名和仓库在旁边那个标签。</p>
+            </article>
+            <article class="step">
+              <b>02</b>
+              <strong data-en="Look up public data">查公开数据</strong>
+              <p data-en="Bitcoin asks mempool.space, then blockstream. EVM reads nonce and code on six chains. No signature is sent.">比特币先问 mempool.space，不行再问 blockstream。EVM 六条链读 nonce 和代码，不会发出签名。</p>
+            </article>
+            <article class="step">
+              <b>03</b>
+              <strong data-en="Read the line and the next step">看结论和下一步</strong>
+              <p data-en="Open an exposed row. The lines under it are the concrete moves.">点开暴露的那一行，下面写了可以怎么做。</p>
+            </article>
+          </div>
+          <div class="callout">
+            <h3 data-en="No wallet">为什么不连钱包</h3>
+            <p data-en="A wallet connection asks you to sign. This page uses the address shape and transactions already on-chain.">连钱包会要你签名。这个页面用地址格式，以及链上已经有的交易。</p>
+          </div>
+          <pre class="cmd" data-en="Telegram
+/check &lt;address&gt;
+/domain &lt;hostname&gt;
+Or paste the address.">Telegram
+/check &lt;地址&gt;
+/domain &lt;域名&gt;
+直接把地址贴进对话也行。</pre>
+        </div>
+      </section>
+
+      <section class="section" id="networks">
+        <div class="wrap">
+          <h2 data-en="Networks">支持哪些链</h2>
+          <p class="intro" data-en="Eight networks. One secp256k1 key: a signature on any EVM chain counts on all six.">8 条。EVM 是同一把 secp256k1 密钥，任意一条链签过名，六条都算暴露。</p>
+          <div class="table-wrap">
+            <table class="data">
+              <thead>
+                <tr>
+                  <th data-en="Network">网络</th>
+                  <th data-en="Address format">地址格式</th>
+                  <th data-en="Curve">曲线</th>
+                  <th data-en="Rule">怎么判</th>
+                  <th data-en="Source">数据从哪来</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Bitcoin</td>
+                  <td class="mono">bc1p / bc1q / 1… / 3…</td>
+                  <td class="mono">secp256k1</td>
+                  <td data-en="bc1p: the tweaked key is already on-chain. 1… (P2PKH) and bc1q (P2WPKH): a spend publishes the key; unspent is a public-key hash. 3… is P2SH (BIP 16), a redeem-script hash, not a public-key hash. Genesis 1A1z… is a P2PK coinbase, so the key is in block 0 even when the spend count is 0. This tool reads spend counts and does not parse scriptPubKey, except that genesis address.">bc1p：调整后的公钥已经在链上。1…（P2PKH）和 bc1q（P2WPKH）：花出后公钥才进交易，只收过是公钥哈希。3… 是 P2SH（BIP 16），哈希的是赎回脚本，不是公钥。创世 1A1z… 的 coinbase 是 P2PK，花费次数为 0 时公钥也已经在区块 0 里。本工具只读花费次数，除这个创世地址外不解析 scriptPubKey。</td>
+                  <td class="mono">mempool.space<br />blockstream.info</td>
+                </tr>
+                <tr>
+                  <td>Ethereum</td>
+                  <td class="mono">0x + 40 hex</td>
+                  <td class="mono">secp256k1</td>
+                  <td data-en="nonce &gt; 0 on any EVM chain: that key is exposed on all six. Code other than 0x (except EIP-7702 0xef0100) is a contract: check the owners. Nonce 0 everywhere: no broadcast tx. Permits are invisible here.">任意一条 EVM 链 nonce &gt; 0，六条都算这把密钥已暴露。代码不是 0x（0xef0100 的 EIP-7702 除外）是合约，去查 owner。各链 nonce 都是 0：链上还没发过交易。Permit 这里看不见。</td>
+                  <td class="mono">cloudflare-eth.com</td>
+                </tr>
+                <tr>
+                  <td>Base</td>
+                  <td class="mono">0x…</td>
+                  <td class="mono">secp256k1</td>
+                  <td data-en="Same rule as Ethereum. Counted with the other five.">跟 Ethereum 同一条规则，六条一起算。</td>
+                  <td class="mono">mainnet.base.org</td>
+                </tr>
+                <tr>
+                  <td>Arbitrum</td>
+                  <td class="mono">0x…</td>
+                  <td class="mono">secp256k1</td>
+                  <td data-en="Same rule as Ethereum.">跟 Ethereum 同一条规则。</td>
+                  <td class="mono">arb1.arbitrum.io/rpc</td>
+                </tr>
+                <tr>
+                  <td>Optimism</td>
+                  <td class="mono">0x…</td>
+                  <td class="mono">secp256k1</td>
+                  <td data-en="Same rule as Ethereum.">跟 Ethereum 同一条规则。</td>
+                  <td class="mono">mainnet.optimism.io</td>
+                </tr>
+                <tr>
+                  <td>Polygon</td>
+                  <td class="mono">0x…</td>
+                  <td class="mono">secp256k1</td>
+                  <td data-en="Same rule as Ethereum.">跟 Ethereum 同一条规则。</td>
+                  <td class="mono">polygon-rpc.com</td>
+                </tr>
+                <tr>
+                  <td>BNB Chain</td>
+                  <td class="mono">0x…</td>
+                  <td class="mono">secp256k1</td>
+                  <td data-en="Same rule as Ethereum.">跟 Ethereum 同一条规则。</td>
+                  <td class="mono">bsc-dataseed.binance.org</td>
+                </tr>
+                <tr>
+                  <td>Solana</td>
+                  <td class="mono">Base58, 32–44</td>
+                  <td class="mono">Ed25519</td>
+                  <td data-en="A normal address is the Ed25519 public key. This version does not split out PDAs.">普通地址就是 Ed25519 公钥。这一版不单独识别 PDA。</td>
+                  <td data-en="The address string. No RPC signature.">看地址本身，不签名。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="risk">
+        <div class="wrap">
+          <h2 data-en="Why it matters">为什么有风险</h2>
+          <p class="intro" data-en="An unspent P2PKH or P2WPKH output is a public-key hash. P2SH hashes the redeem script. After a spend or a signature, a public key in that script sits in the transaction. The genesis coinbase already published its key.">没花出的 P2PKH 或 P2WPKH 是公钥哈希。P2SH 哈希的是赎回脚本。花过或签过名，脚本里的公钥在交易里。创世 coinbase 已经把公钥写进区块。</p>
+          <div class="compare-grid">
+            <article>
+              <h3 data-en="Hash only">只有哈希</h3>
+              <p><strong data-en="On-chain">链上有什么</strong><span data-en="Unspent P2PKH or P2WPKH is a public-key hash. Unspent P2SH (BIP 16) is a script hash, not a public-key hash. An EVM address that has never sent is still an address hash. The genesis coinbase is P2PK: its key is already in block 0.">没花出的 P2PKH / P2WPKH 是公钥哈希。没花出的 P2SH（BIP 16）是脚本哈希，不是公钥哈希。从没发过交易的 EVM 地址仍是地址哈希。创世 coinbase 是 P2PK，公钥已经在区块 0 里。</span></p>
+              <p><strong data-en="Still missing">还缺什么</strong><span data-en="The hash preimage. A Permit can drop this without changing nonce.">还得先撞出原像。Permit 可以在 nonce 不变时把这层拿掉。</span></p>
+            </article>
+            <article>
+              <h3 data-en="Key is public">公钥已经在链上</h3>
+              <p><strong data-en="On-chain">链上有什么</strong><span data-en="secp256k1 key from a spend or EVM signature, a Taproot tweaked key, or a Solana address.">花费或 EVM 签名里的 secp256k1 公钥、Taproot 调整公钥，或 Solana 地址。</span></p>
+              <p><strong data-en="Still missing">还缺什么</strong><span data-en="No preimage step left. RSA and ECC in TLS certs and repos are raw public keys too.">原像这步没了。TLS 证书和仓库里的 RSA / ECC 同样是明文公钥。</span></p>
+            </article>
+            <article>
+              <h3 data-en="Contract">合约</h3>
+              <p><strong data-en="On-chain">链上有什么</strong><span data-en="Bytecode. No private key on the contract.">字节码。合约没有私钥。</span></p>
+              <p><strong data-en="Still missing">还缺什么</strong><span data-en="Check the owner addresses. A Safe is exposed when its signers are.">查 owner 的地址。Safe 是否暴露，等于签名者是否暴露。</span></p>
+            </article>
+          </div>
+          <ul class="limits">
+            <li data-en="EIP-712 and Permit do not change nonce. This page cannot see them.">EIP-712 和 Permit 不改 nonce，这里看不见。</li>
+            <li data-en="Code starting with 0xef0100 is EIP-7702. Still an EOA, not a contract.">0xef0100 开头是 EIP-7702，还是 EOA，不当合约。</li>
+            <li data-en="Domain checks read CT logs. ClientHello / X25519MLKEM768 needs DEEP_TLS_PROBE_URL.">域名只读 CT 日志。要看 ClientHello 或 X25519MLKEM768，得配 DEEP_TLS_PROBE_URL。</li>
+            <li data-en="A zero balance says nothing about past signatures. The check uses nonce and spend records.">余额为 0 说明不了有没有签过名。判定用 nonce 和花费记录。</li>
+            <li data-en="Spend counts do not reveal scriptPubKey. Genesis 1A1z… is marked exposed because its coinbase is P2PK. Any other unspent bare public key is still reported as hash only. A 3… hash is the redeem script (BIP 16), not a public key.">花费次数看不出 scriptPubKey。创世地址 1A1z… 因为 coinbase 是 P2PK，单独标成已暴露。其它没花过的裸公钥仍会显示成仅哈希。3… 的哈希是赎回脚本（BIP 16），不是公钥。</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="playbook">
+        <div class="wrap">
+          <h2 data-en="What to do">查出来怎么处理</h2>
+          <p class="intro" data-en="Ticks stay in this browser.">勾选只留在这台浏览器。</p>
+          <ol class="howto" id="migrate">
+            <li>
+              <strong data-en="Create a key that has never signed">新建一把还没签过名的密钥</strong>
+              <span data-en="Generate it on a hardware wallet. Do not type the seed into any website.">在硬件钱包上生成。不要把助记词输入任何网站。</span>
+            </li>
+            <li>
+              <strong data-en="Move once">一次转走</strong>
+              <span data-en="Sign on the hardware wallet. Do not send change back to the old address.">在硬件钱包上签名。找零不要回到旧地址。</span>
+            </li>
+            <li>
+              <strong data-en="Retire the exposed key">停用已经暴露的密钥</strong>
+              <span data-en="Do not sign with the old address again. Buying a wallet does not change the verdict.">旧地址不要再签名。检测结论不因购买硬件钱包而改变。</span>
+            </li>
+          </ol>
+          <div class="play">
+            <article>
+              <h3 data-en="Spent Bitcoin, or bc1p">BTC 花过，或 bc1p</h3>
+              <div class="checks">
+                <label><input type="checkbox" data-check="btc-1" /><span data-en="Make a new bc1q that has never spent.">新建一个没花过的 bc1q。</span></label>
+                <label><input type="checkbox" data-check="btc-2" /><span data-en="Move once. Do not send change back here.">一次转走。找零别回到这个地址。</span></label>
+                <label><input type="checkbox" data-check="btc-3" /><span data-en="Stop signing with this key.">别再用这把密钥签名。</span></label>
+              </div>
+            </article>
+            <article>
+              <h3 data-en="EVM address that has sent a tx">EVM 发过交易的地址</h3>
+              <div class="checks">
+                <label><input type="checkbox" data-check="evm-1" /><span data-en="Use a new address that has never sent, or a multisig.">换一个从没发过交易的地址，或改用多签。</span></label>
+                <label><input type="checkbox" data-check="evm-2" /><span data-en="Daily signatures go to a different hot wallet.">平时签名用另一个热钱包。</span></label>
+                <label><input type="checkbox" data-check="evm-3" /><span data-en="Do not sign Permits from the cold address.">冷地址别签 Permit。</span></label>
+              </div>
+            </article>
+            <article>
+              <h3 data-en="Safe or other contract wallet">Safe 或其他合约钱包</h3>
+              <div class="checks">
+                <label><input type="checkbox" data-check="safe-1" /><span data-en="The contract has no key. List every owner.">合约没有私钥。把每个 owner 列出来。</span></label>
+                <label><input type="checkbox" data-check="safe-2" /><span data-en="Paste those owners here and read each line.">把 owner 贴进来，逐行看。</span></label>
+                <label><input type="checkbox" data-check="safe-3" /><span data-en="Replace exposed signers before using it as cold storage.">已经暴露的签名者先换掉，再拿它当冷钱包。</span></label>
+              </div>
+            </article>
+            <article>
+              <h3 data-en="Solana">Solana</h3>
+              <div class="checks">
+                <label><input type="checkbox" data-check="sol-1" /><span data-en="The address string is the Ed25519 public key.">地址字符串就是 Ed25519 公钥。</span></label>
+                <label><input type="checkbox" data-check="sol-2" /><span data-en="Split a large balance across separate accounts.">大额拆开。</span></label>
+                <label><input type="checkbox" data-check="sol-3" /><span data-en="Winternitz Vault and similar ideas are still early. Worth watching if the balance is large.">Winternitz Vault 这类还早。金额大就留意。</span></label>
+              </div>
+            </article>
+            <article>
+              <h3 data-en="Domain or repo still on RSA / ECC">域名或仓库还在用 RSA / ECC</h3>
+              <div class="checks">
+                <label><input type="checkbox" data-check="pqc-1" /><span data-en="Download the CBOM JSON from the repo tab.">在「查仓库」里下载 CBOM JSON。</span></label>
+                <label><input type="checkbox" data-check="pqc-2" /><span data-en="In the CBOM, change keys and certs that are still in use first.">CBOM 里列出来的，先改还在用的密钥和证书。</span></label>
+                <label><input type="checkbox" data-check="pqc-3" /><span data-en="TLS can move to X25519MLKEM768. Drop MD5, SHA-1, and RSA-2048.">TLS 可以上 X25519MLKEM768。MD5、SHA-1、RSA-2048 别留着。</span></label>
+              </div>
+            </article>
+          </div>
+          <div id="hw-play" class="hw-block" hidden>
+            <h3 data-en="Hardware wallet">硬件钱包</h3>
+            <p class="intro" data-en="Move an exposed key onto a device that signs offline.">暴露的密钥，换到离线设备上签。</p>
+            <div class="hw-grid">
+              <article class="hw-card">
+                <h3>OneKey</h3>
+                <p data-en="Open-source multi-chain flagship">开源多链主力冷钱包</p>
+                <a class="hw-cta" href="https://onekey.so/r/AJRSF2" target="_blank" rel="noopener noreferrer sponsored" title="推广链接" data-en-title="Affiliate link" aria-label="OneKey，推广链接" data-en-label="OneKey, affiliate link"><span data-en="Store">官网</span><span aria-hidden="true">↗</span></a>
+              </article>
+              <article class="hw-card">
+                <h3>ELLIPAL</h3>
+                <p data-en="Full-metal air-gapped cold wallet">全金属气隙离线冷钱包</p>
+                <a class="hw-cta" href="https://www.ellipal.com/?rfsn=9442876.e21210" target="_blank" rel="noopener noreferrer sponsored" title="推广链接" data-en-title="Affiliate link" aria-label="ELLIPAL，推广链接" data-en-label="ELLIPAL, affiliate link"><span data-en="Store">官网</span><span aria-hidden="true">↗</span></a>
+              </article>
+              <article class="hw-card">
+                <h3>Keystone</h3>
+                <p data-en="Pure QR-code air-gapped signing">纯二维码气隙离线签名</p>
+                <a class="hw-cta" href="https://keyst.one/?rfsn=9442838.a0eed0&amp;utm_source=refersion&amp;utm_medium=affiliate&amp;utm_campaign=9442838.a0eed0" target="_blank" rel="noopener noreferrer sponsored" title="推广链接" data-en-title="Affiliate link" aria-label="Keystone，推广链接" data-en-label="Keystone, affiliate link"><span data-en="Store">官网</span><span aria-hidden="true">↗</span></a>
+              </article>
+              <article class="hw-card">
+                <h3>SafePal</h3>
+                <p data-en="Compact budget air-gapped S1">高性价比气隙入门款</p>
+                <a class="hw-cta" href="https://www.safepal.com/store/s1?ref=nzrkywq" target="_blank" rel="noopener noreferrer sponsored" title="推广链接" data-en-title="Affiliate link" aria-label="SafePal，推广链接" data-en-label="SafePal, affiliate link"><span data-en="Store">官网</span><span aria-hidden="true">↗</span></a>
+              </article>
+            </div>
+            <p class="fine" data-en="Disclosure: affiliate links. Purchases may earn us a commission at no extra cost to you and never affect scan results.">说明：以上为推广链接，通过链接购买硬件钱包我们可能会获得返佣，不影响你的价格，也不影响工具的检测结论。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="faq">
+        <div class="wrap">
+          <h2 data-en="FAQ">常见问题</h2>
+          <div class="faq">
+            <details>
+              <summary data-en="Does this page ask for a seed phrase or a private key?">会要助记词或私钥吗？</summary>
+              <p data-en="No. It reads public chain data. It does not connect a wallet and it does not request a signature.">不会。页面只读公开链上数据，不连接钱包，也不请求签名。</p>
+            </details>
+            <details>
+              <summary data-en="When is a public key treated as already on-chain?">什么情况下公钥算已经上链？</summary>
+              <p data-en="After a Bitcoin spend, the key is in the transaction. A bc1p output already carries the tweaked key. An unspent P2PKH (1…) or P2WPKH (bc1q) output is a public-key hash. A 3… address is P2SH (BIP 16): a hash of the redeem script, not of a public key. Until it is spent the script is unpublished; a spend reveals the script and any public key inside it. The genesis address 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa is a P2PK coinbase: the uncompressed public key is in the genesis block scriptPubKey, so a spend count of 0 does not mean the key is still hidden by a hash. An EVM nonce above 0 on any chain means that secp256k1 key has signed. A Solana address is the Ed25519 key. An EVM address that has never sent a transaction is still an address hash. This tool reads spend counts and nonce. It does not parse scriptPubKey, except for that genesis address.">比特币花出之后，公钥在交易里。bc1p 的调整公钥本来就在链上。P2PKH（1…）和 P2WPKH（bc1q）只收过、没花过时，链上是公钥哈希。3… 是 P2SH（BIP 16），哈希的是赎回脚本，不是公钥；没花出时脚本还没公开，花出后脚本里的公钥才会出现。创世地址 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa 的 coinbase 输出是 P2PK，未压缩公钥写在创世区块的 scriptPubKey 里，不能因为花费次数为 0 就说公钥仍被哈希藏住。任意一条 EVM 链的 nonce 大于 0，表示这把 secp256k1 密钥签过名。Solana 地址字符串就是 Ed25519 公钥。从没发过交易的 EVM 地址，链上仍是地址哈希。本工具只读花费次数和 nonce，除这个创世地址外不解析 scriptPubKey。</p>
+            </details>
+            <details>
+              <summary data-en="What step does Shor's algorithm remove?">Shor 算法改变了哪一步？</summary>
+              <p data-en="Shor's algorithm recovers a private key from a published RSA or elliptic-curve public key, including secp256k1 and Ed25519. A hash still needs a preimage first. A published public key skips that step. This page reports whether the key is published. It does not predict when a quantum computer can run the algorithm.">Shor 算法可以从已经公开的 RSA 或椭圆曲线公钥推出私钥，包括 secp256k1 和 Ed25519。链上如果还只是哈希，前面仍差一次原像。公钥已经公布，这一步就没了。这个页面只报告公钥有没有公布，不预测量子计算机何时能跑这个算法。</p>
+            </details>
+            <details>
+              <summary data-en="Which networks are covered?">支持哪些网络？</summary>
+              <p data-en="Bitcoin, Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, and Solana. The six EVM chains share one secp256k1 key, so a signature on any one of them counts on the other five.">Bitcoin，以及 Ethereum、Base、Arbitrum、Optimism、Polygon、BNB Chain，还有 Solana。六条 EVM 链共用一把 secp256k1 密钥，任意一条上签过名，另外五条也算暴露。</p>
+            </details>
+            <details>
+              <summary data-en="What do the domain and repository checks show?">域名和仓库查的是什么？</summary>
+              <p data-en="The domain check counts crt.sh rows. It does not see the TLS key exchange unless a probe is configured. The repository check returns a CycloneDX 1.6 CBOM, a score from 0 to 100, and a CNSA 2.0 checklist for the files it read.">域名统计 crt.sh 的证书透明日志，看不到 TLS 密钥交换，除非另外配置探针。仓库返回 CycloneDX 1.6 CBOM、0 到 100 的分数，以及读到的文件所对应的 CNSA 2.0 清单。</p>
+            </details>
+            <details>
+              <summary data-en="What should I do after an exposed result?">结果是已暴露，下一步做什么？</summary>
+              <p data-en="Create a new key that has never signed, on a hardware wallet, and do not type the seed into any website. Move the funds once, do not send change back, and stop using the old key. The hardware-wallet links on this page are ads. They do not change the verdict.">在硬件钱包上新建一把还没签过名的密钥，不要把助记词输入任何网站。一次转走，找零不要回到旧地址，然后停用旧密钥。页面上的硬件钱包链接是推广，不改变检测结论。</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      </div>
+    </main>
+
+    <aside id="hw-strip" class="hw-strip">
+      <div class="wrap">
+        <h2 data-en="Hardware wallet hardening">硬件冷钱包安全加固</h2>
+        <div class="hw-row">
+          <a class="hw-mini" href="https://onekey.so/r/AJRSF2" target="_blank" rel="noopener noreferrer sponsored" title="推广链接" data-en-title="Affiliate link" aria-label="OneKey，推广链接" data-en-label="OneKey, affiliate link">
+            <strong>OneKey</strong>
+            <span data-en="Open-source multi-chain flagship">开源多链主力冷钱包</span>
+            <em><span data-en="Store">官网</span><span aria-hidden="true">↗</span></em>
+          </a>
+          <a class="hw-mini" href="https://www.ellipal.com/?rfsn=9442876.e21210" target="_blank" rel="noopener noreferrer sponsored" title="推广链接" data-en-title="Affiliate link" aria-label="ELLIPAL，推广链接" data-en-label="ELLIPAL, affiliate link">
+            <strong>ELLIPAL</strong>
+            <span data-en="Full-metal air-gapped cold wallet">全金属气隙离线冷钱包</span>
+            <em><span data-en="Store">官网</span><span aria-hidden="true">↗</span></em>
+          </a>
+          <a class="hw-mini" href="https://keyst.one/?rfsn=9442838.a0eed0&amp;utm_source=refersion&amp;utm_medium=affiliate&amp;utm_campaign=9442838.a0eed0" target="_blank" rel="noopener noreferrer sponsored" title="推广链接" data-en-title="Affiliate link" aria-label="Keystone，推广链接" data-en-label="Keystone, affiliate link">
+            <strong>Keystone</strong>
+            <span data-en="Pure QR-code air-gapped signing">纯二维码气隙离线签名</span>
+            <em><span data-en="Store">官网</span><span aria-hidden="true">↗</span></em>
+          </a>
+          <a class="hw-mini" href="https://www.safepal.com/store/s1?ref=nzrkywq" target="_blank" rel="noopener noreferrer sponsored" title="推广链接" data-en-title="Affiliate link" aria-label="SafePal，推广链接" data-en-label="SafePal, affiliate link">
+            <strong>SafePal</strong>
+            <span data-en="Compact budget air-gapped S1">高性价比气隙入门款</span>
+            <em><span data-en="Store">官网</span><span aria-hidden="true">↗</span></em>
+          </a>
+        </div>
+        <p class="fine" data-en="Affiliate links included. They do not affect the security assessment.">含推广链接，不影响安全结论。</p>
+      </div>
+    </aside>
+
+    <footer class="site">
+      <div class="wrap foot">
+        <span data-en="Lookups use public nodes, crt.sh, and GitHub.">查询用的是公开节点、crt.sh 和 GitHub。</span>
+        <a href="https://xeye.io/" data-en="Part of Xeye Labs">Xeye Labs 的一部分</a>
+        <a class="foot-mark" href="/key" aria-label="Xeye Key"><svg class="wordmark" viewBox="0 0 144.3 36" aria-hidden="true"><use href="#wm-xeye"/></svg></a>
+      </div>
+    </footer>
+
+    <div class="modal-back" id="share-modal">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="share-title">
+        <header>
+          <strong id="share-title" data-en="Summary">摘要</strong>
+          <button type="button" class="ghost" id="close-share" data-en="Close">关闭</button>
+        </header>
+        <div class="body stack">
+          <div class="report" id="share-card"></div>
+          <button type="button" class="primary" id="copy-share" data-en="Copy summary">复制摘要</button>
+        </div>
+      </div>
+    </div>
+    <div class="toasts" id="toasts"></div>
+    <script type="module" src="/key/app.js?v=mark12"></script>
+  </body>
+</html>

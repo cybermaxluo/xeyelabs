@@ -1,8 +1,12 @@
+export const INDEXNOW_KEY = "2d16192c88680aface1dd0909a431318";
+
 export const SEO_CONTENT_TYPES: Record<string, string> = {
   "/robots.txt": "text/plain; charset=utf-8",
   "/sitemap.xml": "application/xml; charset=utf-8",
   "/llms.txt": "text/markdown; charset=utf-8",
   "/llms-full.txt": "text/markdown; charset=utf-8",
+  "/key/llms.txt": "text/markdown; charset=utf-8",
+  "/key/llms-full.txt": "text/markdown; charset=utf-8",
 };
 
 export async function seoAssetResponse(

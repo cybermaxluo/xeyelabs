@@ -10,16 +10,18 @@ import { classifySolanaAddress } from "./classifiers/solana";
 import { handleDomainCheck } from "./routes/pqc-domain";
 import { handleGithubScan } from "./routes/pqc-github";
 import { parseTelegramCommand, verifyTelegramSecret, telegramReply } from "./routes/telegram";
-import { SEO_CONTENT_TYPES, seoAssetResponse } from "./routes/seo";
-import { canonicalRedirectTarget, redirectStatus } from "./routes/redirect";
+import { INDEXNOW_KEY, SEO_CONTENT_TYPES, seoAssetResponse } from "./routes/seo";
+import { HSTS_VALUE, canonicalRedirectTarget, redirectStatus } from "./routes/redirect";
 import { localizedHome } from "./routes/locale-html";
+import { brandHome } from "./routes/brand-html";
+import { isLegacyBlogPath, statusDocument } from "./routes/status";
 
 type AddressVerdict =
   | { chain: "btc"; address: string; verdict: "EXPOSED_BY_DESIGN" | "EXPOSED_SPENT" | "PROTECTED_HASH_ONLY" | "NO_ACTIVITY"; confirmedBtc?: number }
   | { chain: "evm"; address: string; verdict: "EXPOSED_SPENT" | "PROTECTED_HASH_ONLY" | "CONTRACT_CHECK_OWNERS"; evmDetails?: EvmChainResult[] }
   | { chain: "sol"; address: string; verdict: "EXPOSED_BY_DESIGN" };
 
-const DEFAULT_APP_URL = "https://key.xeye.io";
+const DEFAULT_APP_URL = "https://xeye.io/key";
 
 function dedupe(items: string[]): string[] {
   const out: string[] = [];
@@ -45,14 +47,15 @@ function appUrl(env: Env): string {
 
 function pageLink(env: Env): string {
   const url = appUrl(env);
-  let host = "key.xeye.io";
+  let label = "xeye.io/key";
   try {
-    host = new URL(url).host;
+    const parsed = new URL(url);
+    label = `${parsed.host}${parsed.pathname}`.replace(/\/$/, "");
   } catch {
-    host = "key.xeye.io";
+    label = "xeye.io/key";
   }
-  const label = host.replace(/[.*_\[\]()~`>#+\-=|{}!]/g, "\\$&");
-  return `[${label}](${url})`;
+  const escaped = label.replace(/[.*_\[\]()~`>#+\-=|{}!]/g, "\\$&");
+  return `[${escaped}](${url})`;
 }
 
 const app = new Hono<{ Bindings: Env }>();
@@ -60,19 +63,33 @@ const limiter = new MemoryRateLimiter(30, 30); // 30 req capacity, refill 30/s (
 
 app.use("*", async (c, next) => {
   const target = canonicalRedirectTarget(c.req.raw);
-  if (!target) return next();
-  return c.redirect(target, redirectStatus(c.req.method));
+  if (target) {
+    c.header("Strict-Transport-Security", HSTS_VALUE);
+    return c.redirect(target, redirectStatus(c.req.method));
+  }
+  await next();
+  c.header("Strict-Transport-Security", HSTS_VALUE);
 });
 
 app.use("*", cors());
 
-app.get("/api/health", (c) => c.json({ ok: true }));
+app.all("/api/*", (c) => {
+  const url = new URL(c.req.url);
+  url.pathname = `/key${url.pathname}`;
+  return c.redirect(url.toString(), redirectStatus(c.req.method));
+});
+
+app.get("/key/api/health", (c) => c.json({ ok: true }));
 
 for (const path of Object.keys(SEO_CONTENT_TYPES)) {
   app.get(path, (c) => seoAssetResponse(c.req.raw, (req) => c.env.ASSETS.fetch(req), path));
 }
 
-app.post("/api/check", async (c) => {
+app.get(`/${INDEXNOW_KEY}.txt`, (c) =>
+  c.text(INDEXNOW_KEY, 200, { "content-type": "text/plain; charset=utf-8", "x-robots-tag": "noindex" })
+);
+
+app.post("/key/api/check", async (c) => {
   const lang = getPreferredLang(c.req.raw, c.env);
   const ip = clientIp(c.req.raw);
   if (!limiter.take(ip)) return c.json({ error: "RATE_LIMITED", message: T.errors.rateLimited[lang] }, 429);
@@ -104,7 +121,7 @@ app.post("/api/check", async (c) => {
   return c.json({ results, lang });
 });
 
-app.post("/api/pqc/domain", async (c) => {
+app.post("/key/api/pqc/domain", async (c) => {
   const lang = getPreferredLang(c.req.raw, c.env);
   const ip = clientIp(c.req.raw);
   if (!limiter.take(ip)) return c.json({ error: "RATE_LIMITED", message: T.errors.rateLimited[lang] }, 429);
@@ -121,7 +138,7 @@ app.post("/api/pqc/domain", async (c) => {
   }
 });
 
-app.post("/api/pqc/github", async (c) => {
+app.post("/key/api/pqc/github", async (c) => {
   const lang = getPreferredLang(c.req.raw, c.env);
   const ip = clientIp(c.req.raw);
   if (!limiter.take(ip)) return c.json({ error: "RATE_LIMITED", message: T.errors.rateLimited[lang] }, 429);
@@ -141,7 +158,7 @@ app.post("/api/pqc/github", async (c) => {
   }
 });
 
-app.post("/api/telegram/webhook", async (c) => {
+app.post("/key/api/telegram/webhook", async (c) => {
   if (!verifyTelegramSecret(c.req.raw, c.env)) return c.json({ ok: false }, 403);
   const update = (await c.req.json().catch(() => null)) as any;
   if (!update?.message) return c.json({ ok: true });
@@ -162,7 +179,7 @@ app.post("/api/telegram/webhook", async (c) => {
       break;
     case "check": {
       const a = cmd.arg.trim();
-      const resp = await fetch(new URL("/api/check", c.req.url).toString(), {
+      const resp = await fetch(new URL("/key/api/check", c.req.url).toString(), {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ addresses: [a] }),
@@ -178,7 +195,7 @@ app.post("/api/telegram/webhook", async (c) => {
     }
     case "domain": {
       const d = cmd.arg.trim();
-      const resp = await fetch(new URL("/api/pqc/domain", c.req.url).toString(), {
+      const resp = await fetch(new URL("/key/api/pqc/domain", c.req.url).toString(), {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ domain: d }),
@@ -198,7 +215,7 @@ app.post("/api/telegram/webhook", async (c) => {
     }
     case "address-only": {
       const a = cmd.arg.trim();
-      const resp = await fetch(new URL("/api/check", c.req.url).toString(), {
+      const resp = await fetch(new URL("/key/api/check", c.req.url).toString(), {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ addresses: [a] }),
@@ -219,12 +236,41 @@ app.post("/api/telegram/webhook", async (c) => {
   return c.json({ ok: true });
 });
 
+app.get("/index.html", (c) => {
+  const url = new URL(c.req.url);
+  url.pathname = "/";
+  return c.redirect(url.toString(), 301);
+});
+
+app.get("/key/index.html", (c) => {
+  const url = new URL(c.req.url);
+  url.pathname = "/key";
+  return c.redirect(url.toString(), 301);
+});
+
+app.get("/key/", (c) => {
+  const url = new URL(c.req.url);
+  url.pathname = "/key";
+  return c.redirect(url.toString(), 301);
+});
+
+app.on(["GET", "HEAD"], "/key", (c) => localizedHome(c.req.raw, (req) => c.env.ASSETS.fetch(req)));
+
+app.on(["GET", "HEAD"], "/", (c) => brandHome(c.req.raw, (req) => c.env.ASSETS.fetch(req)));
+
 app.all("*", async (c) => {
   const path = new URL(c.req.url).pathname;
-  if ((path === "/" || path === "/index.html") && (c.req.method === "GET" || c.req.method === "HEAD")) {
-    return localizedHome(c.req.raw, (req) => c.env.ASSETS.fetch(req));
+  if (isLegacyBlogPath(path)) {
+    c.header("x-robots-tag", "noindex");
+    return c.html(statusDocument(410), 410);
   }
-  return c.env.ASSETS.fetch(c.req.raw);
+  if (c.req.method !== "GET" && c.req.method !== "HEAD") return c.text("Not found", 404);
+  const asset = await c.env.ASSETS.fetch(c.req.raw);
+  if (asset.status === 404) {
+    c.header("x-robots-tag", "noindex");
+    return c.html(statusDocument(404), 404);
+  }
+  return asset;
 });
 
 export default app;

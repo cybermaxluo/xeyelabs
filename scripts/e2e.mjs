@@ -103,13 +103,13 @@ function sol(i) {
 
 async function apiSuite() {
   await check("api", "health", async () => {
-    const res = await fetch(BASE + "/api/health");
+    const res = await fetch(BASE + "/key/api/health");
     const json = await res.json();
     assert(res.status === 200 && json.ok === true, JSON.stringify(json));
   });
 
   await check("api-single", "btc p2pkh genesis", async () => {
-    const res = await post("/api/check", { addresses: [P2PKH] }, {}, 30000);
+    const res = await post("/key/api/check", { addresses: [P2PKH] }, {}, 30000);
     noTrace(res);
     assert(res.status === 200, `status ${res.status}`);
     const item = byAddr(res.json.results, P2PKH);
@@ -120,7 +120,7 @@ async function apiSuite() {
   });
 
   await check("api-single", "btc p2wpkh", async () => {
-    const res = await post("/api/check", { addresses: [P2WPKH] }, {}, 30000);
+    const res = await post("/key/api/check", { addresses: [P2WPKH] }, {}, 30000);
     noTrace(res);
     const item = byAddr(res.json.results, P2WPKH);
     assert(item?.chain === "btc", "missing row");
@@ -130,7 +130,7 @@ async function apiSuite() {
   });
 
   await check("api-single", "btc taproot", async () => {
-    const res = await post("/api/check", { addresses: [P2TR] }, {}, 30000);
+    const res = await post("/key/api/check", { addresses: [P2TR] }, {}, 30000);
     noTrace(res);
     const item = byAddr(res.json.results, P2TR);
     assert(item?.verdict === "EXPOSED_BY_DESIGN", `verdict ${item?.verdict}`);
@@ -138,7 +138,7 @@ async function apiSuite() {
   });
 
   await check("api-single", "evm vitalik", async () => {
-    const res = await post("/api/check", { addresses: [VITALIK] }, {}, 40000);
+    const res = await post("/key/api/check", { addresses: [VITALIK] }, {}, 40000);
     noTrace(res);
     const item = byAddr(res.json.results, VITALIK);
     assert(item?.chain === "evm", "missing evm row");
@@ -148,7 +148,7 @@ async function apiSuite() {
   });
 
   await check("api-single", "evm usdc contract", async () => {
-    const res = await post("/api/check", { addresses: [USDC] }, {}, 40000);
+    const res = await post("/key/api/check", { addresses: [USDC] }, {}, 40000);
     noTrace(res);
     const item = byAddr(res.json.results, USDC);
     assert(item?.verdict === "CONTRACT_CHECK_OWNERS", `verdict ${item?.verdict}`);
@@ -157,7 +157,7 @@ async function apiSuite() {
   });
 
   await check("api-single", "evm unused eoa", async () => {
-    const res = await post("/api/check", { addresses: [UNUSED] }, {}, 40000);
+    const res = await post("/key/api/check", { addresses: [UNUSED] }, {}, 40000);
     noTrace(res);
     const item = byAddr(res.json.results, UNUSED);
     assert(item?.chain === "evm", "missing row");
@@ -170,7 +170,7 @@ async function apiSuite() {
   });
 
   await check("api-single", "solana vines", async () => {
-    const res = await post("/api/check", { addresses: [SOL] });
+    const res = await post("/key/api/check", { addresses: [SOL] });
     noTrace(res);
     const item = byAddr(res.json.results, SOL);
     assert(item?.chain === "sol" && item.verdict === "EXPOSED_BY_DESIGN", JSON.stringify(item));
@@ -188,7 +188,7 @@ async function apiSuite() {
       "not-an-address",
       evm(9),
     ].join("\n");
-    const res = await post("/api/check", { text }, {}, 90000);
+    const res = await post("/key/api/check", { text }, {}, 90000);
     noTrace(res);
     assert(res.status === 200, `status ${res.status} ${res.text.slice(0, 160)}`);
     const got = res.json.results || [];
@@ -210,7 +210,7 @@ async function apiSuite() {
   assert(new Set(batch25.map((a) => a.toLowerCase())).size === 25, `fixture size ${batch25.length}`);
 
   await check("api-batch", "max 25 unique", async () => {
-    const res = await post("/api/check", { addresses: batch25 }, {}, 180000);
+    const res = await post("/key/api/check", { addresses: batch25 }, {}, 180000);
     noTrace(res);
     assert(res.status === 200, `status ${res.status} ${res.text.slice(0, 200)}`);
     const got = res.json.results || [];
@@ -221,7 +221,7 @@ async function apiSuite() {
   });
 
   await check("api-batch", "26 addresses rejected", async () => {
-    const res = await post("/api/check", { addresses: [...batch25, evm(200)] });
+    const res = await post("/key/api/check", { addresses: [...batch25, evm(200)] });
     noTrace(res);
     assert(res.status === 400, `status ${res.status} ${res.text.slice(0, 160)}`);
     assert(res.json?.error === "TOO_MANY", JSON.stringify(res.json));
@@ -229,11 +229,11 @@ async function apiSuite() {
   });
 
   await check("api-batch", "empty, garbage, script, bad checksum", async () => {
-    const empty = await post("/api/check", {});
-    const blank = await post("/api/check", { text: "   \n  " });
-    const garbage = await post("/api/check", { text: "hello world" });
-    const script = await post("/api/check", { text: "<script>alert(1)</script>" });
-    const checksum = await post("/api/check", { addresses: ["0xd8da6BF26964aF9D7eEd9e03E53415D37aA96045"] }, {}, 40000);
+    const empty = await post("/key/api/check", {});
+    const blank = await post("/key/api/check", { text: "   \n  " });
+    const garbage = await post("/key/api/check", { text: "hello world" });
+    const script = await post("/key/api/check", { text: "<script>alert(1)</script>" });
+    const checksum = await post("/key/api/check", { addresses: ["0xd8da6BF26964aF9D7eEd9e03E53415D37aA96045"] }, {}, 40000);
     for (const res of [empty, blank, garbage, script, checksum]) noTrace(res);
     assert(empty.status === 400 && empty.json?.error === "INVALID_INPUT", `empty ${empty.status}`);
     assert(blank.status === 400, `blank ${blank.status}`);
@@ -246,7 +246,7 @@ async function apiSuite() {
   });
 
   await check("pqc", "domain cloudflare.com", async () => {
-    const res = await post("/api/pqc/domain", { domain: "cloudflare.com", lang: "zh" }, {}, 70000);
+    const res = await post("/key/api/pqc/domain", { domain: "cloudflare.com", lang: "zh" }, {}, 70000);
     noTrace(res);
     assert(res.status === 200, `${res.status} ${res.text.slice(0, 180)}`);
     assert(Array.isArray(res.json.algorithms), "no algorithms");
@@ -257,7 +257,7 @@ async function apiSuite() {
   });
 
   await check("pqc", "domain github.com", async () => {
-    const res = await post("/api/pqc/domain", { domain: "github.com", lang: "en" }, {}, 70000);
+    const res = await post("/key/api/pqc/domain", { domain: "github.com", lang: "en" }, {}, 70000);
     noTrace(res);
     assert(res.status === 200, `${res.status} ${res.text.slice(0, 180)}`);
     const notes = (res.json.notes || []).join(" | ");
@@ -270,7 +270,7 @@ async function apiSuite() {
   await check("pqc", "ssrf targets rejected", async () => {
     const codes = [];
     for (const domain of ssrf) {
-      const res = await post("/api/pqc/domain", { domain });
+      const res = await post("/key/api/pqc/domain", { domain });
       noTrace(res);
       assert(res.status === 400, `${domain} -> ${res.status} ${res.text.slice(0, 80)}`);
       codes.push(res.status);
@@ -279,7 +279,7 @@ async function apiSuite() {
   });
 
   await check("pqc", "github invalid repo format", async () => {
-    const bad = await post("/api/pqc/github", { repo: "not a repo" });
+    const bad = await post("/key/api/pqc/github", { repo: "not a repo" });
     noTrace(bad);
     assert(bad.status === 400 && bad.json?.error === "INVALID_REPO", JSON.stringify(bad.json));
     return "400";
@@ -288,7 +288,7 @@ async function apiSuite() {
   await check("pqc", "github missing repo", async () => {
     const limited = await githubLimited();
     if (limited) return skip(`GitHub unauthenticated limit is 0 until ${limited}`);
-    const missing = await post("/api/pqc/github", { repo: "octocat/xeye-key-missing-repo-9f3a" }, {}, 30000);
+    const missing = await post("/key/api/pqc/github", { repo: "octocat/xeye-key-missing-repo-9f3a" }, {}, 30000);
     if (missing.status === 502 && missing.json?.reason === "RATE_LIMIT") return skip("worker GitHub IP is rate limited");
     noTrace(missing);
     assert(missing.status === 404 && missing.json?.error === "NOT_FOUND", `${missing.status} ${missing.text.slice(0, 120)}`);
@@ -298,7 +298,7 @@ async function apiSuite() {
   await check("pqc", "github honojs/hono cbom", async () => {
     const limited = await githubLimited();
     if (limited) return skip(`GitHub unauthenticated limit is 0 until ${limited}`);
-    const res = await post("/api/pqc/github", { repo: "honojs/hono", lang: "zh" }, {}, 180000);
+    const res = await post("/key/api/pqc/github", { repo: "honojs/hono", lang: "zh" }, {}, 180000);
     if (res.status === 502 && res.json?.reason === "RATE_LIMIT") return skip("worker GitHub IP is rate limited");
     noTrace(res);
     assert(res.status === 200, `${res.status} ${res.text.slice(0, 200)}`);
@@ -313,7 +313,7 @@ async function apiSuite() {
   });
 
   await check("telegram", "start help check paste", async () => {
-    const send = (text) => post("/api/telegram/webhook", { message: { chat: { id: 1 }, text } }, {}, 40000);
+    const send = (text) => post("/key/api/telegram/webhook", { message: { chat: { id: 1 }, text } }, {}, 40000);
     const start = await send("/start");
     const help = await send("/help");
     const checked = await send(`/check ${P2TR}`);
@@ -327,7 +327,7 @@ async function apiSuite() {
 
   await check("telegram", "wrong webhook secret", async () => {
     const res = await post(
-      "/api/telegram/webhook",
+      "/key/api/telegram/webhook",
       { message: { chat: { id: 1 }, text: "/start" } },
       { "X-Telegram-Bot-Api-Secret-Token": "wrong-token" }
     );

@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 import app from "../src/index";
 import { renderEnglishDocument } from "../src/routes/locale-html";
 import { canonicalRedirectTarget, redirectStatus } from "../src/routes/redirect";
-import { SEO_CONTENT_TYPES, seoAssetResponse } from "../src/routes/seo";
+import { renderBrandEnglish } from "../src/routes/brand-html";
+import { INDEXNOW_KEY, SEO_CONTENT_TYPES, seoAssetResponse } from "../src/routes/seo";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (path: string) => readFileSync(resolve(root, path), "utf8");
@@ -34,14 +35,17 @@ describe("crawler files", () => {
     }
     expect(robots).toContain("Allow: /");
     expect(robots).toContain("Disallow: /api/");
-    expect(robots).toContain("Sitemap: https://key.xeye.io/sitemap.xml");
+    expect(robots).toContain("Disallow: /key/api/");
+    expect(robots).toContain("Sitemap: https://xeye.io/sitemap.xml");
     expect(robots.toLowerCase()).not.toContain("noindex");
   });
 
   it("publishes zh and en sitemap urls with hreflang", () => {
     const xml = read("public/sitemap.xml");
-    expect(xml).toContain("<loc>https://key.xeye.io/</loc>");
-    expect(xml).toContain("<loc>https://key.xeye.io/?lang=en</loc>");
+    expect(xml).toContain("<loc>https://xeye.io/</loc>");
+    expect(xml).toContain("<loc>https://xeye.io/?lang=en</loc>");
+    expect(xml).toContain("<loc>https://xeye.io/key</loc>");
+    expect(xml).toContain("<loc>https://xeye.io/key?lang=en</loc>");
     expect(xml).toContain('hreflang="zh-CN"');
     expect(xml).toContain('hreflang="en"');
     expect(xml).toContain('hreflang="x-default"');
@@ -73,16 +77,21 @@ describe("crawler files", () => {
 
 describe("llm discovery files", () => {
   it("follows the llms.txt outline", () => {
-    const text = read("public/llms.txt");
+    const hub = read("public/llms.txt");
+    expect(hub.startsWith("# Xeye Labs\n")).toBe(true);
+    expect(hub).toContain("https://xeye.io/key");
+    expect(hub).toContain("https://xeye.io/key/llms-full.txt");
+    expect(hub).toContain("seed phrase");
+    expect(hub).toContain("not published");
+    const text = read("public/key/llms.txt");
     expect(text.startsWith("# Xeye Key\n")).toBe(true);
     expect(text).toMatch(/\n> Free, read-only/);
-    expect(text).toContain("https://key.xeye.io/llms-full.txt");
-    expect(text).toContain("https://xeye.io");
-    expect(text).toContain("seed phrase");
+    expect(text).toContain("https://xeye.io/key/llms-full.txt");
+    expect(text).toContain("Xeye Labs");
   });
 
   it("keeps the long reference citation-ready", () => {
-    const text = read("public/llms-full.txt");
+    const text = read("public/key/llms-full.txt");
     expect(text).toContain("Shor");
     expect(text).toContain("CycloneDX 1.6");
     expect(text).toContain("secp256k1");
@@ -99,10 +108,10 @@ describe("llm discovery files", () => {
 });
 
 describe("page metadata", () => {
-  const html = read("public/index.html");
+  const html = read("public/key/index.html");
 
   it("ships a 1200x630 png", () => {
-    const png = readFileSync(resolve(root, "public/og-image.png"));
+    const png = readFileSync(resolve(root, "public/key/og-image.png"));
     expect(png.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
     expect(png.readUInt32BE(16)).toBe(1200);
     expect(png.readUInt32BE(20)).toBe(630);
@@ -138,13 +147,17 @@ describe("page metadata", () => {
     expect(app.applicationCategory).toBe("SecurityApplication");
     expect(app.isAccessibleForFree).toBe(true);
     expect(app.offers.price).toBe("0");
-    expect(html).toContain('rel="canonical" href="https://key.xeye.io/"');
-    expect(html).toContain('rel="alternate" hreflang="zh-CN" href="https://key.xeye.io/"');
-    expect(html).toContain('rel="alternate" hreflang="en" href="https://key.xeye.io/?lang=en"');
-    expect(html).toContain('rel="alternate" hreflang="x-default" href="https://key.xeye.io/"');
-    expect(html).toContain('class="brand-link" href="/"');
+    expect(html).toContain('rel="canonical" href="https://xeye.io/key"');
+    expect(html).toContain('rel="alternate" hreflang="zh-CN" href="https://xeye.io/key"');
+    expect(html).toContain('rel="alternate" hreflang="en" href="https://xeye.io/key?lang=en"');
+    expect(html).toContain('rel="alternate" hreflang="x-default" href="https://xeye.io/key"');
+    expect(html).toContain('class="brand-link" href="/key"');
     expect(html).not.toContain('class="brand-link" href="https://xeye.io"');
-    expect(html).toContain('rel="alternate" type="text/markdown" href="/llms.txt"');
+    expect(html).toContain('rel="alternate" type="text/markdown" href="/key/llms.txt"');
+    expect(html).toContain('name="twitter:site" content="@cybermaxluo"');
+    expect(html).toContain("Xeye Labs");
+    expect(html).toContain('data-en="Part of Xeye Labs"');
+    expect(html).not.toContain("Xeye Team");
     expect(html).toContain("summary_large_image");
     expect(html).not.toContain("noindex");
   });
@@ -159,7 +172,7 @@ describe("page metadata", () => {
       "https://x.com/adam3us/status/2128378072122695864",
       "https://x.com/n1ckler/status/2128251420768166204",
     ]);
-    const js = read("public/app.js");
+    const js = read("public/key/app.js");
     expect(js).toContain("https://platform.twitter.com/widgets.js");
     expect(js).toContain("createTweet");
     expect(js).toContain('conversation: "none"');
@@ -172,7 +185,7 @@ describe("page metadata", () => {
   });
 
   it("switches the document title with the language", () => {
-    const js = read("public/app.js");
+    const js = read("public/key/app.js");
     expect(html).toContain('data-title-zh="Xeye Key — 链上公钥暴露与抗量子加密检测"');
     expect(html).toContain("data-title-en=\"Xeye Key — On-Chain Public Key Exposure &amp; PQC CBOM Scanner\"");
     expect(html).toContain("<title>Xeye Key — 链上公钥暴露与抗量子加密检测</title>");
@@ -185,7 +198,7 @@ describe("page metadata", () => {
     const en = renderEnglishDocument(html);
     expect(en).toContain('<html lang="en"');
     expect(en).toContain("<title>Xeye Key — On-Chain Public Key Exposure &amp; PQC CBOM Scanner</title>");
-    expect(en).toContain('rel="canonical" href="https://key.xeye.io/?lang=en"');
+    expect(en).toContain('rel="canonical" href="https://xeye.io/key?lang=en"');
     expect(en).toContain('property="og:title" content="Xeye Key — On-Chain Public Key Exposure &amp; PQC CBOM Scanner"');
     expect(en).toContain('property="og:locale" content="en_US"');
     expect(en).toContain('name="twitter:title" content="Xeye Key — On-Chain Public Key Exposure &amp; PQC CBOM Scanner"');
@@ -210,33 +223,94 @@ describe("page metadata", () => {
       step: Array<{ name: string; text: string; url: string }>;
     };
     expect(howto.name).toBe("Check whether a public key is exposed, then move it to a hardware wallet");
-    expect(howto.step[0]?.url).toBe("https://key.xeye.io/?lang=en#guide");
+    expect(howto.step[0]?.url).toBe("https://xeye.io/key?lang=en#guide");
     expect(en).toContain(howto.step[0]?.name ?? "");
   });
 });
 
 describe("canonical host", () => {
-  it("redirects http and workers.dev to https://key.xeye.io", async () => {
-    expect(canonicalRedirectTarget(new Request("http://key.xeye.io/"))).toBe("https://key.xeye.io/");
-    expect(canonicalRedirectTarget(new Request("https://key.xeye.io/?lang=en"))).toBeNull();
-    expect(canonicalRedirectTarget(new Request("http://127.0.0.1:43123/"))).toBeNull();
+  it("redirects key.xeye.io and workers.dev onto https://xeye.io/key", async () => {
+    expect(canonicalRedirectTarget(new Request("http://key.xeye.io/"))).toBe("https://xeye.io/key");
+    expect(canonicalRedirectTarget(new Request("https://key.xeye.io/?lang=en"))).toBe("https://xeye.io/key?lang=en");
+    expect(canonicalRedirectTarget(new Request("https://key.xeye.io/llms.txt"))).toBe("https://xeye.io/key/llms.txt");
+    expect(canonicalRedirectTarget(new Request("https://key.xeye.io/robots.txt"))).toBe("https://xeye.io/robots.txt");
+    expect(canonicalRedirectTarget(new Request("http://127.0.0.1:43123/key"))).toBeNull();
+    expect(canonicalRedirectTarget(new Request("https://xeye.io/key?lang=en"))).toBeNull();
+    expect(canonicalRedirectTarget(new Request("http://xeye.io/key?lang=en"))).toBe("https://xeye.io/key?lang=en");
+    expect(canonicalRedirectTarget(new Request("https://www.xeye.io/about/?x=1"))).toBe("https://xeye.io/about/?x=1");
     expect(canonicalRedirectTarget(new Request("https://xeye-key.example.workers.dev/api/health?x=1"))).toBe(
-      "https://key.xeye.io/api/health?x=1"
+      "https://xeye.io/key/api/health?x=1"
     );
     const viaHeader = new Request("https://key.xeye.io/", { headers: { "cf-visitor": '{"scheme":"http"}' } });
-    expect(canonicalRedirectTarget(viaHeader)).toBe("https://key.xeye.io/");
+    expect(canonicalRedirectTarget(viaHeader)).toBe("https://xeye.io/key");
     expect(redirectStatus("GET")).toBe(301);
     expect(redirectStatus("POST")).toBe(308);
 
-    const httpHome = await app.request("http://key.xeye.io/");
+    const httpHome = await app.request("http://key.xeye.io/?lang=en");
     expect(httpHome.status).toBe(301);
-    expect(httpHome.headers.get("location")).toBe("https://key.xeye.io/");
+    expect(httpHome.headers.get("location")).toBe("https://xeye.io/key?lang=en");
+    expect(httpHome.headers.get("strict-transport-security")).toContain("max-age=31536000");
     const workers = await app.request("https://xeye-key.example.workers.dev/llms.txt");
     expect(workers.status).toBe(301);
-    expect(workers.headers.get("location")).toBe("https://key.xeye.io/llms.txt");
+    expect(workers.headers.get("location")).toBe("https://xeye.io/key/llms.txt");
     const post = await app.request("https://xeye-key.example.workers.dev/api/check", { method: "POST" });
     expect(post.status).toBe(308);
-    const local = await app.request("http://127.0.0.1:43123/api/health");
+    expect(post.headers.get("location")).toBe("https://xeye.io/key/api/check");
+    const local = await app.request("http://127.0.0.1:43123/key/api/health");
     expect(local.status).toBe(200);
+    expect(local.headers.get("strict-transport-security")).toContain("max-age=31536000");
+  });
+});
+
+describe("brand hub", () => {
+  const html = read("public/index.html");
+
+  it("ships the pixel hub without a team signature or a real name", () => {
+    expect(html).toContain('class="pixel-eye"');
+    expect(html).toContain("Xeye Labs");
+    expect(html).not.toContain("Xeye Team");
+    expect(html).not.toContain("罗棋琛");
+    expect(html).not.toContain("Qichen");
+    expect(html).not.toContain("Max Luo");
+    expect(html).toContain('action="/key"');
+    expect(html).toContain('name="address"');
+    expect(html).toContain("https://onekey.so/r/AJRSF2");
+    expect(html).toContain("https://www.ellipal.com/?rfsn=9442876.e21210");
+    expect(html).toContain("https://keyst.one/?rfsn=9442838.a0eed0&amp;utm_source=refersion&amp;utm_medium=affiliate&amp;utm_campaign=9442838.a0eed0");
+    expect(html).toContain("https://www.safepal.com/store/s1?ref=nzrkywq");
+    expect(html).toContain('rel="sponsored noopener"');
+    expect(html).toContain('rel="canonical" href="https://xeye.io/"');
+    expect(html).toContain("Web3 安全自查工具箱：免费、只读、无需连接钱包");
+    const png = readFileSync(resolve(root, "public/og-image.png"));
+    expect(png.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+    expect(png.readUInt32BE(16)).toBe(1200);
+    expect(png.readUInt32BE(20)).toBe(630);
+  });
+
+  it("renders English on the server", async () => {
+    const en = await renderBrandEnglish(html);
+    expect(en).toContain("<title>Xeye Labs — Web3 security self-check tools</title>");
+    expect(en).toContain('rel="canonical" href="https://xeye.io/?lang=en"');
+    expect(en).toContain("Web3 security self-check tools. Free, read-only, no wallet connection.");
+    expect(en).toContain('id="lang-field" value="en"');
+    expect(en).not.toContain("Xeye Team");
+  });
+
+  it("serves the IndexNow key and retires the old blog", async () => {
+    const key = await app.request(`http://127.0.0.1/${INDEXNOW_KEY}.txt`);
+    expect(key.status).toBe(200);
+    expect(await key.text()).toBe(INDEXNOW_KEY);
+    expect(read(`public/${INDEXNOW_KEY}.txt`).trim()).toBe(INDEXNOW_KEY);
+    const ico = readFileSync(resolve(root, "public/favicon.ico"));
+    expect(ico.subarray(0, 4).toString("hex")).toBe("00000100");
+    const gone = await app.request("http://127.0.0.1/posts/hello");
+    expect(gone.status).toBe(410);
+    const missing = await app.request(
+      "http://127.0.0.1/not-a-page",
+      {},
+      { ASSETS: { fetch: async () => new Response("missing", { status: 404 }) } }
+    );
+    expect(missing.status).toBe(404);
+    expect(await missing.text()).toContain("没有这一页");
   });
 });

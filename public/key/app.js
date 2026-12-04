@@ -516,7 +516,7 @@ $("#check-btn").onclick = async () => {
   $("#scan-progress").classList.add("on");
   skeletons(ok.length);
   try {
-    const res = await fetch(`/api/check?lang=${lang}`, {
+    const res = await fetch(`/key/api/check?lang=${lang}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ addresses: ok }),
@@ -703,7 +703,7 @@ $("#domain-btn").onclick = async () => {
   if (!domain) { toast(t().needDomain); return; }
   $("#domain-btn").disabled = true;
   try {
-    const res = await fetch(`/api/pqc/domain?lang=${lang}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ domain, lang }) });
+    const res = await fetch(`/key/api/pqc/domain?lang=${lang}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ domain, lang }) });
     const data = await res.json();
     if (!res.ok || data.error) { $("#domain-notes").textContent = data.error || t().upstream; return; }
     const score = paintDomain(data, true);
@@ -736,7 +736,7 @@ $("#repo-btn").onclick = async () => {
   $("#repo-btn").disabled = true;
   $("#repo-meta").textContent = t().scanning;
   try {
-    const res = await fetch(`/api/pqc/github?lang=${lang}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ repo, lang }) });
+    const res = await fetch(`/key/api/pqc/github?lang=${lang}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ repo, lang }) });
     const data = await res.json();
     if (!res.ok || data.error) { $("#repo-meta").textContent = data.error || t().upstream; return; }
     paintRepo(data, true);
@@ -764,7 +764,7 @@ $("#copy-cbom").onclick = () => {
   navigator.clipboard.writeText(JSON.stringify(lastCbom, null, 2)).then(() => toast(t().copied)).catch(() => toast(t().copyFail));
 };
 
-const SITE = "https://key.xeye.io";
+const SITE = "https://xeye.io/key";
 function resultLines() {
   return currentResults.map((r) => `${r.address} [${chainLabel(r)}] ${r.verdict}`);
 }
@@ -977,3 +977,11 @@ if (announceDismiss) announceDismiss.onclick = () => {
 applyLang();
 $("#addr-input").dispatchEvent(new Event("input"));
 renderResults([]);
+
+const presetAddr = new URL(location.href).searchParams.get("address");
+if (presetAddr && presetAddr.trim()) {
+  $("#addr-input").value = presetAddr.trim().replace(/[,\s]+/g, "\n");
+  $("#addr-input").dispatchEvent(new Event("input"));
+  showTab("chain");
+  if (recognized(splitLines($("#addr-input").value)).length) $("#check-btn").click();
+}

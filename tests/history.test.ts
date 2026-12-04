@@ -12,7 +12,7 @@ import {
   upsertHistory,
   writeHistory,
   HISTORY_LIMIT,
-} from "../public/history.js";
+} from "../public/key/history.js";
 
 function memoryStorage() {
   const map = new Map<string, string>();

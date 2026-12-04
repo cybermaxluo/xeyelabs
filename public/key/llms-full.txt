@@ -1,0 +1,118 @@
+# Xeye Key — technical reference
+
+Canonical page: https://xeye.io/key
+English page: https://xeye.io/key?lang=en
+Organization: Xeye Labs (Xeye), https://xeye.io
+Languages: zh-CN (default) and English, each with its own URL.
+This file is the citation copy of the rules implemented on that page. It is not a promise about future quantum computers, and it is not custody. Publishing this file does not change search ranking.
+
+## What it does
+
+Xeye Key is a free, read-only, non-custodial scanner. It answers two questions.
+
+1. Is this Bitcoin, EVM, or Solana public key already available on-chain?
+2. Do this domain's certificate-transparency rows, or this public GitHub repository, still depend on RSA or elliptic-curve algorithms, and what would a CycloneDX 1.6 CBOM of that scan contain?
+
+The price is $0. The page runs in a browser. It does not connect a wallet and it does not ask for a signature.
+
+## What it refuses
+
+- It never asks for a seed phrase, a private key, or a keystore.
+- It does not broadcast a transaction.
+- A lookup of an address is a read of public data, or, for Solana, a read of the address string itself.
+- Affiliate links to hardware wallets do not change a verdict. A purchase through those links can earn Xeye a commission at no extra price. The scan result is independent of that.
+
+## How public-key exposure works
+
+An address that has only received coins is often a hash, but the hash is not always of a public key. P2PKH (`1…`) and P2WPKH (`bc1q`) hash a public key. P2SH (`3…`, BIP 16, https://bips.dev/16/) hashes the redeem script, not a public key. An Ethereum address hashes a public key. The public key is not inside those hashes. After a spend or a signature, the public key, or the redeem script and any public key inside it, is copied into the transaction and can be stored by anyone. A bare P2PK output is different: the public key is already the scriptPubKey.
+
+Shor's algorithm, if a cryptographically relevant quantum computer exists, recovers a private key from a public key for RSA and for the elliptic curves in wide use, including secp256k1 and Ed25519. A hash still requires a preimage step before that. A public key that is already on-chain does not.
+
+This page does not claim a date for that computer. It reports whether the public key is already published.
+
+## Bitcoin
+
+Sources, in order: `https://mempool.space/api/address/{address}`, then `https://blockstream.info/api/address/{address}`.
+
+- `bc1p` (Taproot, P2TR): the tweaked public key is on-chain by design. Verdict: exposed by design, even when the output is unspent.
+- `1…` (P2PKH) and `bc1q` (P2WPKH): a spend (`spent_txo_count` on chain or in the mempool greater than 0) publishes the key. Verdict: exposed, spent. Received and never spent: the chain holds a public-key hash. Verdict: hash only.
+- `3…` (P2SH, BIP 16): the address is HASH160 of the redeem script, not of a public key. A spend reveals that script. If the script contains a public key (nested P2PKH, multisig, or similar), the key is published then. Until a spend, the script is not on-chain. This scanner cannot read the script. It uses the same spend count as P2PKH, and the verdict string is still "hash only". That means script-hash only, not "the public key is hidden by a pubkey hash".
+- No funded outputs and no explorer record: no on-chain activity. A failed lookup is reported as no activity, not as a spend.
+- The genesis address `1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa` is not hash-only. Its coinbase output is P2PK. The scriptPubKey in Bitcoin Core (`src/kernel/chainparams.cpp`, https://github.com/bitcoin/bitcoin/blob/master/src/kernel/chainparams.cpp) contains the uncompressed public key `04678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef38c4f35504e51ec112de5c384df7ba0b8d578a4c702b6bf11d5f` followed by `OP_CHECKSIG`. HASH160 of that key is this address. Explorers still show a spent count of 0 because the 50 BTC output is unspent. A spend-count heuristic would mislabel it as hash only. This scanner special-cases this one address and reports it exposed. It does not fetch scriptPubKey for any other output, so a different unspent bare P2PK is still reported as hash only.
+
+## EVM
+
+Chains read together: Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain. The same secp256k1 key signs on all six. A signature on one chain exposes that key for the other five as well.
+
+Each chain calls `eth_getTransactionCount`, `eth_getCode`, and `eth_getBalance`. Ethereum tries `https://ethereum-rpc.publicnode.com`, then `https://cloudflare-eth.com`. A JSON-RPC error is not stored as nonce 0 or empty code. The client tries the next endpoint. If every endpoint fails, that chain is marked failed rather than treated as an unused account.
+
+- Nonce greater than 0 on any chain: exposed, spent or signed.
+- Contract code other than `0x`: contract. The contract has no private key. Check the owner addresses. A Safe is exposed when its signers are.
+- Code that starts with `0xef0100` is an EIP-7702 delegation. The account is still an EOA, not a contract.
+- Nonce 0 on every chain and no contract code: hash only. No broadcast transaction was seen.
+- EIP-712 and Permit do not change nonce. This page cannot see them.
+
+## Solana
+
+A normal base58 address of 32 to 44 characters is the Ed25519 public key. Verdict: exposed by design. This version does not call an RPC and does not separate program-derived addresses from user keys.
+
+## Domain and repository (PQC / CBOM)
+
+Domain: `POST /key/api/pqc/domain` with a public hostname. Private addresses, localhost, link-local, and single-label names are rejected. The check reads `https://crt.sh/?q={domain}&output=json`. crt.sh rows do not include the key-exchange algorithm, so ML-KEM in a TLS handshake is not visible unless `DEEP_TLS_PROBE_URL` is configured. A crt.sh failure is reported as a note. It is not turned into a fake algorithm list.
+
+Repository: `POST /key/api/pqc/github` with `owner/repo` or a GitHub URL. The scan reads the default branch tree and a bounded set of manifest and source files for RSA, ECDSA, secp256k1, Ed25519, SHA-1, MD5, AES-128, and for ML-KEM, ML-DSA, Kyber, Dilithium, and OQS. The response includes a readiness score from 0 to 100, a CNSA 2.0 / NIST checklist, and a CycloneDX 1.6 CBOM (`bomFormat` CycloneDX, `specVersion` 1.6). An malformed name is HTTP 400. A missing repository is HTTP 404. GitHub rate limits are HTTP 502 with `reason: RATE_LIMIT`. Files already read are kept in the CBOM.
+
+## API shape
+
+- `GET /key/api/health`
+- `POST /key/api/check` with `addresses` or `text`. Separators are whitespace, commas, and semicolons. Duplicates collapse. More than 25 unique values is HTTP 400 `TOO_MANY`. Empty input is HTTP 400. Values that are not a Bitcoin, EVM, or Solana address are dropped.
+- `POST /key/api/pqc/domain`
+- `POST /key/api/pqc/github`
+- `POST /key/api/telegram/webhook` for `/start`, `/help`, `/check`, `/domain`, or a pasted address. If `TELEGRAM_WEBHOOK_SECRET` is set, a wrong `X-Telegram-Bot-Api-Secret-Token` is HTTP 403.
+
+Crawlers are asked, in `/robots.txt`, not to fetch `/key/api/`.
+
+## FAQ
+
+### Does this page ask for a seed phrase or a private key?
+
+No. It reads public chain data, certificate-transparency rows, and public GitHub files. It does not connect a wallet and it does not request a signature.
+
+### When is a public key treated as already on-chain?
+
+After a Bitcoin spend, the key is in the transaction. A Taproot `bc1p` output carries the tweaked key even before a spend. An unspent P2PKH or P2WPKH output is a public-key hash. An unspent P2SH output is a redeem-script hash (BIP 16), not a public-key hash. The genesis coinbase is P2PK, so its public key is already in block 0. An EVM nonce above 0 means that secp256k1 key has signed. A Solana address is the Ed25519 key. An EVM address that has never sent a transaction is still an address hash.
+
+### What does Shor's algorithm change?
+
+Shor's algorithm recovers a private key from a known RSA or elliptic-curve public key, including secp256k1 and Ed25519. If the chain still has only a hash, an attacker still needs the preimage. If the public key is already published, that preimage step is gone. This page reports the publication. It does not predict when a quantum computer can run the algorithm.
+
+### Which networks are covered?
+
+Bitcoin, Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, and Solana. The six EVM chains share one secp256k1 key, so a signature on any one of them counts on the other five.
+
+### What do the domain and repository checks show?
+
+The domain check counts crt.sh rows. It does not see the TLS key exchange unless a deep probe is configured. The repository check returns a CycloneDX 1.6 CBOM, a 0–100 score, and a short CNSA 2.0 checklist for the files it managed to read.
+
+### What should a person do after an exposed result?
+
+Create a new key that has never signed, on a hardware wallet. Do not type the seed into a website. Move the funds once. Do not send change back to the old address. Stop signing with the exposed key. For a contract wallet, check every owner. The hardware-wallet links on the page are ads. They do not change the verdict.
+
+## Cold-wallet migration
+
+1. Paste the address. One address per line. Domain and repository checks are on the other tab.
+2. Read the public record. Bitcoin uses mempool.space, then blockstream.info. EVM reads nonce and code on six chains. No signature is sent.
+3. Open an exposed row. The lines under it are the concrete moves.
+4. Create the replacement key on a hardware wallet. Do not enter the seed phrase on this site or any other site.
+5. Sign the move on the device. Send change to the new wallet, not back to the exposed address.
+6. Retire the exposed key. Do not sign a Permit, a message, or a new transaction with it.
+
+## Limits
+
+- A zero balance does not mean the key never signed. The check uses nonce and spend counts.
+- Spend counts do not reveal `scriptPubKey`. The genesis address is the one bare-P2PK exception. Other unspent bare public keys are reported as hash only.
+- A `3…` "hash only" result is a script hash (BIP 16), not a statement that a public key was hashed.
+- Permit and other off-chain signatures are invisible here.
+- Solana program-derived addresses are not classified separately.
+- crt.sh can time out. The page retries and, if it still fails, says so.
+- GitHub's unauthenticated rate limit can stop a repository scan early.

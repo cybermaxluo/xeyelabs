@@ -10,5 +10,14 @@
 /llms-full.txt
   Content-Type: text/markdown; charset=utf-8
 
+/key/llms.txt
+  Content-Type: text/markdown; charset=utf-8
+
+/key/llms-full.txt
+  Content-Type: text/markdown; charset=utf-8
+
 /
+  X-Robots-Tag: all
+
+/key
   X-Robots-Tag: all

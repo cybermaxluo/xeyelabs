@@ -1,9 +1,9 @@
-export const ZH_PAGE = "https://key.xeye.io/";
-export const EN_PAGE = "https://key.xeye.io/?lang=en";
+export const ZH_PAGE = "https://xeye.io/key";
+export const EN_PAGE = "https://xeye.io/key?lang=en";
 
 const EN_HOWTO_NAME = "Check whether a public key is exposed, then move it to a hardware wallet";
 
-function decodeAttr(value: string): string {
+export function decodeAttr(value: string): string {
   return value
     .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
@@ -20,12 +20,12 @@ function encodeText(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-function setMeta(html: string, attr: "name" | "property", key: string, value: string): string {
+export function setMeta(html: string, attr: "name" | "property", key: string, value: string): string {
   const re = new RegExp(`(<meta ${attr}="${key}" content=")[^"]*(")`, "g");
   return html.replace(re, `$1${encodeAttr(value)}$2`);
 }
 
-function swapLeafText(html: string, map: Map<string, string>): string {
+export function swapLeafText(html: string, map: Map<string, string>): string {
   return html.replace(
     /<([a-zA-Z][\w:-]*)([^<>]*?)\sdata-en="([^"]*)"([^<>]*)>([^<]*)<\/\1>/g,
     (full, tag: string, before: string, en: string, after: string, inner: string) => {
@@ -38,7 +38,7 @@ function swapLeafText(html: string, map: Map<string, string>): string {
   );
 }
 
-function swapOpenAttrs(html: string): string {
+export function swapOpenAttrs(html: string): string {
   return html.replace(/<([a-zA-Z][\w:-]*)(\s[^<>]*?)>/g, (full, tag: string, attrs: string) => {
     if (!/data-en-(?:placeholder|label|title)=/.test(attrs)) return full;
     const read = (name: string) => new RegExp(`(?:^|\\s)${name}="([^"]*)"`).exec(attrs)?.[1];
@@ -93,9 +93,11 @@ function englishJsonLd(html: string, map: Map<string, string>): string {
         node.inLanguage = "en";
       }
       if (type === "HowTo") node.name = EN_HOWTO_NAME;
-      if (type === "WebSite" || type === "WebApplication") node.url = EN_PAGE;
-      if (type === "FAQPage") node["@id"] = "https://key.xeye.io/?lang=en#faq";
-      if (type === "HowTo") node["@id"] = "https://key.xeye.io/?lang=en#howto";
+      if ((type === "WebSite" || type === "WebApplication") && (node.url === ZH_PAGE || node.url === `${ZH_PAGE}/`)) {
+        node.url = EN_PAGE;
+      }
+      if (type === "FAQPage") node["@id"] = `${EN_PAGE}#faq`;
+      if (type === "HowTo") node["@id"] = `${EN_PAGE}#howto`;
     }
     return `<script type="application/ld+json">\n${JSON.stringify(data, null, 2)}\n    </script>`;
   });
@@ -116,19 +118,23 @@ export function renderEnglishDocument(html: string): string {
   out = setMeta(out, "property", "og:locale:alternate", "zh_CN");
   out = setMeta(out, "name", "twitter:title", title);
   out = setMeta(out, "name", "twitter:description", description);
-  out = out.replace('rel="canonical" href="https://key.xeye.io/"', `rel="canonical" href="${EN_PAGE}"`);
-  out = out.replace('class="brand-link" href="/"', 'class="brand-link" href="/?lang=en"');
-  out = out.replace('class="foot-mark" href="/"', 'class="foot-mark" href="/?lang=en"');
+  out = out.replace(`rel="canonical" href="${ZH_PAGE}"`, `rel="canonical" href="${EN_PAGE}"`);
+  out = out.replace('class="brand-link" href="/key"', 'class="brand-link" href="/key?lang=en"');
+  out = out.replace('class="foot-mark" href="/key"', 'class="foot-mark" href="/key?lang=en"');
   out = swapLeafText(out, map);
   out = swapOpenAttrs(out);
   out = englishJsonLd(out, map);
   return out;
 }
 
-export async function localizedHome(request: Request, fetchAsset: (input: Request) => Promise<Response>): Promise<Response> {
+export async function localizedHome(
+  request: Request,
+  fetchAsset: (input: Request) => Promise<Response>,
+  assetPath = "/key/index.html"
+): Promise<Response> {
   const url = new URL(request.url);
   const assetUrl = new URL(url.toString());
-  assetUrl.pathname = "/";
+  assetUrl.pathname = assetPath;
   assetUrl.search = "";
   const asset = await fetchAsset(new Request(assetUrl.toString(), { method: "GET" }));
   const source = await asset.text();

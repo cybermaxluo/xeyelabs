@@ -1,45 +1,56 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /key/api/
 
 User-agent: Googlebot
 Allow: /
 Disallow: /api/
+Disallow: /key/api/
 
 User-agent: Bingbot
 Allow: /
 Disallow: /api/
+Disallow: /key/api/
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /api/
+Disallow: /key/api/
 
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /api/
+Disallow: /key/api/
 
 User-agent: GPTBot
 Allow: /
 Disallow: /api/
+Disallow: /key/api/
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /api/
+Disallow: /key/api/
 
 User-agent: Claude-SearchBot
 Allow: /
 Disallow: /api/
+Disallow: /key/api/
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /api/
+Disallow: /key/api/
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /api/
+Disallow: /key/api/
 
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /api/
+Disallow: /key/api/
 
-Sitemap: https://key.xeye.io/sitemap.xml
+Sitemap: https://xeye.io/sitemap.xml
