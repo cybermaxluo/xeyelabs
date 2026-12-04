@@ -137,8 +137,7 @@ const NEXT = {
   },
 };
 
-let lang = new URL(location.href).searchParams.get("lang") || localStorage.getItem("lang") || "zh";
-if (lang !== "en" && lang !== "zh") lang = "zh";
+let lang = new URL(location.href).searchParams.get("lang") === "en" ? "en" : "zh";
 const t = () => COPY[lang];
 
 function esc(s) {
@@ -317,6 +316,7 @@ $("#addr-input").addEventListener("input", () => {
     row.innerHTML = `<span>${i + 1}. ${esc(v)}</span><span class="badge ${cls}">${esc(label)}</span>`;
     det.appendChild(row);
   });
+  rememberKeyState();
 });
 $("#clear-addrs").onclick = () => {
   $("#addr-input").value = "";
@@ -344,6 +344,15 @@ if (!window.__xeyeKeyGlobals) {
 
 let currentResults = [];
 let currentFilter = "all";
+let rememberOn = false;
+function rememberKeyState() {
+  if (!rememberOn) return;
+  window.__xeyeKeyState = {
+    results: currentResults.slice(),
+    filter: currentFilter,
+    text: $("#addr-input") ? $("#addr-input").value : "",
+  };
+}
 let currentEntry = null;
 
 function category(r) {
@@ -421,6 +430,7 @@ function syncHardware() {
 
 function renderResults(results) {
   currentResults = results.slice();
+  rememberKeyState();
   syncHardware();
   const totals = chainStats(results);
   $("#k-total").textContent = String(totals.total);
@@ -983,14 +993,30 @@ if (announceDismiss) announceDismiss.onclick = () => {
 };
 
 applyLang();
-$("#addr-input").dispatchEvent(new Event("input"));
-renderResults([]);
 
-const presetAddr = new URL(location.href).searchParams.get("addr") || new URL(location.href).searchParams.get("address");
+const prior = window.__xeyeKeyState && typeof window.__xeyeKeyState === "object" ? window.__xeyeKeyState : null;
+const presetAddr = (new URL(location.href).searchParams.get("addr") || new URL(location.href).searchParams.get("address") || "").trim();
+const priorText = prior ? String(prior.text || "") : "";
+const priorFirst = priorText.trim().split(/[\s,;]+/).filter(Boolean)[0] || "";
+const sameWork = Boolean(prior && presetAddr && priorFirst && priorFirst.toLowerCase() === presetAddr.toLowerCase());
+const keepWork = Boolean(prior && Array.isArray(prior.results) && (sameWork || (!presetAddr && (prior.results.length || priorText))));
+rememberOn = true;
 window.__xeyeKeySeen = true;
-if (presetAddr && presetAddr.trim()) {
-  $("#addr-input").value = presetAddr.trim().replace(/[,\s]+/g, "\n");
+if (keepWork) {
+  if (priorText) $("#addr-input").value = priorText;
+  if (prior.filter === "exposed" || prior.filter === "protected" || prior.filter === "contract" || prior.filter === "all") {
+    currentFilter = prior.filter;
+    $$("#kpis .kpi").forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.filter === currentFilter)));
+  }
   $("#addr-input").dispatchEvent(new Event("input"));
-  showTab("chain");
-  if (recognized(splitLines($("#addr-input").value)).length) $("#check-btn").click();
+  renderResults(prior.results);
+} else {
+  $("#addr-input").dispatchEvent(new Event("input"));
+  renderResults([]);
+  if (presetAddr) {
+    $("#addr-input").value = presetAddr.replace(/[,\s]+/g, "\n");
+    $("#addr-input").dispatchEvent(new Event("input"));
+    showTab("chain");
+    if (recognized(splitLines($("#addr-input").value)).length) $("#check-btn").click();
+  }
 }

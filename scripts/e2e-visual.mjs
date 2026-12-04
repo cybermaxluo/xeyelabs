@@ -16,7 +16,7 @@ const puppeteer = require("puppeteer-core");
 
 const BASE = (process.env.E2E_BASE || "https://127.0.0.1:43123").replace(/\/$/, "");
 const CHROME = process.env.CHROME_PATH || "/usr/bin/google-chrome";
-const WIDTHS = [1440, 1280, 1024, 768, 375];
+const WIDTHS = (process.env.E2E_WIDTHS || "1440,1280,1024,768,375").split(",").map((item) => Number(item.trim())).filter((item) => item > 0);
 const VITALIK = "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045";
 const SHOTS = "/tmp/visual-shots";
 const ARTIFACTS = "/opt/cursor/artifacts";

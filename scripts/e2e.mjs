@@ -57,6 +57,7 @@ async function check(cat, name, fn) {
     }
     rows.push({ cat, name, ok: false, ms, extra: message });
     console.log(`FAIL  ${cat}  ${name}  ${ms}ms  ${message}`);
+    if (!message) console.log(err && err.stack ? err.stack : err);
   }
 }
 
@@ -356,8 +357,12 @@ async function browserSuite() {
       const page = await browser.newPage();
       const errors = [];
       const failed = [];
-      page.on("pageerror", (e) => errors.push(String(e)));
-      page.on("console", (msg) => { if (msg.type() === "error") errors.push(msg.text()); });
+      page.on("pageerror", (e) => errors.push(String(e) || "pageerror"));
+      page.on("console", (msg) => {
+        if (msg.type() !== "error") return;
+        const where = msg.location();
+        errors.push(msg.text() || `console ${where.url || ""}:${where.lineNumber || 0}`);
+      });
       page.on("response", (res) => {
         const url = res.url();
         if (res.status() >= 400 && url.startsWith(BASE)) failed.push(`${res.status()} ${url}`);
@@ -404,7 +409,17 @@ async function browserSuite() {
       assert(exportLabel.length > 0, "missing cbom button");
 
       await page.$eval('a[data-lang-link="en"]', (el) => el.click());
-      await page.waitForFunction(() => (document.documentElement.dataset.shellReady || "").includes("lang=en"));
+      try {
+        await page.waitForFunction(() => (document.documentElement.dataset.shellReady || "").includes("lang=en"), { timeout: 45000 });
+      } catch (error) {
+        const state = await page.evaluate(() => ({
+          ready: document.documentElement.dataset.shellReady || "",
+          href: location.href,
+          h1: document.querySelector("h1")?.textContent || "",
+          en: document.querySelector("[data-lang-link=en]")?.getAttribute("href") || "",
+        }));
+        throw new Error(`${error.message} ${JSON.stringify(state)} page=${errors.slice(0, 3).join(" | ")} http=${failed.slice(0, 3).join(" | ")}`);
+      }
       const en = await page.$eval("h1", (el) => el.textContent);
       assert(en.includes("Quantum Key Risk Check"), en);
       await page.$eval("#theme-toggle", (btn) => btn.click());
@@ -414,11 +429,21 @@ async function browserSuite() {
       const key = await page.$eval(".brand-key", (el) => el.textContent.trim());
       assert(mark > 40 && key === "Quantum Key Risk Check", `mark ${mark} ${key}`);
       await page.$eval('a[data-lang-link="zh"]', (el) => el.click());
-      await page.waitForFunction(() => {
-        const ready = document.documentElement.dataset.shellReady || "";
-        const h1 = document.querySelector("h1")?.textContent || "";
-        return h1.includes("量子密钥风险检测") && ready.startsWith("/key") && !ready.includes("lang=en");
-      });
+      try {
+        await page.waitForFunction(() => {
+          const ready = document.documentElement.dataset.shellReady || "";
+          const h1 = document.querySelector("h1")?.textContent || "";
+          return h1.includes("量子密钥风险检测") && ready.startsWith("/key") && !ready.includes("lang=en");
+        }, { timeout: 45000 });
+      } catch (error) {
+        const state = await page.evaluate(() => ({
+          ready: document.documentElement.dataset.shellReady || "",
+          href: location.href,
+          h1: document.querySelector("h1")?.textContent || "",
+          stored: localStorage.getItem("lang") || "",
+        }));
+        throw new Error(`${error.message} ${JSON.stringify(state)} page=${errors.slice(0, 3).join(" | ")}`);
+      }
       await page.$eval("#theme-toggle", (btn) => btn.click());
 
       await page.click("#tab-chain");
@@ -441,8 +466,12 @@ async function browserSuite() {
       const page = await browser.newPage();
       const errors = [];
       const failed = [];
-      page.on("pageerror", (e) => errors.push(String(e)));
-      page.on("console", (msg) => { if (msg.type() === "error") errors.push(msg.text()); });
+      page.on("pageerror", (e) => errors.push(String(e) || "pageerror"));
+      page.on("console", (msg) => {
+        if (msg.type() !== "error") return;
+        const where = msg.location();
+        errors.push(msg.text() || `console ${where.url || ""}:${where.lineNumber || 0}`);
+      });
       page.on("response", (res) => {
         if (res.status() >= 400 && res.url().startsWith(BASE)) failed.push(`${res.status()} ${res.url()}`);
       });
@@ -477,8 +506,9 @@ async function browserSuite() {
 }
 
 const started = performance.now();
-await apiSuite();
-await browserSuite();
+const only = process.env.E2E_ONLY || "";
+if (!only || only === "api") await apiSuite();
+if (!only || only === "ui") await browserSuite();
 const failed = rows.filter((r) => !r.ok);
 const skipped = rows.filter((r) => r.skip);
 const summary = {

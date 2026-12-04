@@ -215,6 +215,9 @@
     if (!link || link.target || link.origin !== location.origin) return;
     if (!shellPath(link.pathname)) return;
     event.preventDefault();
+    if (link.dataset.langLink === "zh" || link.dataset.langLink === "en") {
+      try { localStorage.setItem("lang", link.dataset.langLink); } catch { /* ignore quota */ }
+    }
     const url = withCarry(link.href, link.dataset.langLink);
     if (url.pathname === location.pathname && url.search === location.search && url.hash) {
       history.pushState({}, "", url.pathname + url.search + url.hash);
