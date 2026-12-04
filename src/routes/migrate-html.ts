@@ -241,7 +241,7 @@ export function migratePage(lang: Lang, address: string): string {
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/tools.css" />
-  <link rel="stylesheet" href="/shell.css?v=intel-board-20261204" />
+  <link rel="stylesheet" href="/shell.css?v=github-20261204" />
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
   <script>
     (function () {

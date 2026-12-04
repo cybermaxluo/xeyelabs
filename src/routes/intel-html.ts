@@ -152,7 +152,7 @@ function pageChrome(lang: Lang, path: string, title: string, description: string
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/tools.css" />
-  <link rel="stylesheet" href="/shell.css?v=intel-board-20261204" />
+  <link rel="stylesheet" href="/shell.css?v=github-20261204" />
   ${headLd}
 </head>
 <body data-tool="intel">

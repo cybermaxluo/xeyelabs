@@ -1,161 +1,128 @@
+<p align="left">
+  <a href="https://xeye.io"><img src="public/logo.svg" width="220" alt="Xeye Labs" /></a>
+</p>
+
 # Xeye Labs
 
-品牌站 [https://xeye.io](https://xeye.io)。量子密钥风险检测在 [https://xeye.io/key](https://xeye.io/key)。
+**Web3 安全研究与只读检查工具。**
 
-量子密钥风险检测查看公钥有没有上链。页面读取公开数据，不连接钱包。`key.xeye.io` 只做跳转。
+我们研究区块链、钱包和交易所的安全问题，并把研究中的检查方法做成可以直接使用的工具。输入公开地址，可以查看公钥暴露、代币授权、地址投毒和合约风险线索；研究区提供交易所安全架构指南与公开事件复盘。
 
-简体中文在上；English below.
+[访问网站](https://xeye.io) · [开始检查](https://xeye.io/lookup) · [阅读研究](https://xeye.io/research) · [English](README.en.md)
 
-## 功能概览
+所有检查只读取公开数据。网站不连接钱包，不请求签名，不收集私钥或助记词，也不代用户发送交易。
 
-- 前端：浅色页面，默认中文，可切英文。扫描记录在浏览器 `localStorage`，可搜索、筛选、回看，并和上次同一条查询对比。
-- 链上：只读查 Bitcoin、六条 EVM、Solana 的公钥是否已经上链。  
-  - Bitcoin：Esplora（mempool.space）+ blockstream.info 兜底；Taproot P2TR 视为按设计公开；已花费视为暴露；仅收未花视为哈希保护；统计确认余额（BTC）
-  - EVM：并发 `eth_getTransactionCount` / `eth_getCode` / `eth_getBalance`（Ethereum/Base/Arbitrum/Optimism/Polygon/BNB），EOA 且 nonce>0 视为暴露；合约地址提示“检查所有者”；全 0 视为“仅哈希保护”
-  - Solana：地址即公钥，视为按设计公开
-- 模块二：PQC 预检  
-  - `POST /key/api/pqc/domain`：严格校验域名（拒绝 IP/localhost/内网后缀），查询 CT 日志。密钥交换要另配 `DEEP_TLS_PROBE_URL`
-  - `POST /key/api/pqc/github`：扫描 GitHub 公库清单/源码（限额），检测传统密码学与 PQC 相关关键词，输出 CycloneDX 1.6 CBOM JSON 与 PQC Readiness Score
-- Telegram Bot Webhook：`/key/api/telegram/webhook`（支持 `/start` `/help` `/check <addr>` `/domain <host>`；可校验 `X-Telegram-Bot-Api-Secret-Token`）
-- 速率限制与输入校验：基础内存令牌桶 + SSRF 域名校验
-- 测试：Vitest 单元测试覆盖 BTC/EVM/Solana 判定、域名校验、CBOM 形状、Telegram 命令解析
+## 可以用它做什么
 
-## 交易所安全研究
+| 工具 | 用途 | 在线入口 |
+| --- | --- | --- |
+| 量子密钥风险检测 | 检查 Bitcoin、EVM、Solana 地址的公钥暴露情况；预检域名证书与 GitHub 项目中的密码学使用线索 | [/key](https://xeye.io/key) |
+| 授权检查 | 查询公开记录中的 ERC-20 授权与 NFT 全局授权，提供进一步核查入口 | [/approve](https://xeye.io/approve) |
+| 地址投毒检查 | 对比最近转账中的相似地址，提示零金额转账、假代币等可疑线索 | [/poison](https://xeye.io/poison) |
+| 合约风险快查 | 查看代理槽、所有者类型、源码验证状态与常见危险函数选择器 | [/contract](https://xeye.io/contract) |
+| 抗量子迁移 | 解释如何减少公钥暴露，并梳理硬件钱包与地址迁移的操作要点 | [/migrate](https://xeye.io/migrate) |
+| 钱包安全情报 | 汇总钓鱼、恶意授权、地址投毒和钱包安全事件，给出受影响对象与核查建议 | [/intel](https://xeye.io/intel) |
+| 交易所安全研究 | 阅读安全架构指南、攻击路径、案例目录与防御矩阵 | [/research](https://xeye.io/research) |
 
-正文在 [https://xeye.io/research](https://xeye.io/research)。源仓库是 [crypto-exchange-security-research](https://github.com/cybermaxluo/crypto-exchange-security-research)。重新同步：
+界面默认使用简体中文，英文页面使用 `?lang=en`。检查历史保存在当前浏览器的 `localStorage` 中，不作为账户数据上传。
 
-```bash
-git clone https://github.com/cybermaxluo/crypto-exchange-security-research /tmp/research-src
-node scripts/build-research.mjs --from /tmp/research-src
+## 如何理解结果
+
+结果来自公开链上数据、RPC、区块浏览器索引和公开源码，适合发现线索、缩小核查范围。
+
+- **公钥暴露不等于私钥泄漏或资产已被盗。** Bitcoin Taproot 和 Solana 地址按设计公开公钥；EVM 的交易历史可用于判断外部账户是否已使用密钥签名。
+- **未检出不等于没有风险。** 查询窗口、上游限流、索引缺失或服务故障都可能影响覆盖范围，应结合每条链的状态与来源链接核查。
+- **合约检查是启发式检查。** 它不能替代源码审计，也不会证明某个合约可以安全交互。
+- **密码学预检不是完整的 PQC 审计。** GitHub 扫描有文件和体积限制，输出 CycloneDX 1.6 CBOM；域名 CT 记录不能单独证明实际 TLS 连接使用了哪种密钥交换算法。
+
+六条 EVM 网络包括 Ethereum、BNB Chain、Polygon、Arbitrum、Base 和 Optimism。各工具的数据覆盖不同：当前授权与投毒检查的 Etherscan V2 索引适用于 Ethereum、Polygon、Arbitrum；其余网络受可用公共索引限制。请勿把缺少记录解释为不存在授权或风险。
+
+## 项目结构
+
+项目使用 **TypeScript + Hono + Cloudflare Workers**。静态页面通过 Workers Static Assets 提供，钱包安全情报保存在 Cloudflare KV。
+
+```text
+src/
+  index.ts          Worker 路由与请求处理
+  classifiers/      Bitcoin、EVM、Solana 公钥暴露判断
+  tools/            授权、投毒与合约检查
+  routes/           页面、PQC、SEO 与 Telegram 路由
+  alerts.ts         情报校验与 KV 读写
+public/             页面、样式、脚本与研究内容
+scripts/            页面构建、共享导航、端到端与视觉检查
+tests/             Vitest 测试
+wrangler.toml       Worker、静态资源与 KV 配置
 ```
-
-脚本把十年攻防复盘的署名写成 Max Luo, Morgan Chen @ Xeye Labs，把架构指南的署名写成 Max Luo @ Xeye Labs，去掉法律姓名，并把 Markdown 转成 `public/research`。GitHub 仓库的 README 应加上指向 https://xeye.io/research 的链接；本仓库的构建不会改那个 GitHub 仓库。
 
 ## 本地开发
 
-1) 安装依赖
+需要 Node.js、npm。部署到 Cloudflare 时还需要对应账户权限。安装依赖以仓库锁文件为准：
+
 ```bash
-npm install
+git clone https://github.com/cybermaxluo/xeyelabs.git
+cd xeyelabs
+npm ci
+npm run dev
 ```
 
-2) 类型检查 & 测试
+开发服务默认使用 `43123` 端口。可用 `npm run dev -- --local-protocol https` 启动本地 HTTPS 服务。线上域名、HTTPS 与旧域名跳转由 Worker 统一处理。
+
+不配置 API 密钥也可以查看页面，但联网检查可能受到匿名限流或缺少索引的影响。本地变量使用未被 Git 跟踪的 `.dev.vars`；生产密钥使用 Cloudflare Secrets。
+
+### 检查与测试
+
 ```bash
 npm run typecheck
 npm test
-```
-
-3) 本地开发（43123 端口）
-```bash
-npm run dev
-```
-打开浏览器访问：http://127.0.0.1:43123
-
-4) 构建与 Dry Run
-```bash
-npm run build
 npm run deploy:dry-run
 ```
 
-## 域名
-
-Worker 名仍是 `xeye-key`。品牌站在 `https://xeye.io/`，量子密钥风险检测在 `https://xeye.io/key`，接口在 `/key/api/`。`APP_URL` 默认 `https://xeye.io/key`。`key.xeye.io` 和 `*.workers.dev` 会 301/308 到 `https://xeye.io/key`。`www.xeye.io` 会 301 到 `https://xeye.io`。
-
-## 部署（Cloudflare Workers）
-
-确保你已经登录 wrangler，并在 `wrangler.toml` 中按需设置变量（可选）：
-- `DEFAULT_LANG=zh|en`
-- `DEEP_TLS_PROBE_URL`（可选。外部 TLS 探针，请求方式不变）
-- `GITHUB_TOKEN`（可选，提高 GitHub API 速率）
-- `TELEGRAM_BOT_TOKEN`、`TELEGRAM_WEBHOOK_SECRET`（可选）
-
-### 钱包安全情报
-
-情报存在 KV，不随页面一起发布。先建命名空间，把返回的 id 写进 `wrangler.toml` 里 `ALERTS` 的 `id`（现在是占位的 32 个 0），再设密钥。不要把密钥写进仓库。
+端到端测试需要一个正在运行的测试服务和 Chrome。用 `E2E_BASE` 指向测试服务，用 `CHROME_PATH` 指定浏览器可执行文件，然后运行：
 
 ```bash
-npx wrangler kv namespace create ALERTS
+npm run test:e2e
+# 仅运行页面布局与跨页导航检查
+npm run test:visual
+```
+
+端到端测试会访问真实链上与第三方数据源，结果受上游可用性影响。视觉脚本检查中英文页面、多种屏幕宽度和页面间导航；默认将截图写入已忽略的 `test-results/`，也可通过 `E2E_SHOTS_DIR`、`E2E_ARTIFACTS_DIR` 指定目录。
+
+## 部署到自己的 Cloudflare 账户
+
+仓库中的 Worker 名称、域名路由和 KV id 属于 Xeye 的部署配置。自行部署时，先在 `wrangler.toml` 中替换为自己的资源，并将 `APP_URL` 指向自己的量子密钥风险检测页面。
+
+| 配置 | 类型 | 作用 |
+| --- | --- | --- |
+| `ALERTS` | KV binding | 存储钱包安全情报 |
+| `APP_URL`、`DEFAULT_LANG` | 普通变量 | 页面地址和默认语言 |
+| `ETHERSCAN_API_KEY` | Secret | Etherscan V2 查询 |
+| `GITHUB_TOKEN` | Secret | 提高公开 GitHub 仓库扫描的 API 限额 |
+| `ALERTS_ADMIN_TOKEN` | Secret | 保护情报管理接口 |
+| `TELEGRAM_BOT_TOKEN`、`TELEGRAM_WEBHOOK_SECRET` | 可选 Secret | Telegram Bot 与 webhook 校验 |
+| `DEEP_TLS_PROBE_URL` | 可选变量 | 外部 TLS 密钥交换探针 |
+
+使用交互式输入设置密钥，不把值写入代码、文档或 `wrangler.toml`：
+
+```bash
+npx wrangler login
+npx wrangler secret put ETHERSCAN_API_KEY
+npx wrangler secret put GITHUB_TOKEN
 npx wrangler secret put ALERTS_ADMIN_TOKEN
+npx wrangler secret list
+```
+
+为自己的账户创建并绑定 KV，完成类型检查、测试和部署预演后：
+
+```bash
 npx wrangler deploy
 ```
 
-写入一条（把令牌换成刚才设的密钥，正文按 schema）：
+`keep_vars = true` 用于保留当前 Wrangler 版本部署时的既有变量和 Secret。部署后仍应检查 Secret 名称、关键页面状态以及不带令牌的管理请求是否返回 `401`。不要向生产情报接口写入测试条目。
 
-```bash
-curl -sS -X POST https://xeye.io/api/admin/alerts \
-  -H "Authorization: Bearer REPLACE_WITH_TOKEN" \
-  -H "content-type: application/json" \
-  -d '{"items":[{"id":"example-note","date":"2026-12-04","title_zh":"示例标题","title_en":"Example title","source_handle":"xeye","url":"https://x.com/example/status/1","severity":"info","what_zh":"发生了什么。","what_en":"What happened.","who_zh":"谁会碰到。","who_en":"Who is affected.","action_zh":["打开 /approve 看授权。"],"action_en":["Open /approve and read the allowances."],"affected":["Ethereum"],"sources":["https://x.com/example/status/1"]}]}'
-```
+## 研究内容与贡献
 
-删除：`curl -X DELETE https://xeye.io/api/admin/alerts/example-note -H "Authorization: Bearer REPLACE_WITH_TOKEN"`。同一 id 再 POST 会覆盖。列表最多留 200 条。`GET /api/alerts` 返回最新 12 条。公告栏显示其中最新 6 条，窄屏那一条优先显示最新的高严重度记录。
+研究的规范发布位置是 [xeye.io/research](https://xeye.io/research)。研究原始材料来自 [crypto-exchange-security-research](https://github.com/cybermaxluo/crypto-exchange-security-research)，构建脚本位于 `scripts/build-research.mjs`；阅读网站内容不需要重新运行研究构建。
 
-部署：
-```bash
-wrangler deploy
-```
+欢迎通过 [Issues](https://github.com/cybermaxluo/xeyelabs/issues) 提供问题描述、使用的公开地址、预期结果和脱敏后的复现步骤。涉及真实密钥、账户凭据或未公开漏洞细节时，不要将其粘贴到公开 Issue。
 
-### 设置 Telegram Webhook（可选）
-
-1) 在 BotFather 获得 `TELEGRAM_BOT_TOKEN`  
-2) 部署成功后，设定 Webhook（示例）：
-```bash
-curl -X POST "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "url": "https://<your-worker-domain>/api/telegram/webhook",
-    "secret_token": "<same-as-TELEGRAM_WEBHOOK_SECRET>"
-  }'
-```
-
-## TLS 探针（可选）
-
-`workerd` 这边查的是 CT 日志。要拿到密钥交换算法和密钥长度，把一个能读 ClientHello（例如 `X25519MLKEM768`）的 HTTP 服务配到 `DEEP_TLS_PROBE_URL`。Worker 会请求 `?domain=example.com`，读 JSON `{ alg?: string, keyBits?: number }`。现有 API 字段不用改。
-
----
-
-# English
-
-## What this is
-
-[Quantum Key Risk Check](https://xeye.io/key), part of [Xeye Labs](https://xeye.io). Cloudflare Workers (TypeScript + Hono):
-- Light page, Chinese by default, English toggle. Scan history stays in `localStorage`: search, filter, replay, and compare with the previous check of the same query.
-- On-chain lookup for Bitcoin, six EVM chains, and Solana.
-- Domain CT lookup, optional TLS probe, and a GitHub public-repo scan that returns CycloneDX 1.6 CBOM JSON and a 0–100 score.
-- Telegram Bot webhook (`/key/api/telegram/webhook`) with optional secret header verification
-- Basic rate-limiting and strict hostname validation
-- Vitest unit tests
-
-## Develop
-```bash
-npm install
-npm run typecheck
-npm test
-npm run dev   # http://127.0.0.1:43123
-npm run build
-npm run deploy:dry-run
-```
-
-## Domain
-
-Worker name stays `xeye-key`. The hub is `https://xeye.io/`. Quantum Key Risk Check is `https://xeye.io/key` and its API is `/key/api/`. `APP_URL` defaults to `https://xeye.io/key`. `key.xeye.io` and `*.workers.dev` redirect to `https://xeye.io/key`. `www.xeye.io` redirects to `https://xeye.io`.
-
-## Deploy
-
-Set optional envs in `wrangler.toml`:
-`DEFAULT_LANG`, `DEEP_TLS_PROBE_URL`, `GITHUB_TOKEN`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`
-
-Then:
-```bash
-wrangler deploy
-```
-
-### Telegram webhook (optional)
-Use `setWebhook` with `secret_token` equals to `TELEGRAM_WEBHOOK_SECRET`.
-
-## Notes
-
-- BTC: Taproot P2TR is exposed by design; spent implies pubkey revealed. We also show confirmed balance.
-- EVM: Any EOA nonce>0 -> exposed across EVM; contract address -> advise to check owners; zero nonce -> hash-only.
-- Solana: address equals the Ed25519 public key by design.
-- Domain PQC: CT JSON lacks SPKI alg; `DEEP_TLS_PROBE_URL` keeps the contract stable to plug a TLS detector later.
-
+硬件钱包区域包含推广链接，页面已标明。第三方组件和研究材料遵循各自的许可证或版权声明；本仓库尚未单独指定项目许可证。

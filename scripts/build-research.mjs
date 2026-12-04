@@ -195,7 +195,7 @@ function shell(opts) {
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=wordmark-20261204" />
   <link rel="stylesheet" href="/tools.css" />
   <link rel="stylesheet" href="/research.css" />
-  <link rel="stylesheet" href="/shell.css?v=intel-board-20261204" />
+  <link rel="stylesheet" href="/shell.css?v=github-20261204" />
   <script type="application/ld+json">${JSON.stringify(opts.jsonLd).replaceAll("<", "\\u003c")}</script>
   ${bounce}
 </head>

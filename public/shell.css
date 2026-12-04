@@ -86,7 +86,18 @@ html:not([lang="en"]) .en { display: none; }
   letter-spacing: 0.06em;
   cursor: pointer;
 }
-.shell-lang { display: flex; margin-left: auto; border: 2px solid #1c3a2a; flex: 0 0 auto; }
+.shell-github {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 36px;
+  height: 36px;
+  margin-left: auto;
+  border: 2px solid #1c3a2a;
+}
+.shell-github img { display: block; }
+.shell-github:hover { background: #10291b; border-color: #39f58a; }
+.shell-lang { display: flex; border: 2px solid #1c3a2a; flex: 0 0 auto; }
 .shell-top a:focus-visible,
 .rail a:focus-visible,
 .shared button:focus-visible,

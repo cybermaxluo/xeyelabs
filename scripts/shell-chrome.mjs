@@ -52,6 +52,7 @@ export function shellTopHtml({ path, lang, addr = "", chain = "ethereum" }) {
     ${langField}
     <button type="submit">${bi("查询", "Check")}</button>
   </form>
+  <a class="shell-github" href="https://github.com/cybermaxluo/xeyelabs" target="_blank" rel="noopener noreferrer" aria-label="Xeye Labs on GitHub" title="GitHub"><img src="/github.svg" alt="" width="20" height="20" /></a>
   <nav class="shell-lang" aria-label="language">
     <a data-shell data-lang-link="zh" href="${esc(zhHref)}" ${lang === "zh" ? 'aria-current="page"' : ""}>中文</a>
     <a data-shell data-lang-link="en" href="${esc(enHref)}" ${lang === "en" ? 'aria-current="page"' : ""}>EN</a>
