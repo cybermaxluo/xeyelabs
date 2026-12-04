@@ -1,4 +1,4 @@
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import type { Env } from "./env.d.ts";
 import { cors } from "hono/cors";
 import { getPreferredLang, T } from "./utils/i18n";
@@ -16,6 +16,7 @@ import { localizedHome } from "./routes/locale-html";
 import { brandHome } from "./routes/brand-html";
 import { isLegacyBlogPath, statusDocument } from "./routes/status";
 import { lookupPage, toolLang, toolPage } from "./routes/tool-html";
+import { resolveResearch } from "./routes/research";
 import { scanApprovals, scanContract, scanPoison } from "./tools/scan";
 
 type AddressVerdict =
@@ -297,6 +298,36 @@ for (const id of TOOL_IDS) {
     return c.redirect(url.toString(), 301);
   });
   app.on(["GET", "HEAD"], `/${id}`, (c) => c.html(toolPage(id, toolLang(new URL(c.req.url)))));
+}
+
+app.on(["GET", "HEAD"], "/research", (c) => researchResponse(c));
+app.on(["GET", "HEAD"], "/research/*", (c) => researchResponse(c));
+
+async function researchResponse(c: Context<{ Bindings: Env }>) {
+  const url = new URL(c.req.url);
+  if (url.pathname.length > "/research".length && url.pathname.endsWith("/")) {
+    url.pathname = url.pathname.replace(/\/+$/, "");
+    return c.redirect(url.toString(), 301);
+  }
+  const lang = url.searchParams.get("lang") === "en" ? "en" : "zh";
+  const resolved = resolveResearch(url.pathname, lang);
+  if (!resolved) {
+    const missing = c.html(statusDocument(404), 404);
+    missing.headers.set("x-robots-tag", "noindex");
+    return missing;
+  }
+  const assetUrl = new URL(c.req.url);
+  assetUrl.pathname = resolved.file;
+  assetUrl.search = "";
+  const asset = await c.env.ASSETS.fetch(new Request(assetUrl.toString(), { method: "GET" }));
+  if (asset.status === 404) return c.html(statusDocument(404), 404);
+  const headers = new Headers(asset.headers);
+  if (resolved.kind === "page") headers.set("content-type", "text/html; charset=utf-8");
+  if (resolved.file.endsWith(".csv")) headers.set("content-type", "text/csv; charset=utf-8");
+  if (resolved.file.endsWith(".json")) headers.set("content-type", "application/json; charset=utf-8");
+  headers.set("x-robots-tag", "all");
+  headers.set("cache-control", "public, max-age=300");
+  return new Response(c.req.method === "HEAD" ? null : asset.body, { status: asset.status, headers });
 }
 
 app.get("/lookup", (c) => {

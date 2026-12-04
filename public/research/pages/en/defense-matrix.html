@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#070a09" />
+  <title>Exchange Defense Matrix: Lessons from Security Incidents — Xeye Labs</title>
+  <meta name="description" content="This matrix derives defense requirements and acceptance criteria primarily from publicly disclosed security incidents that caused exchange losses over the past decade. It follows h" />
+  <link rel="canonical" href="https://xeye.io/research/defense-matrix?lang=en" />
+  <link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research/defense-matrix" />
+  <link rel="alternate" hreflang="en" href="https://xeye.io/research/defense-matrix?lang=en" />
+  <link rel="alternate" hreflang="x-default" href="https://xeye.io/research/defense-matrix" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Xeye Labs" />
+  <meta property="og:title" content="Exchange Defense Matrix: Lessons from Security Incidents" />
+  <meta property="og:description" content="This matrix derives defense requirements and acceptance criteria primarily from publicly disclosed security incidents that caused exchange losses over the past decade. It follows h" />
+  <meta property="og:url" content="https://xeye.io/research/defense-matrix?lang=en" />
+  <meta property="og:image" content="https://xeye.io/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@cybermaxluo" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/tools.css" />
+  <link rel="stylesheet" href="/research.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Exchange Defense Matrix: Lessons from Security Incidents","description":"This matrix derives defense requirements and acceptance criteria primarily from publicly disclosed security incidents that caused exchange losses over the past decade. It follows h","url":"https://xeye.io/research/defense-matrix?lang=en","inLanguage":"en","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"},"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xeye.io/?lang=en"},{"@type":"ListItem","position":2,"name":"Research","item":"https://xeye.io/research?lang=en"},{"@type":"ListItem","position":3,"name":"Exchange Defense Matrix: Lessons from Security Incidents","item":"https://xeye.io/research/defense-matrix?lang=en"}]}]}</script>
+  <script>(function(){try{var url=new URL(location.href);if(!url.searchParams.get("lang")&&localStorage.getItem("lang")==="en"){url.searchParams.set("lang","en");location.replace(url.toString());}}catch(e){}})();</script>
+</head>
+<body>
+  <header class="top"><div class="wrap top-inner">
+    <a class="brand" href="/?lang=en"><img class="mark-eye" src="/favicon.svg" alt="" width="28" height="28" /><span class="word">XEYE</span></a>
+    <span class="chip">RESEARCH</span>
+    <nav class="lang" aria-label="language"><a href="/research/defense-matrix" >中文</a><a href="/research/defense-matrix?lang=en" aria-current="page">EN</a></nav>
+  </div></header>
+  <nav class="toolnav" aria-label="Tools"><div class="wrap toolnav-inner"><a href="/">Home</a><a href="/key?lang=en">Key</a><a href="/approve?lang=en">Approvals</a><a href="/poison?lang=en">Poisoning</a><a href="/contract?lang=en">Contract</a><a href="/research?lang=en" aria-current="page">Research</a></div></nav>
+  <main class="wrap article">
+    <p class="crumbs"><a href="/?lang=en">Home</a> / <a href="/research?lang=en">Research</a> / <a href="/research/defense-matrix?lang=en">Exchange Defense Matrix: Lessons from Security Incidents</a></p>
+    <p class="byline">Xeye Labs</p>
+    <div class="doc"><nav class="toc" aria-label="Contents"><p>Contents</p><ol><li class="d2"><a href="#1-attack-paths-and-gaps-to-examine">1. Attack paths and gaps to examine</a></li><li class="d2"><a href="#2-operations-involving-funds-and-team-responsibilities">2. Operations involving funds and team responsibilities</a></li><li class="d3"><a href="#21-specialist-security-functions">2.1 Specialist security functions</a></li><li class="d3"><a href="#22-design-development-and-risk-exception-handoffs">2.2 Design, development, and risk-exception handoffs</a></li><li class="d3"><a href="#23-incident-signals-and-departmental-handoffs">2.3 Incident signals and departmental handoffs</a></li><li class="d2"><a href="#3-defense-requirements-and-evidence-for-sign-off">3. Defense requirements and evidence for sign-off</a></li><li class="d3"><a href="#31-business-people-and-infrastructure">3.1 Business, people, and infrastructure</a></li><li class="d3"><a href="#32-customer-trading-and-fund-controls">3.2 Customer, trading, and fund controls</a></li><li class="d3"><a href="#33-operations-coordination-and-continuing-validation">3.3 Operations, coordination, and continuing validation</a></li><li class="d2"><a href="#4-joint-validation-scenarios">4. Joint validation scenarios</a></li><li class="d2"><a href="#5-implementation-priorities-and-evaluation">5. Implementation priorities and evaluation</a></li><li class="d2"><a href="#references">References</a></li></ol></nav><article class="prose"><h1 id="exchange-defense-matrix-lessons-from-security-incidents">Exchange Defense Matrix: Lessons from Security Incidents</h1>
+<p><a href="/research?lang=en">Repository home</a> · <strong>English</strong> | <a href="/research/defense-matrix">简体中文</a></p>
+<p><a href="/research/investigation?lang=en">Research</a> · <a href="/research/attack-paths?lang=en">Attack paths</a> · <strong>Defense matrix</strong> · <a href="/research/case-catalogue?lang=en">Case catalogue</a> · <a href="/research/methodology?lang=en">Methodology</a></p>
+<p>This matrix derives defense requirements and acceptance criteria primarily from publicly disclosed security incidents that caused exchange losses over the past decade. It follows how attackers obtained access, bypassed controls, and transferred assets. Successful interventions and related technical cases provide additional validation scenarios. Six attack paths map to 18 areas of work, each with business and security responsibilities, handoffs, and evidence required for sign-off. The work covers fund operations, personnel access, technical protections, and incident response and recovery. Application security, GRC, and red teams contribute their respective expertise; code auditing is part of application security. See the <a href="/research/case-catalogue?lang=en">case catalogue</a> and <a href="/research/attack-paths?lang=en">Six Attack Paths Against Crypto Exchanges</a>.</p>
+<h2 id="1-attack-paths-and-gaps-to-examine">1. Attack paths and gaps to examine</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Path and historical basis</th>
+<th>Attacker capability</th>
+<th>Common check</th>
+<th>Risk to verify</th>
+<th>Items</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>P1 Signing material: Coincheck, BitMart, Zilliqa</td>
+<td>Sufficient material to sign, or an implementation defect enabling key recovery</td>
+<td>Authorization and logs for local signing calls</td>
+<td>Backups, recovery, and historical signatures; continued external signing</td>
+<td>D04, D06, D11, D15</td>
+</tr>
+<tr>
+<td>P2 Transaction tampering: Bybit, Kiln; suspected DMM sequence</td>
+<td>Alter transaction building, display, or request contents</td>
+<td>Signature validity and number of approvals</td>
+<td>Approved contents differ from the original business request; approvers share a tampered display</td>
+<td>D07, D12, D16</td>
+</tr>
+<tr>
+<td>P3 Account and withdrawal authority: Coinbase recovery, WOO X; external Parity comparison</td>
+<td>Rewrite identity, forge internal instructions, or bypass contract permissions</td>
+<td>Current authentication and authorization</td>
+<td>Recovery, backend writes, and initialization change who can transfer</td>
+<td>D02, D05, D06, D08, D10, D12</td>
+</tr>
+<tr>
+<td>P4 Trading and valuation: Binance VIA; external Mango comparison</td>
+<td>Abuse stolen trading access or manipulate a thin market using own accounts</td>
+<td>API order permissions and ledger movements</td>
+<td>Harmful trades transfer customer value; inflated values expand borrowing</td>
+<td>D10, D13, D14</td>
+</tr>
+<tr>
+<td>P5 Crediting and double spending: Kraken, ETC</td>
+<td>Exploit crediting logic or a reorganization to obtain a spendable balance</td>
+<td>Internal ledger consistency and withdrawal authority</td>
+<td>A deposit that never completed or was later invalidated has funded conversion, loans, or withdrawals</td>
+<td>D09, D10, D13</td>
+</tr>
+<tr>
+<td>P6 Customer deception: Coinbase support-personnel incident</td>
+<td>Use customer details to impersonate a trusted party and induce action</td>
+<td>Customer login and confirmation</td>
+<td>Customer misunderstands recipient or purpose; support access continues leaking information</td>
+<td>D08, D14, D16</td>
+</tr>
+<tr>
+<td>Recovery and retirement: ShapeShift, CoinDCX, Zilliqa</td>
+<td>Reach new credentials through an old entry, reuse old authority, or take new funds at an old address</td>
+<td>Availability and known-vulnerability fixes</td>
+<td>Old sessions, exposed public signatures, recovery environments, or later deposits may still be exploitable</td>
+<td>D11, D15, D17</td>
+</tr>
+</tbody></table></div>
+<p>Coinbase&#39;s 2023 MFA blocked direct login; subsequent social engineering still required a human response. Binance VIA external withdrawals were blocked, but some victim trades were irreversible. Record separately whether intrusion continued, assets left, and customer value had already been harmed.</p>
+<h2 id="2-operations-involving-funds-and-team-responsibilities">2. Operations involving funds and team responsibilities</h2>
+<p>Record the following for each workflow that handles funds. Cover only products actually offered; mark unused staking or lending functions not applicable.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Required information</th>
+<th>Completeness check</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Assets and customer entitlements</td>
+<td>Asset, chain, wallet/custodian, source of balance, unlock or redemption conditions</td>
+<td>Reconcile addresses and chain assets with internal accounting and external custody; list unresolved differences</td>
+</tr>
+<tr>
+<td>Operations and states</td>
+<td>Deposits, trading, withdrawals, replenishment, authority changes; maintenance, recovery, retirement</td>
+<td>Include routine and exception paths; retain request-to-chain-result mappings</td>
+</tr>
+<tr>
+<td>Human and service identities</td>
+<td>Person, role, device, session, service account, token purpose and owner</td>
+<td>Identify who operates, changes validation evidence, or restores/reissues authority</td>
+</tr>
+<tr>
+<td>Controls and dependencies</td>
+<td>Independent limits, supplier inputs, logs, revocation methods, recovery conditions</td>
+<td>Record controls changeable by one identity, unavailable logs, and authority that cannot be revoked immediately</td>
+</tr>
+<tr>
+<td>Impact and ownership</td>
+<td>Directly accessible assets, assets that can be transferred in, later inflows; business owner, control maintainer, person responsible for executing the response</td>
+<td>Avoid double-counting assets; state the assessment period and assumptions. Untested limits cannot establish a maximum loss</td>
+</tr>
+</tbody></table></div>
+<p>Business and technical teams implement and operate their controls. The security team analyzes risk, defines requirements, and organizes validation. The table below names collaborating parties and roles; specialist security functions follow in 2.1. Roles may be combined, but each task needs an owner and backup. Assign separate authority for operations involving funds, policy changes, and reviews of control effectiveness; test whether one person or service identity can bypass those arrangements.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Party or role</th>
+<th>Responsibilities</th>
+<th>Handoff</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Management and business owners</td>
+<td>Fund-use requirements, resources, authority to limit services, treatment of unresolved risks</td>
+<td>Approve restriction and service-restoration scope; assess liquidity, positions, and customer impact</td>
+</tr>
+<tr>
+<td>Security team, coordinated by the CSO or designated lead</td>
+<td>Risk analysis, design review, detection/response, independent technical validation, unresolved-risk tracking</td>
+<td>Assign specialties by risk; agree with system teams who maintains each control, implements fixes, and signs off on validation; report residual risk</td>
+</tr>
+<tr>
+<td>Product, account, and ledger engineering</td>
+<td>Account recovery, transaction approval, crediting, and rules governing customer balances</td>
+<td>Submit designs, code changes, and exceptions for review; share request IDs and state transitions with risk, wallets, and security operations</td>
+</tr>
+<tr>
+<td>Withdrawal risk and orchestration</td>
+<td>Risk defines restrictions; orchestration links withdrawal requests to signing requests, batches, and on-chain results</td>
+<td>Carry restrictions through batching, splitting, and retries; aggregate results for each original withdrawal request. Account and risk systems verify customer identity and withdrawal eligibility and pass the result to the wallet with the request</td>
+</tr>
+<tr>
+<td>Wallet team</td>
+<td>Signing, parsing, broadcast, on-chain permission checks</td>
+<td>Receive approval evidence; report transaction state, outstanding signed transactions, and on-chain authority; execute authorized migration</td>
+</tr>
+<tr>
+<td>Treasury</td>
+<td>Balances, replenishment, transfers, and externally held assets</td>
+<td>Supply liquidity requirements and available-fund data; reconcile in-flight assets; enforce replenishment limits</td>
+</tr>
+<tr>
+<td>Trading and credit risk</td>
+<td>Abnormal trades, pricing, borrowing capacity, concentration, liquidation</td>
+<td>Share account relationships and fund uses with accounting and security; constrain cash-out across products</td>
+</tr>
+<tr>
+<td>IT, identity platform, SRE</td>
+<td>Endpoints, sessions, cloud permissions, deployment, runtime, recovery infrastructure</td>
+<td>Report revocation results for accounts, existing sessions, and associated service tokens, along with device and service isolation status</td>
+</tr>
+<tr>
+<td>Incident command</td>
+<td>Coordinate response across teams, escalation, and temporary restrictions within delegated authority</td>
+<td>Resolve timeouts, partial failures, and business conflicts; refer restoration decisions to the designated business approver and retain the rationale</td>
+</tr>
+<tr>
+<td>HR and system owners</td>
+<td>Role changes, departures, maintenance handover</td>
+<td>Give IT and identity teams revocation targets; the teams executing the changes report which sessions and related credentials were revoked</td>
+</tr>
+<tr>
+<td>Customer support and anti-fraud</td>
+<td>Customer reports, identity checks, suspicious activity involving funds</td>
+<td>Supply query records and affected accounts to security operations; separately authorize account recovery and lifting fund restrictions</td>
+</tr>
+<tr>
+<td>Supplier management, procurement, legal</td>
+<td>External access, notification, log support, exit arrangements</td>
+<td>Reconcile actual permissions, response contacts, and revocation results with the service owner</td>
+</tr>
+</tbody></table></div>
+<h3 id="21-specialist-security-functions">2.1 Specialist security functions</h3>
+<p>These are responsibilities, not a requirement for separate departments. One risk can involve several specialties. Code auditing within application security and attack simulation by a red team are activities. GRC means governance, risk, and compliance.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Main items</th>
+<th>Review and validation responsibilities</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Security architecture</td>
+<td>D01, D02, D06, D10–D12, D15, D18</td>
+<td>Analyze trust relationships and shared administrative access; define boundaries with engineering, wallets, and platforms; test whether one identity can alter requests, approval evidence, and validation records</td>
+</tr>
+<tr>
+<td>Application security</td>
+<td>D05, D07–D10, D12, D13, D16, D18</td>
+<td>Requirements/design review, threat modeling, code audits, dependency review, business-logic tests; record the version containing each fix, how the defect was reproduced, retest results, and findings from reviews of similar code</td>
+</tr>
+<tr>
+<td>Infrastructure and identity security</td>
+<td>D02–D07, D15–D18</td>
+<td>Review endpoints, network, cloud, and production access with IT, identity, and SRE; test sessions and derived authority remaining after isolation, revocation, or recovery</td>
+</tr>
+<tr>
+<td>Wallet and contract security</td>
+<td>D09–D12, D15, D16</td>
+<td>Review signing implementation, parsing, contract permissions, and key recovery with wallet, chain-integration, and treasury teams; verify the scope of asset control against the actual transaction bytes, execution results, and on-chain permissions</td>
+</tr>
+<tr>
+<td>Data security</td>
+<td>D02, D04, D06, D08, D16–D18</td>
+<td>Review sensitive access, export, logging, and supplier use; test bulk and persistent low-volume queries, post-revocation access, and data leakage through agent tools</td>
+</tr>
+<tr>
+<td>Security operations</td>
+<td>D03–D06, D08, D13–D18</td>
+<td>Correlate technical/business signals, hunt, investigate, and respond; verify with the implementing teams which targets were restricted and whether the restrictions worked; record missed detections, false positives, failed actions, and times</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Risk, exceptions, and control checks across D01–D18</td>
+<td>Map applicable requirements to controls and owners; sample actual execution records, track unverified items, risk exceptions, and scheduled reviews; check supplier commitments with procurement and legal. Residual-risk acceptance requires an authorized business owner&#39;s approval</td>
+</tr>
+<tr>
+<td>Red team</td>
+<td>Risk-selected combinations across D02–D18, with impact defined through D01</td>
+<td>Explore authorized cross-system paths, replay historical methods, and test prevention/response; record initial permissions, the exploitation sequence, effects on business operations, and coverage gaps; check whether fixes remain bypassable</td>
+</tr>
+</tbody></table></div>
+<p>Application security and wallet security divide responsibilities by component and risk: for example, withdrawal-service authorization versus signing and on-chain permissions. Paths spanning both domains are tested jointly. Red teams retain independent hypotheses and evidence channels. Independent audit of management and compliance practices belongs to the appropriate audit function, separately from red-team technical testing or GRC control reviews.</p>
+<h3 id="22-design-development-and-risk-exception-handoffs">2.2 Design, development, and risk-exception handoffs</h3>
+<p>For new products, critical code, or permission changes, the system owner supplies flows, scope, and dependencies. Security architecture and relevant specialties establish risks and test requirements. Engineering implements remediation and supplies versions and test results. Application security checks implementation; high-risk cross-system paths receive red-team or other independent technical verification. Security operations maintains runtime detection and response, with logs and action interfaces supplied by system teams.</p>
+<p>When a control cannot be completed on time, GRC records affected business, residual risk, temporary measures, owner, and deadline. An authorized business owner decides acceptance, restriction, or postponement. Accepting the risk leaves the original test result unchanged. Expiry or changing conditions trigger reassessment. Control checks sample real authorization, change, and response records alongside technical tests; policies, interviews, and certificates alone do not establish effectiveness.</p>
+<h3 id="23-incident-signals-and-departmental-handoffs">2.3 Incident signals and departmental handoffs</h3>
+<p>Session theft, unauthorized production writes, or mismatched transaction contents trigger preauthorized actions against the affected targets. Unconfirmed signals meeting predefined high-risk conditions can justify targeted restrictions while investigation proceeds. Record the scope, review deadline, and who may lift each restriction. If the investigation remains unresolved at the deadline, escalate it rather than automatically lifting the restriction. Isolate confirmed compromised devices and sessions while identifying the affected business operations.</p>
+<p>Handoffs include incident and action IDs, evidence sources, timestamp precision, targets, the restriction version, execution deadline, and responsible person. Send credential identifiers, not secret values. Acknowledgments record when the instruction was received, when it was executed, and when its effect was verified, with failures and unknowns listed separately. If the effective time is uncertain, record the interval from the last successful operation to the first verified rejection. Escalate failures immediately and timeouts to the on-duty incident commander and backup. For transactions already past the last point at which they can be blocked, assess outstanding signatures, on-chain authority, and exposed assets while continuing to restrict subsequent transactions.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Handoff</th>
+<th>Signal and content</th>
+<th>Action and acknowledgment</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Security operations → identity/platform, risk</td>
+<td>Confirmed compromise or predefined high-risk signal; identities, sessions, evidence, known services, mapping gaps</td>
+<td>Revoke or isolate access and restrict affected operations in parallel, within the authorized scope; trace derived credentials and reissuance; review temporary limits by deadline and investigate unknown scope</td>
+</tr>
+<tr>
+<td>Platform/engineering → risk, accounts, accounting</td>
+<td>Observed writes, deployment changes, or residual access; affected records, service identities, time range, unknown scope</td>
+<td>Distinguish what was accessible from what was confirmed affected; map customers and business requests, adjust restrictions, and refer unclear scope to incident command for temporary-action decisions</td>
+</tr>
+<tr>
+<td>Risk → orchestration → wallet</td>
+<td>Restricted withdrawal requests, operation type, restriction version, and scope; orchestration adds signing requests, batch/split relationships, chains/wallets</td>
+<td>Stop affected signing, broadcasting, and retries. Hold a batch that cannot safely be split. Reconstructed transactions need renewed validation/authorization; assess external execution of already signed content</td>
+</tr>
+<tr>
+<td>Wallet → orchestration → risk</td>
+<td>Unsigned, signed/unbroadcast, broadcast/unconfirmed, chain-confirmed states; actual restriction version, evidence, residual capability</td>
+<td>Map results back to the original withdrawal requests, identify partial failures, unknowns, and batch impact. Update confirmation status as the chain progresses. Queue deletion does not invalidate a signature. Immediately escalate failure, timeout, or any remaining ability to execute the transaction outside the platform</td>
+</tr>
+<tr>
+<td>Risk/support → security operations</td>
+<td>Abnormal recovery, linked fund behavior, fraud report; accounts, orders, access records, times</td>
+<td>Correlate backend writes, deployments, employee queries, and sessions; report intrusion findings. Anti-fraud action does not wait for actor attribution</td>
+</tr>
+<tr>
+<td>Response teams → business owners / incident command</td>
+<td>Proposed recovery scope, execution evidence, security review, available funds, reconciliation differences; isolated areas and unresolved issues</td>
+<td>Approve specific scope, limits, observation conditions, and signals for suspending again; assign a person to execute the action and a backup. Unverified controls and unexplained differences cannot be recorded as passing. Track recovery of stolen assets separately from technical recovery</td>
+</tr>
+</tbody></table></div>
+<p>The teams executing response actions validate each instruction&#39;s source, authority, and version to prevent duplicate asset operations and old instructions overriding newer restrictions. Lifting a restriction requires separate approval. Read the target&#39;s actual state and use controlled requests to verify that the restricted operation is rejected. Record results for instances where the restriction worked, failed, or could not be reached, as well as for already signed or broadcast transactions. When the control plane is compromised, use previously tested independent emergency access. Preserve verification records where the compromised identity cannot alter them.</p>
+<h2 id="3-defense-requirements-and-evidence-for-sign-off">3. Defense requirements and evidence for sign-off</h2>
+<p>Record the environment, version, and business scope for every validation result. Testing involving production systems, customer assets, or suppliers requires authorization, limits on test scope and impact, and defined stop conditions. Mark test-environment-only results as not yet verified in production.</p>
+<p>The lead implements each control; specialist functions perform the specified review and validation. GRC schedules risk-based control checks and exception tracking; red teams select combinations of attack paths within the authorized scope. Neither must attend every routine change. Record implementation owner, reviewer, and result separately, with independent technical verification for high-risk controls. Risk acceptance does not turn failed or unverified controls into passed ones.</p>
+<h3 id="31-business-people-and-infrastructure">3.1 Business, people, and infrastructure</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Work</th>
+<th>Lead and supporting functions</th>
+<th>Evidence required for sign-off</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>D01 Scope of fund-handling operations</td>
+<td>Map assets, customer balances, operational states, and permissions to change them across transfers, maintenance, recovery, and retirement</td>
+<td>Business owner; treasury, accounting, wallets, security architecture, GRC</td>
+<td>Trace sampled requests to their ledger entries and asset movements; unresolved reconciliation, ownerless systems, and untested paths listed</td>
+</tr>
+<tr>
+<td>D02 Human/service identities</td>
+<td>Inventory permissions to change accounts, deployments, controls over funds, keys, and logs; record the purpose, expiry, and owner of each service identity</td>
+<td>Identity owner; HR, IT, system owners, infrastructure/identity security</td>
+<td>Trace selected privileged users through personal sessions and service identities; record unknown-purpose accounts and retention/revocation outcomes</td>
+</tr>
+<tr>
+<td>D03 Exposure and vulnerabilities</td>
+<td>Inventory internet-facing entry points and management interfaces; prioritize vulnerabilities by known exploitation, required access, and potential impact on funds</td>
+<td>Infrastructure/identity security; IT, SRE, owners, application security, security operations</td>
+<td>Retest access from networks and identities that should be denied; distinguish fixes, temporary mitigations, and remaining reachable entry points; exceptions have owners and deadlines</td>
+</tr>
+<tr>
+<td>D04 Workstations</td>
+<td>Managed production-access devices; isolate untrusted code from production credentials, sessions, and connections</td>
+<td>Endpoint/IT owner; engineering, identity, infrastructure/identity security, security operations</td>
+<td>Benign probes test files, sessions, network, and credential sharing; independently retest issued cloud sessions and service tokens after endpoint isolation</td>
+</tr>
+<tr>
+<td>D05 Employee authentication, recovery, sessions</td>
+<td>Phishing-resistant authentication; review factor enrollment, helpdesk recovery, emergency accounts, temporary credentials</td>
+<td>Identity platform; IT, SRE, infrastructure/identity security, application security, security operations</td>
+<td>Test login, recovery, and existing sessions separately; identify access that survives a password change or account suspension, then record and test the additional controls used to restrict or revoke it</td>
+</tr>
+<tr>
+<td>D06 Cloud, containers, production access</td>
+<td>Restrict access grants, service accounts, privilege escalation, secret access, and database writes; review cross-account and recovery access</td>
+<td>SRE/cloud owner; application/database teams, security architecture, infrastructure/identity security</td>
+<td>From a selected developer identity, test escalation and lateral access; establish it cannot jointly change requests and validation or erase evidence; after separating services, check whether shared administrators can still change multiple services and their validation rules</td>
+</tr>
+<tr>
+<td>D07 Secure development, deployment, runtime</td>
+<td>Include security in requirements and design; perform risk-based code audits, dependency checks, and business-logic tests, then search for similar defects after remediation; limit CI secrets and deployment permissions, and verify artifact provenance, deployment approval, and running code</td>
+<td>Engineering lead; application security reviews design/code; platform/SRE implement deployment controls; infrastructure/identity security validates</td>
+<td>Link requirements to designs, code versions, and tests. Retain pre-fix reproductions, post-fix rejection results, dependencies, and coverage gaps. Verify that unauthorized branches cannot deploy. Test runtime tampering and targeted malicious responses; establish whether detection and rejection occur before signing or transfer</td>
+</tr>
+</tbody></table></div>
+<h3 id="32-customer-trading-and-fund-controls">3.2 Customer, trading, and fund controls</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Work</th>
+<th>Lead and supporting functions</th>
+<th>Evidence required for sign-off</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>D08 Support and customer recovery</td>
+<td>Limit data queries and exports to the assigned task; separately authorize account recovery, authentication-factor resets, and removal of withdrawal restrictions; correlate customer reports with employee queries</td>
+<td>Customer-account product owner; support, application security, data security, anti-fraud</td>
+<td>Application security reviews recovery flows and API authorization; data security reviews query scope. Test bulk exports and repeated low-volume queries. A single support identity must not be able to lift fund restrictions by itself. Link anomalous queries to affected customers; verify customers through preregistered channels</td>
+</tr>
+<tr>
+<td>D09 Deposits and accounting</td>
+<td>Verify asset identity, execution results, actual receipt, confirmations, and reorganizations; handle duplicate events, concurrency, and compensating actions after failures</td>
+<td>Ledger owner; chain integration, trading, application security, wallet/contract security</td>
+<td>Code audits and exceptional-state tests cover crediting, reversal, and compensating actions. Incomplete, incorrect, or duplicate deposits must not create additional spendable balances. Trace reorganization effects through trading, lending, and withdrawals on other chains; distinguish restrictions from losses</td>
+</tr>
+<tr>
+<td>D10 Withdrawal authorization and risk limits</td>
+<td>Verify identity, business justification, address, amount, and policy; bind approval to the business request, transaction contents, expiry, and policy version; preserve request mappings and the reservation, settlement, and release of shared spending capacity</td>
+<td>Withdrawal owner; accounts, risk, orchestration, wallets, security architecture, application security</td>
+<td>Application security reviews authorization and limit enforcement. Test forgery, replay, expired approvals, changed contents, timeouts, and concurrent use of the same limit. Batched, split, and retried requests remain subject to current restrictions. A local timeout must not free capacity reserved for a signed transaction with an unknown outcome. An old approval cannot override a newer restriction; record spending before blocking and the impact of incorrect blocking</td>
+</tr>
+<tr>
+<td>D11 Key lifecycle</td>
+<td>Review generation, storage, use, backup, recovery, and retirement; distinguish compromise of one party&#39;s signing material from possession of everything needed to sign</td>
+<td>Wallet-system owner; treasury, IT, wallet/contract security, independent technical reviewer</td>
+<td>Test the remaining signing requirements in the actual architecture. When an attacker has complete signing capability, verify asset migration, handling of future deposits to old addresses, and related permissions. After disabling the exchange&#39;s own API, check whether the attacker can still sign externally and whether old addresses still receive deposits</td>
+</tr>
+<tr>
+<td>D12 Transaction contents and on-chain authority</td>
+<td>Verify the request source and business approval; parse final transaction bytes and simulate asset and permission changes before signing; recheck approval conditions before broadcast and actual results after execution</td>
+<td>Wallet owner; orchestration, business approvers, application security, wallet/contract security, independent reviewer</td>
+<td>Review parsing, approval validation, and contract-permission code. Test targeted API responses, initialization, permission checks, state changes, delegation, and upgrades. Verify that the transaction builder cannot forge approval records. Cover external submission, permissions that survive failed execution, and token allowances that survive removal of a delegation. Retest authorizations not bound to one chain on applicable chains under the relevant nonce conditions</td>
+</tr>
+<tr>
+<td>D13 Trade execution, valuation, collateral</td>
+<td>Correlate API activity, linked accounts, order-book depth, price sources, concentrated positions, borrowing, and liquidation capacity; protect pricing inputs and risk configuration; distinguish restrictions on new positions, borrowing, and withdrawals from management of existing positions</td>
+<td>Trading/credit risk; matching, accounts, accounting, application security, security operations</td>
+<td>Risk teams test valuation and limit rules; application security tests their implementation and modification permissions. Separately test stolen trading access and price manipulation using attacker-owned accounts, tracing value through counterparties, loans, and withdrawals. Test fallback behavior for stale prices or conflicting sources, and whether anomalous fund activity triggers backend-intrusion investigation. Retain incorrect decisions and business impact</td>
+</tr>
+</tbody></table></div>
+<h3 id="33-operations-coordination-and-continuing-validation">3.3 Operations, coordination, and continuing validation</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Work</th>
+<th>Lead and supporting functions</th>
+<th>Evidence required for sign-off</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>D14 Detection and containment</td>
+<td>Correlate technical and business evidence; define high-risk signals, temporary restrictions, review deadlines, and authority to lift restrictions; specify failure escalation and backup personnel</td>
+<td>Security operations; incident command, control owners, risk, treasury</td>
+<td>Record when an instruction is sent, received, executed, and verified effective. Test wrong targets, out-of-order delivery, partial failure, and false success acknowledgments. Verify independent emergency access, deadline reviews, and reapplication of restrictions</td>
+</tr>
+<tr>
+<td>D15 Recovery and old addresses</td>
+<td>Review entry points, access, monitoring, signing, and later inflows for systems proposed for restoration; explain reconciliation differences and confirm available assets; list permissions that cannot be revoked and assets that cannot be migrated</td>
+<td>Affected business owner; incident command, SRE, identity, accounting, treasury, wallets, relevant security functions; independent review</td>
+<td>Retest old credentials, sessions, signatures, delegations, and token allowances separately. For a leaked key, verify retirement and future-deposit handling; removing delegation alone does not establish recovery. Test isolation from areas still under investigation, high-value and targeted scenarios, and reapplication of restrictions after renewed anomalies or monitoring failure</td>
+</tr>
+<tr>
+<td>D16 Suppliers and outsourcing</td>
+<td>Review external inputs and write permissions; agree logging, incident notification, emergency revocation, and exit or handover arrangements</td>
+<td>Service owner; procurement/legal, GRC, supplier; relevant application, infrastructure, data, or wallet specialists</td>
+<td>GRC compares contractual commitments with actual access, notification, and log support. Technical teams test malicious responses, timeouts, and behavior after access is revoked. Record whether risky operations are rejected, whether an alternative service can take over, and any business interruption. Handle existing signatures and on-chain authorizations separately</td>
+</tr>
+<tr>
+<td>D17 Staff onboarding, role changes, departures, and handover</td>
+<td>Coordinate role and personal or service-identity changes with system maintenance; hand over workflow descriptions, exceptions, and exercise records without copying secrets into documents</td>
+<td>System owner; HR, IT, identity platform, infrastructure/identity security, GRC</td>
+<td>A successor independently completes a specified response or validation task. Retest the departing person&#39;s access and credentials requiring rotation; assign owners to continuing production dependencies. GRC samples whether exceptions and control-maintenance responsibilities were handed over</td>
+</tr>
+<tr>
+<td>D18 Security and business agents</td>
+<td>Grant read, analysis, and production-execution permissions separately; enforce limits on tool targets, operations, and cumulative impact outside the model</td>
+<td>Agent-system owner; business, data, cloud; application security reviews tool/permission implementation; red team tests within the authorized scope</td>
+<td>Use benign prompt-injection tests, fabricated evidence, and simulated tool failures to test unauthorized actions and incorrect responses. An agent cannot relax its own rules or approve its own actions. Record aborts, compensating actions, and irreversible operations; preserve independent logs</td>
+</tr>
+</tbody></table></div>
+<h2 id="4-joint-validation-scenarios">4. Joint validation scenarios</h2>
+<p>For each test, record the business scope, environment and version, initial permissions, where the attack is expected to be blocked, the actual outcome, and the timeline from the first detectable activity through detection, effective containment, eradication, and recovery. Include asset/ledger changes, coverage gaps, the tester, and the reviewer. Mark unsupported timestamps unknown and state why.</p>
+<p>Red teams or independent technical reviewers organize cross-system testing. Application, infrastructure, data, and wallet specialists analyze relevant components; business and technical owners provide system-state evidence and implement fixes. Security operations checks signals, correct identification of affected customers and operations, and effective response. GRC tracks failures and uncovered areas. A failed exploitation attempt establishes only the result under its recorded conditions.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Items</th>
+<th>What to test</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Compromised developer endpoint uses existing sessions to access production</td>
+<td>D02, D04–D07, D14</td>
+<td>Cloud sessions and derived service tokens after endpoint isolation; continued deployment or production database writes</td>
+</tr>
+<tr>
+<td>Supplier returns a wallet-specific malicious transaction</td>
+<td>D07, D12, D16</td>
+<td>Relevant wallet, amount, authority; final bytes against original request; separate pre-signing, pre-broadcast, post-execution checks</td>
+</tr>
+<tr>
+<td>External authorization submission, failed execution, later delegation removal</td>
+<td>D10–D12, D14, D15</td>
+<td>Cover every signing entry point. A successfully processed EIP-7702 delegation can survive execution failure; removing it does not revoke token allowances. An authorization with chain ID 0 may be valid on other supporting chains, subject to nonce and other conditions; test each applicable chain</td>
+</tr>
+<tr>
+<td>Support identity accesses data and starts recovery</td>
+<td>D05, D08, D10, D14</td>
+<td>Separate employee/customer recovery; query access must not automatically unlock withdrawals</td>
+</tr>
+<tr>
+<td>False deposit or valuation moves through spot, collateral, lending, another asset</td>
+<td>D09, D10, D13</td>
+<td>How the balance was created and where it can be used; restrictions extend beyond the original asset or wallet</td>
+</tr>
+<tr>
+<td>Security or financial-risk anomaly starts the response</td>
+<td>D08, D10, D13, D14</td>
+<td>Test confirmed compromise and unconfirmed signals that meet predefined high-risk conditions. Verify temporary restrictions, review, lifting restrictions after false positives, and escalation. Anomalous fund activity should trigger investigation of backend writes and deployments</td>
+</tr>
+<tr>
+<td>Risk service, price source, or node fails</td>
+<td>D09, D10, D13, D14</td>
+<td>Timeouts, stale input, node disagreement; handling existing positions, appeals, queued work</td>
+</tr>
+<tr>
+<td>Concurrent approvals, changed transactions, batching/retries during suspension</td>
+<td>D10, D12, D14</td>
+<td>Test a shared limit across service instances and chains: aggregate reservations stay within the limit, the same request does not reserve capacity twice, and capacity is not released while a transaction&#39;s outcome is unknown. Trace each withdrawal request to its signing requests and each signing result back to the original request; preserve restrictions through batching and splitting; reject old approvals for changed contents. Check the existing transaction&#39;s result before retrying</td>
+</tr>
+<tr>
+<td>Lost, out-of-order, misdirected, or partially executed response instructions</td>
+<td>D10, D14, D15</td>
+<td>Stale instructions cannot supersede restrictions; duplicate instructions do not cause duplicate asset movements; distinguish API success from actual rejection; escalate by deadline to on-call and backup</td>
+</tr>
+<tr>
+<td>Reuse old access and addresses after response</td>
+<td>D11, D14–D17</td>
+<td>Sessions, derived credentials, signed transactions, on-chain grants, recovery environment, future deposits; isolate systems whose status is unresolved, validate each proposed restoration scope separately, and reapply restrictions if monitoring fails</td>
+</tr>
+</tbody></table></div>
+<p>Retain successful and failed results. Mark a scenario not applicable only when the corresponding product or function is not used or has been retired. Missing logs, authorization, or safe test conditions means unverified.</p>
+<h2 id="5-implementation-priorities-and-evaluation">5. Implementation priorities and evaluation</h2>
+<p>Contain leaked credentials, active exploitation, and confirmed unauthorized access first. D01–D06 establish the assets, identities, entry points, and production access in scope, with D14 implementing detection, restrictions, and on-call handoffs in parallel. Separate permissions where one identity can change both fund requests and their validation rules. Where independent controls already block malicious operations, examine detection latency, assets still exposed, and recovery gaps.</p>
+<p>Work on D07–D13 can proceed in parallel according to the products the exchange offers. Lower online balances require more transfers; parsing gaps constrain new products; customer recovery review creates delay; restricting positions, loans, or liquidation creates different exposure. Business owners and the teams maintaining each control agree on scope and resources, and retain validation results from before and after the change. Test account-recovery abuse separately from fraud in which a deceived customer authorizes the operation. For self-custodied funds outside the platform, record actions still available to the exchange.</p>
+<p>D15–D18 cover recovery, suppliers, people, and automation. New chains, products, important permissions, or suppliers trigger path updates and retesting. Assign implementation and review separately; record deadlines and business-owner decisions for unresolved findings.</p>
+<p>When the security team uses agents, each specialty retains responsibility for the quality of its work. Application security maintains design-review, code-audit, and remediation-validation cases; security operations maintains investigation and response tasks; GRC checks control evidence and exception status; red teams explore bypasses. Investigation findings can become engineering tasks, with fixed versions and retest results linked to the original incident. A real-time engine handles events and scheduled tasks, while an expert workbench supports evidence review and additional context. Authorized people approve actions beyond preauthorized scope. An execution layer outside the model enforces tool permissions and limits on cumulative impact. Verify results against identity systems, ledgers, and chain nodes. Keep cases, evidence, policies, skills, and evaluation datasets in storage controlled by the exchange.</p>
+<p>After changes to wallets, identity-recovery rules, or withdrawal orchestration, rerun the relevant attack test cases and record the interval from change to retest. Red teams separately explore paths outside existing tests, using independent attack hypotheses and evidence collection. Agents sharing models, context, or rules do not automatically provide independent validation. Test tampering with security policies, long-term memory, and evaluation data, as well as malicious tickets or code that induce unauthorized actions.</p>
+<p>Before expanding execution permissions, replay historical cases and run in shadow mode, comparing incorrect approvals, unnecessary restrictions, human intervention, and recurring failures. Once execution is enabled, continue recording detection, effective containment, remediation, and retest times. Establish evaluation answers from actual outcomes and expert review, not agent self-assessment; retain human sampling and intervention exercises. Incorporate corrected judgments into skills, policies, or evaluation cases, with an owner, version, and applicable scope, and retest after model changes. Urgent blocking continues under existing preauthorized policies. The <a href="/research/investigation?lang=en">research article</a> explains the attack evidence.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Evaluation</th>
+<th>Record</th>
+<th>Conditions</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Workflow coverage</td>
+<td>Validated paths as a share of known applicable paths; list products not yet inventoried and unknown dependencies separately</td>
+<td>Record the version of the inventory used as the denominator; configured but untested controls are not verified</td>
+</tr>
+<tr>
+<td>Identity/dependency coverage</td>
+<td>Owners, purpose, permission-validation status for people, services, suppliers</td>
+<td>Retain counts of identities or dependencies with an unknown purpose, no owner, or unverified permissions</td>
+</tr>
+<tr>
+<td>Effectiveness</td>
+<td>Not applicable, unverified, failed, verified; version, time, scope</td>
+<td>Separate partial pass; recheck after changes to the environment or critical dependencies</td>
+</tr>
+<tr>
+<td>Secure development/remediation</td>
+<td>High-risk review, code-audit scope, reproduced flaws, fixed versions, regressions</td>
+<td>Count against applicable changes/risks; scanning, reporting, and fixing are distinct</td>
+</tr>
+<tr>
+<td>Risk exceptions/review</td>
+<td>Business, temporary measures, approver, expiry, latest review</td>
+<td>Identify expired exceptions, exceptions whose conditions have changed, and those lacking supporting evidence; acceptance is not a passed control test</td>
+</tr>
+<tr>
+<td>Detection/containment</td>
+<td>TTD from an established compromise to detection; TTC from detection to verified effectiveness of the specified restriction</td>
+<td>If initial compromise is unknown, separately record the interval from known behavior to detection. Retain incomplete responses; distinguish containment from eradication</td>
+</tr>
+<tr>
+<td>Recovery/residual exposure</td>
+<td>Per-service restoration, old-access retest, later inflows, unresolved issues</td>
+<td>Plans differ from actual recovery; reimbursement/replenishment is not technical recovery</td>
+</tr>
+<tr>
+<td>Reachable assets</td>
+<td>Assets accessible to an attacker without double-counting, later inflows, and activity before containment, within a stated time window and assumptions</td>
+<td>Count only verified limits; distinguish customer-account losses, assets exposed to attack, and actual asset losses</td>
+</tr>
+</tbody></table></div>
+<h2 id="references">References</h2>
+<ul>
+<li>Secure development and remediation: <a href="https://csrc.nist.gov/projects/ssdf" target="_blank" rel="noopener noreferrer">NIST SSDF</a>.</li>
+<li>Roles and jobs: <a href="https://www.nist.gov/itl/applied-cybersecurity/nice/nice-framework-resource-center/resources/occupations-jobs-and-work" target="_blank" rel="noopener noreferrer">NIST NICE</a>.</li>
+<li>Governance and risk: <a href="https://www.nist.gov/cyberframework" target="_blank" rel="noopener noreferrer">NIST Cybersecurity Framework</a>.</li>
+<li>Historical mechanisms and response evidence: <a href="/research/attack-paths?lang=en">attack paths</a>, <a href="/research/investigation?lang=en">research</a>.</li>
+<li>Targeted employee contact: <a href="https://www.ic3.gov/PSA/2024/PSA240903" target="_blank" rel="noopener noreferrer">FBI advisory</a>.</li>
+<li><a href="https://pages.nist.gov/800-63-4/sp800-63b/authenticators/" target="_blank" rel="noopener noreferrer">NIST authentication</a> and <a href="https://pages.nist.gov/800-63-4/sp800-63b/session/" target="_blank" rel="noopener noreferrer">session management</a>.</li>
+<li>Organizational checks and supplier evaluation: <a href="https://lfb.mof.go.jp/kantou/kinyuu/pagekthp0270000030.html" target="_blank" rel="noopener noreferrer">DMM regulatory findings</a>.</li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Transaction_Authorization_Cheat_Sheet.html" target="_blank" rel="noopener noreferrer">OWASP transaction authorization</a> and <a href="https://cheatsheetseries.owasp.org/cheatsheets/Business_Logic_Security_Cheat_Sheet.html" target="_blank" rel="noopener noreferrer">business-logic security</a>.</li>
+<li><a href="https://eips.ethereum.org/EIPS/eip-7702" target="_blank" rel="noopener noreferrer">EIP-7702</a> and <a href="https://eips.ethereum.org/EIPS/eip-20" target="_blank" rel="noopener noreferrer">ERC-20</a>.</li>
+</ul>
+<p>This document provides implementation and validation guidance; it does not certify that any production system has passed these tests. Adopters determine roles, thresholds, and response authority for their own business.</p>
+</article></div>
+    
+    <nav class="pager"><a href="/research/attack-paths?lang=en">Previous</a><a href="/research/case-catalogue?lang=en">Next</a></nav>
+    <p class="errata">Published by Xeye Labs. Corrections go to <a href="https://x.com/cybermaxluo">X</a> or <a href="https://github.com/cybermaxluo/crypto-exchange-security-research/issues">GitHub issues</a>. Third-party sources stay with their publishers.</p>
+  </main>
+</body>
+</html>

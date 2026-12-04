@@ -38,11 +38,31 @@ https://xeye.io/contract (English: https://xeye.io/contract?lang=en). POST https
 
 Public RPCs supply bytecode, the EIP-1967 implementation, admin, and beacon slots, and `owner()`. Sourcify v2 says whether a verified match exists. Bytecode is searched for fixed selectors: mint(address,uint256), pause(), unpause(), blacklist(address), addBlackList(address), setFee(uint256), setTax(uint256), upgradeTo(address), upgradeToAndCall(address,bytes), destroy(), kill(), and execute(address,uint256,bytes). A selector does not prove an outsider can call it. Owner code is classified as an EOA (including EIP-7702 delegation), a multisig when `getOwners()` is present, a timelock when `getMinDelay()` is present, or some other contract. The summary is a heuristic. It is not an audit.
 
+## Exchange security research
+
+Canonical hub: https://xeye.io/research
+English hub: https://xeye.io/research?lang=en
+Publisher: Xeye Labs. The pages do not carry a personal byline.
+
+The hub publishes two collections. The architecture guide (overview and chapters 01–07) is Chinese only. The ten-year review has Chinese and English: the investigation, six attack paths, an 18-item defense matrix, the case catalogue, and the methodology.
+
+Counts are taken from the vendored registry, not invented here. As of 2026-11-01 the registry has 98 records. 41 of those have a separate nominal US-dollar loss, totaling 11,582.86 million USD. The source index has 113 URLs. Amounts are incident-time nominal values. They are not audited net losses, and the registry is not a census. Some records are index-only. Defense items are proposals to validate.
+
+Downloads:
+
+- https://xeye.io/research/data/case-registry.csv
+- https://xeye.io/research/data/loss-sample.csv
+- https://xeye.io/research/data/statistics.json
+- https://xeye.io/research/data/sources.json
+
+Attack-path pages link to the read-only tools at /key, /poison, /approve, /contract, and to the cold-wallet section at https://xeye.io/#wallets. Those tools do not sign transactions.
+
+Rebuild from the public source with `node scripts/build-research.mjs --from <clone of https://github.com/cybermaxluo/crypto-exchange-security-research>`. The GitHub README should link to https://xeye.io/research.
+
 ## Not published
 
-Research titles on the homepage are not published articles. There is no body text and no mailing list behind them.
+Two research titles on the homepage are not published articles. There is no body text and no mailing list behind them.
 
-- CEX security architecture
 - Post-quantum readiness for wallets
 - AI agent security
 

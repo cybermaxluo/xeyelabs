@@ -20,6 +20,17 @@
 - 速率限制与输入校验：基础内存令牌桶 + SSRF 域名校验
 - 测试：Vitest 单元测试覆盖 BTC/EVM/Solana 判定、域名校验、CBOM 形状、Telegram 命令解析
 
+## 交易所安全研究
+
+正文在 [https://xeye.io/research](https://xeye.io/research)。源仓库是 [crypto-exchange-security-research](https://github.com/cybermaxluo/crypto-exchange-security-research)。重新同步：
+
+```bash
+git clone https://github.com/cybermaxluo/crypto-exchange-security-research /tmp/research-src
+node scripts/build-research.mjs --from /tmp/research-src
+```
+
+脚本会去掉个人署名，改成 Xeye Labs，并把 Markdown 转成 `public/research`。GitHub 仓库的 README 应加上指向 https://xeye.io/research 的链接；本仓库的构建不会改那个 GitHub 仓库。
+
 ## 本地开发
 
 1) 安装依赖

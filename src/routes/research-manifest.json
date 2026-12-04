@@ -1,0 +1,76 @@
+{
+  "sourceCommit": "fe1c053f54ff9dc546faede0f656ea9d9f023d2d",
+  "dateModified": "2026-11-30",
+  "pages": [
+    {
+      "path": "/research",
+      "zh": "/research/pages/zh/index.html",
+      "en": "/research/pages/en/index.html"
+    },
+    {
+      "path": "/research/investigation",
+      "zh": "/research/pages/zh/investigation.html",
+      "en": "/research/pages/en/investigation.html"
+    },
+    {
+      "path": "/research/attack-paths",
+      "zh": "/research/pages/zh/attack-paths.html",
+      "en": "/research/pages/en/attack-paths.html"
+    },
+    {
+      "path": "/research/defense-matrix",
+      "zh": "/research/pages/zh/defense-matrix.html",
+      "en": "/research/pages/en/defense-matrix.html"
+    },
+    {
+      "path": "/research/case-catalogue",
+      "zh": "/research/pages/zh/case-catalogue.html",
+      "en": "/research/pages/en/case-catalogue.html"
+    },
+    {
+      "path": "/research/methodology",
+      "zh": "/research/pages/zh/methodology.html",
+      "en": "/research/pages/en/methodology.html"
+    },
+    {
+      "path": "/research/architecture",
+      "zh": "/research/pages/zh/architecture.html",
+      "en": null
+    },
+    {
+      "path": "/research/architecture/01-identity-and-account-access",
+      "zh": "/research/pages/zh/architecture/01-identity-and-account-access.html",
+      "en": null
+    },
+    {
+      "path": "/research/architecture/02-asset-and-market-admission",
+      "zh": "/research/pages/zh/architecture/02-asset-and-market-admission.html",
+      "en": null
+    },
+    {
+      "path": "/research/architecture/03-trading-settlement-and-credit",
+      "zh": "/research/pages/zh/architecture/03-trading-settlement-and-credit.html",
+      "en": null
+    },
+    {
+      "path": "/research/architecture/04-wallet-and-custody",
+      "zh": "/research/pages/zh/architecture/04-wallet-and-custody.html",
+      "en": null
+    },
+    {
+      "path": "/research/architecture/05-treasury-and-payment-channels",
+      "zh": "/research/pages/zh/architecture/05-treasury-and-payment-channels.html",
+      "en": null
+    },
+    {
+      "path": "/research/architecture/06-production-infrastructure-and-data",
+      "zh": "/research/pages/zh/architecture/06-production-infrastructure-and-data.html",
+      "en": null
+    },
+    {
+      "path": "/research/architecture/07-fraud-compliance-and-security-operations",
+      "zh": "/research/pages/zh/architecture/07-fraud-compliance-and-security-operations.html",
+      "en": null
+    }
+  ]
+}

@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#070a09" />
+  <title>Six Attack Paths Against Crypto Exchanges — Xeye Labs</title>
+  <meta name="description" content="These six paths describe how attackers bypass or compromise controls over funds. Initial access methods, tools, and actor attribution are recorded separately. P1–P5 concern platfor" />
+  <link rel="canonical" href="https://xeye.io/research/attack-paths?lang=en" />
+  <link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research/attack-paths" />
+  <link rel="alternate" hreflang="en" href="https://xeye.io/research/attack-paths?lang=en" />
+  <link rel="alternate" hreflang="x-default" href="https://xeye.io/research/attack-paths" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Xeye Labs" />
+  <meta property="og:title" content="Six Attack Paths Against Crypto Exchanges" />
+  <meta property="og:description" content="These six paths describe how attackers bypass or compromise controls over funds. Initial access methods, tools, and actor attribution are recorded separately. P1–P5 concern platfor" />
+  <meta property="og:url" content="https://xeye.io/research/attack-paths?lang=en" />
+  <meta property="og:image" content="https://xeye.io/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@cybermaxluo" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/tools.css" />
+  <link rel="stylesheet" href="/research.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Six Attack Paths Against Crypto Exchanges","description":"These six paths describe how attackers bypass or compromise controls over funds. Initial access methods, tools, and actor attribution are recorded separately. P1–P5 concern platfor","url":"https://xeye.io/research/attack-paths?lang=en","inLanguage":"en","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"},"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xeye.io/?lang=en"},{"@type":"ListItem","position":2,"name":"Research","item":"https://xeye.io/research?lang=en"},{"@type":"ListItem","position":3,"name":"Six Attack Paths Against Crypto Exchanges","item":"https://xeye.io/research/attack-paths?lang=en"}]}]}</script>
+  <script>(function(){try{var url=new URL(location.href);if(!url.searchParams.get("lang")&&localStorage.getItem("lang")==="en"){url.searchParams.set("lang","en");location.replace(url.toString());}}catch(e){}})();</script>
+</head>
+<body>
+  <header class="top"><div class="wrap top-inner">
+    <a class="brand" href="/?lang=en"><img class="mark-eye" src="/favicon.svg" alt="" width="28" height="28" /><span class="word">XEYE</span></a>
+    <span class="chip">RESEARCH</span>
+    <nav class="lang" aria-label="language"><a href="/research/attack-paths" >中文</a><a href="/research/attack-paths?lang=en" aria-current="page">EN</a></nav>
+  </div></header>
+  <nav class="toolnav" aria-label="Tools"><div class="wrap toolnav-inner"><a href="/">Home</a><a href="/key?lang=en">Key</a><a href="/approve?lang=en">Approvals</a><a href="/poison?lang=en">Poisoning</a><a href="/contract?lang=en">Contract</a><a href="/research?lang=en" aria-current="page">Research</a></div></nav>
+  <main class="wrap article">
+    <p class="crumbs"><a href="/?lang=en">Home</a> / <a href="/research?lang=en">Research</a> / <a href="/research/attack-paths?lang=en">Six Attack Paths Against Crypto Exchanges</a></p>
+    <p class="byline">Xeye Labs</p>
+    <div class="doc"><nav class="toc" aria-label="Contents"><p>Contents</p><ol><li class="d2"><a href="#classification-and-coverage">Classification and coverage</a></li><li class="d2"><a href="#p1-signing-material-compromise">P1. Signing-material compromise</a></li><li class="d2"><a href="#p2-transaction-tampering">P2. Transaction tampering</a></li><li class="d2"><a href="#p3-account-or-withdrawal-authorization-takeover">P3. Account or withdrawal-authorization takeover</a></li><li class="d2"><a href="#p4-trading-and-valuation-manipulation">P4. Trading and valuation manipulation</a></li><li class="d2"><a href="#p5-erroneous-crediting-and-double-spending">P5. Erroneous crediting and double spending</a></li><li class="d2"><a href="#p6-deceived-customers-authorize-operations">P6. Deceived customers authorize operations</a></li><li class="d2"><a href="#external-mechanism-comparisons">External mechanism comparisons</a></li><li class="d2"><a href="#sources">Sources</a></li></ol></nav><article class="prose"><h1 id="six-attack-paths-against-crypto-exchanges">Six Attack Paths Against Crypto Exchanges</h1>
+<p><a href="/research?lang=en">Repository home</a> · <strong>English</strong> | <a href="/research/attack-paths">简体中文</a></p>
+<p><a href="/research/investigation?lang=en">Research</a> · <strong>Attack paths</strong> · <a href="/research/defense-matrix?lang=en">Defense matrix</a> · <a href="/research/case-catalogue?lang=en">Case catalogue</a> · <a href="/research/methodology?lang=en">Methodology</a></p>
+<p>These six paths describe how attackers bypass or compromise controls over funds. Initial access methods, tools, and actor attribution are recorded separately. P1–P5 concern platform funds and accounts; P6 extends to customers. One incident may involve several paths. The categories therefore overlap and do not cover every type of cyber risk.</p>
+<h2 id="classification-and-coverage">Classification and coverage</h2>
+<p>Each case records the initial access method, subsequent permission changes, attacker attribution, and source types. Do not add path-level case counts as though they were distinct incidents.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Path</th>
+<th>Coverage</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Private keys, backups, signing nonce defects</td>
+<td>P1</td>
+<td>Check both stolen keys and signing flaws that allow a key to be recovered</td>
+</tr>
+<tr>
+<td>Malicious frontend, API output, request display</td>
+<td>P2</td>
+<td>Verify approval of the intended operation separately from the custody signature</td>
+</tr>
+<tr>
+<td>Account theft, recovery flaws, MFA bypass, production instructions, wallet permissions</td>
+<td>P3</td>
+<td>Includes flaws in account recovery, production write access, and wallet permission checks</td>
+</tr>
+<tr>
+<td>Stolen trading API credentials; price or collateral manipulation using attacker-owned accounts</td>
+<td>P4</td>
+<td>An authenticated trade can still cause losses through manipulation</td>
+</tr>
+<tr>
+<td>False deposits, erroneous credits, replay, reorganization, double spending</td>
+<td>P5</td>
+<td>Test internal accounting flaws separately from external settlement changes</td>
+</tr>
+<tr>
+<td>Deception that induces customers to transfer funds or grant permissions</td>
+<td>P6</td>
+<td>Targets customers; does not necessarily compromise an exchange wallet</td>
+</tr>
+<tr>
+<td>Contract permissions and collateral protocols: Parity and Mango</td>
+<td>P3 / P4</td>
+<td>These two cases illustrate attack mechanisms and are excluded from the CEX sample; other protocols require separate analysis</td>
+</tr>
+<tr>
+<td>Ransomware, DDoS, data exposure without fund impact</td>
+<td>Outside this model</td>
+<td>Still part of the threat model, but outside these six paths to financial loss</td>
+</tr>
+</tbody></table></div>
+<h2 id="p1-signing-material-compromise">P1. Signing-material compromise</h2>
+<p><strong>Sequence:</strong> exposed key storage or a signing-implementation flaw → attacker obtains enough material to sign → valid signature → transfer outside the exchange&#39;s approval workflow.</p>
+<p><strong>Failed control:</strong> failures in key protection, backup isolation, or the signing implementation allow the attacker to produce valid signatures independently.</p>
+<p><strong>Evidence:</strong> key-generation, access, export, backup, and recovery records; nonce behavior and implementation versions; correspondence between on-chain transactions, business requests, and signing records. On-chain data alone does not identify the broadcaster.</p>
+<p><strong>Validation:</strong> within the actual architecture, simulate compromise of one host, backup, or one party&#39;s signing material, then test which additional requirements still prevent signing. Where a complete private key is exposed, separately test asset migration and key retirement. Suspending the exchange&#39;s own signing service does not establish that the key is unusable.</p>
+<p><strong>Case notes:</strong> BitMart confirmed private-key theft but did not fully disclose the initial intrusion method. In the Zilliqa incident, a nonce-handling flaw in a legacy signing application allowed private keys for affected accounts to be recovered from public signatures.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Disclosed access and failure</th>
+<th>Attribution and limits</th>
+<th>Sources</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>EX008 — Coincheck 2018</td>
+<td>Platform assessment: malware on an employee endpoint enabled access to the internal network and theft of keys from the NEM server; assets left a hot wallet</td>
+<td>Unknown actor. Coin amounts, dollar estimates, and reimbursement figures differ and must be kept separate.</td>
+<td><a href="https://www.coincheckgroup.com/sec-filings/all-sec-filings/content/0001213900-25-007203/0001213900-25-007203.pdf" target="_blank" rel="noopener noreferrer">COINCHECK</a> · <a href="https://hacked.slowmist.io/?c=Exchange&amp;page=9" target="_blank" rel="noopener noreferrer">SM9</a> · <a href="https://coincheck.com/info/faq_nem" target="_blank" rel="noopener noreferrer">CCFAQ</a> · <a href="https://www.investing.com/news/stock-market-news/exclusive-coincheck-hackers-attempting-to-sell-stolen-cryptocurrency--executive-1171410" target="_blank" rel="noopener noreferrer">CCUSD</a></td>
+</tr>
+<tr>
+<td>EX042 — BitMart 2021</td>
+<td>Confirmed private-key theft; initial entry not fully disclosed; Ethereum and BSC hot wallets affected</td>
+<td>Unknown actor. The loss sample uses a later platform retrospective, with $196 million used as an alternative estimate in the sensitivity analysis. The revised total was not independently audited.</td>
+<td><a href="https://www.bitmart.com/en-US/support/articles/7922665245339/7923672421147/4411998987419" target="_blank" rel="noopener noreferrer">BITMART</a> · <a href="https://bitmart.zendesk.com/hc/en-us/articles/56571281537051-Announcement-on-BitMart-s-Initial-Indicative-Proposal-and-Roadmap" target="_blank" rel="noopener noreferrer">BITMART26</a></td>
+</tr>
+<tr>
+<td>EX092 — KuCoin / Zilliqa Ledger application 2026</td>
+<td>A nonce-handling flaw in the legacy signing flow allowed private keys for affected accounts to be recovered from public signatures</td>
+<td>Unknown actor. Zilliqa said a KuCoin cold-wallet anomaly triggered reporting. The approximately 683 million ZIL ecosystem figure includes later flows and is not a CEX net-loss estimate.</td>
+<td><a href="https://www.zilliqa.com/ledger-incident/post-mortem/" target="_blank" rel="noopener noreferrer">ZIL</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="p2-transaction-tampering">P2. Transaction tampering</h2>
+<p><strong>Sequence:</strong> transaction builder or display is tampered with → intended operation is replaced → the malicious operation is approved or signed → an unauthorized operation involving assets is executed.</p>
+<p><strong>Failed control:</strong> output from an upstream service is accepted as proof that the requested operation was approved; the change in transaction semantics or permissions is not rejected.</p>
+<p><strong>Evidence:</strong> CI/deployment identities; differences between deployed resources, live API responses, and release artifacts; approved purpose, signed bytes, and resulting authority.</p>
+<p><strong>Validation:</strong> replace a response used in the actual business workflow and verify the request source, business approval, final transaction bytes, and state at execution. Test whether the transaction builder can forge approval records, including wallet-specific triggers and authority changes. Record whether the approval and signing checks each reject the substituted operation, and at which stage.</p>
+<p><strong>Case notes:</strong> The Gate.io attack modified requests on the customer withdrawal page. The joint DMM investigation assessed that a legitimate transaction request was likely manipulated; the full sequence has not been disclosed.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Disclosed access and failure</th>
+<th>Attribution and limits</th>
+<th>Sources</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>EX016 — Gate.io / StatCounter 2018</td>
+<td>Compromised analytics JavaScript selectively changed transaction information on the withdrawal page</td>
+<td>Unknown actor. Triggers included page path, amount, or balance. ESET confirmed withdrawal-page request tampering but did not establish a reliable theft total.</td>
+<td><a href="https://www.welivesecurity.com/2018/11/06/supply-chain-attack-cryptocurrency-exchange-gate-io/" target="_blank" rel="noopener noreferrer">ESET</a></td>
+</tr>
+<tr>
+<td>EX070 — DMM Bitcoin 2024</td>
+<td>Recruitment-test lure compromised a Ginco employee endpoint/session; supplier communications were likely used to manipulate a legitimate request</td>
+<td>TraderTraitor, attributed jointly by FBI/DC3/Japanese police. Request manipulation remains an assessment of what likely happened. Regulatory deficiencies do not themselves prove exploitation.</td>
+<td><a href="https://www.fbi.gov/news/press-releases/fbi-dc3-and-npa-identification-of-north-korean-cyber-actors-tracked-as-tradertraitor-responsible-for-theft-of-308-million-from-bitcoindmmcom" target="_blank" rel="noopener noreferrer">DMM</a> · <a href="https://lfb.mof.go.jp/kantou/kinyuu/pagekthp0270000030.html" target="_blank" rel="noopener noreferrer">DMMREG</a></td>
+</tr>
+<tr>
+<td>EX081 — Bybit 2025</td>
+<td>Safe developer endpoint and AWS session compromised; frontend tampering affected the transaction signed from a cold wallet</td>
+<td>TraderTraitor, FBI attribution. The tampered transaction received valid signatures.</td>
+<td><a href="https://www.sygnia.co/blog/sygnia-investigation-bybit-hack/" target="_blank" rel="noopener noreferrer">BYBIT</a> · <a href="https://www.ic3.gov/PSA/2025/PSA250226" target="_blank" rel="noopener noreferrer">BYFBI</a></td>
+</tr>
+<tr>
+<td>EX089 — SwissBorg / Kiln 2025</td>
+<td>A stolen GitHub token led through CI to infrastructure credentials; the transaction-building API returned a malicious transaction that changed withdrawal authority after the customer signed it</td>
+<td>Unknown actor. August 31 signing and September 8 discovery are distinct events.</td>
+<td><a href="https://www.kiln.fi/post/re-enablement-of-kiln-services-and-security-incident-information" target="_blank" rel="noopener noreferrer">KILN</a> · <a href="https://swissborg.com/blog/swissborg-security-update-kiln-breach" target="_blank" rel="noopener noreferrer">SWISS</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="p3-account-or-withdrawal-authorization-takeover">P3. Account or withdrawal-authorization takeover</h2>
+<p><strong>Sequence:</strong> account recovery or backend controls are compromised → the attacker impersonates an authorized identity or rewrites its records → the platform accepts the withdrawal authorization → funds are paid out.</p>
+<p><strong>Failed control:</strong> a flaw in account recovery, backend authorization, or wallet permission checks grants the attacker financial authority they should not have.</p>
+<p><strong>Evidence:</strong> login, recovery, MFA changes, sessions; production/database writes, service identities, withdrawal instructions; wallet owner, module, threshold, and execution-authority changes.</p>
+<p><strong>Validation:</strong> test customer recovery, forged instructions from production identities, and wallet permission checks separately. Check whether either the normal workflow or account recovery can bypass the intended control.</p>
+<p><strong>Case notes:</strong> In Coinbase 2021, attackers used an SMS account-recovery flaw to obtain authentication tokens. At WOO X, production write access let attackers change customer identity records. Parity illustrates wallet-permission risk: an initialization flaw allowed the wallet owners and signing threshold to be changed.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Disclosed access and failure</th>
+<th>Attribution and limits</th>
+<th>Sources</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>EX098 — Coinbase SMS recovery 2021</td>
+<td>Attackers already had customers&#39; email addresses, passwords, phone numbers, and email access; initial acquisition is unknown. The SMS-recovery flaw yielded authentication tokens, enabling account access and fund transfers</td>
+<td>Unknown actor. The disclosed flaw does not establish a bypass of other MFA methods. Precise detection, remediation, and recovery times were not given.</td>
+<td><a href="https://oag.ca.gov/system/files/09-24-2021%20Customer%20Notification.pdf" target="_blank" rel="noopener noreferrer">CB21NOTICE</a></td>
+</tr>
+<tr>
+<td>EX085 — BigONE 2025</td>
+<td>Third-party attack affected production; account and risk logic manipulated; platform stated keys remained safe</td>
+<td>Unknown actor. Disclosure is not a complete independent forensic report.</td>
+<td><a href="https://bigone.zendesk.com/hc/en-us/articles/48906456010393-Announcement-Regarding-BigONE-Security-Incident-on-16-July-2025" target="_blank" rel="noopener noreferrer">BIGONE</a> · <a href="https://bigoneeurasia.ladesk.com/275817-Temporary-Platform-Maintenance" target="_blank" rel="noopener noreferrer">BIGLOGIC</a> · <a href="https://hacked.slowmist.io/?c=Exchange" target="_blank" rel="noopener noreferrer">SM1</a> · <a href="https://www.theblock.co/news/regulation/2025-07-16-bigone-hack-362814" target="_blank" rel="noopener noreferrer">BIGUSD</a></td>
+</tr>
+<tr>
+<td>EX087 — WOO X 2025</td>
+<td>Malicious external collaboration project compromised a developer endpoint; development, Kubernetes, and database access extended into account/withdrawal control</td>
+<td>Platform assessed North Korea-linked UNC4899/UNC5565 activity. The report uses different UNC labels; these are not assumed to identify the same group.</td>
+<td><a href="https://woox.io/blog/july-24th-security-incident-post-mortem" target="_blank" rel="noopener noreferrer">WOO</a></td>
+</tr>
+<tr>
+<td>EX093 — Bitget 2026</td>
+<td>Third-party security-product vulnerability exposed privileged internal credentials; forged withdrawal commands executed through the wallet system</td>
+<td>Chainalysis attributed North Korea-linked activity. The platform ruled out private-key exposure. The revised amount reflected additional accounting, not continuing theft.</td>
+<td><a href="https://www.bitget.com/academy/bitget-security-incident-what-happened-timeline-impact-response" target="_blank" rel="noopener noreferrer">BITGET</a> · <a href="https://www.bitget.com/support/articles/12560603896108" target="_blank" rel="noopener noreferrer">BGAMT</a> · <a href="https://www.chainalysis.com/blog/387m-bitget-theft-2026/" target="_blank" rel="noopener noreferrer">BGCHAIN</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="p4-trading-and-valuation-manipulation">P4. Trading and valuation manipulation</h2>
+<p><strong>Sequence:</strong> stolen trading credentials or attacker-owned accounts → abusive trades or price manipulation → value transferred to other accounts or collateral overvalued → withdrawal or borrowing of real assets.</p>
+<p><strong>Failed control:</strong> trading or valuation controls allow harmful trades or inflated prices to transfer value or increase borrowing capacity. The accounts and signatures involved may be valid.</p>
+<p><strong>Evidence:</strong> API-key creation, request origins, and deviations from normal use; order-book depth, concentrated trading, linked accounts, and valuation sources; positions, unrealized gains, borrowing limits, and actual liquidation capacity.</p>
+<p><strong>Validation:</strong> separately test harmful trades using stolen API credentials and price manipulation using attacker-owned accounts in thin markets. Follow value across spot trading, collateral, lending, and withdrawals.</p>
+<p><strong>Case notes:</strong> In the VIA incident, the platform blocked external withdrawals, but some victim trades could not be reversed. Mango illustrates collateral-valuation manipulation and is excluded from the CEX sample. Assessing manipulation also requires examination of orders, account relationships, and fund flows.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Disclosed access and failure</th>
+<th>Attribution and limits</th>
+<th>Sources</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>EX010 — Binance VIA 2018</td>
+<td>Sustained phishing obtained customer credentials, which were used to create API keys; attackers used trading access to transfer value across accounts; subsequent withdrawals were blocked</td>
+<td>Unknown actor. Thirty-one prefunded accounts sold VIA; some buy orders from victim accounts matched orders from uninvolved counterparties. Blocked external withdrawal does not mean zero customer loss.</td>
+<td><a href="https://www.binance.com/en/support/announcement/detail/360001547431" target="_blank" rel="noopener noreferrer">VIA</a></td>
+</tr>
+<tr>
+<td>EX050 — 3Commas / exchange accounts 2022</td>
+<td>Supplier database exposed API information; customer trading accounts suffered unauthorized trades</td>
+<td>Unknown actor. These were not exchange master-wallet private keys; exposed-record count is not victim count.</td>
+<td><a href="https://3commas.io/blog/notice-on-api-data-disclosure-incident" target="_blank" rel="noopener noreferrer">THREEC</a> · <a href="https://3commas.io/blog/api-security-incident-faq" target="_blank" rel="noopener noreferrer">THREEFAQ</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="p5-erroneous-crediting-and-double-spending">P5. Erroneous crediting and double spending</h2>
+<p><strong>Sequence:</strong> crediting flaw or double spend → available balance → conversion/withdrawal → asset shortfall.</p>
+<p><strong>Failed control:</strong> the available balance is not backed by assets that have actually settled and remain under the exchange&#39;s control. A reorganization may invalidate the deposit after the exchange has paid out.</p>
+<p><strong>Evidence:</strong> original chain events, confirmation/reorganization state; crediting rules, idempotency keys, balance changes; subsequent trading, collateral, borrowing, multichain withdrawal.</p>
+<p><strong>Validation:</strong> replay incomplete deposits, reorgs, and duplicate events. Determine whether the resulting balance remains usable across products and when restrictions actually take effect.</p>
+<p><strong>Case notes:</strong> The Kraken incident arose from researcher testing, with authorization disputed by the parties; it is recorded separately from criminal theft. Testing whether an inflated balance can support borrowing extends the deposit-flaw scenario beyond the disclosed incident.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Disclosed access and failure</th>
+<th>Attribution and limits</th>
+<th>Sources</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>EX017 — Gate.io / ETC 2019</td>
+<td>ETC reorganization/double spend removed deposits that had been credited</td>
+<td>Unknown actor. Returned funds are not the total attack amount; exchange-server intrusion is not implied.</td>
+<td><a href="https://www.gate.com/ru/announcements/article/16740" target="_blank" rel="noopener noreferrer">GATEETC</a></td>
+</tr>
+<tr>
+<td>EX032 — OKEx / ETC 2020</td>
+<td>ETC majority-hashrate attack/reorganization invalidated deposits after confirmation and payout</td>
+<td>Unknown actor. Settlement-finality risk, not a hot-wallet key leak.</td>
+<td><a href="https://etccooperative.org/ETC-Coop-Board-Package-August-2020.pdf" target="_blank" rel="noopener noreferrer">ETC20</a></td>
+</tr>
+<tr>
+<td>EX072 — Kraken 2024</td>
+<td>Crediting implementation created balances without completed deposits</td>
+<td>CertiK Skyfall research team; exploitation scope disputed. Technical mechanism and authorization dispute are separate; no Lazarus attribution.</td>
+<td><a href="https://blog.kraken.com/product/security/kraken-bug-bounty-program-patches-isolated-bug" target="_blank" rel="noopener noreferrer">KRAKEN</a> · <a href="https://www.certik.com/blog/certik-statement-on-kraken-vulnerability" target="_blank" rel="noopener noreferrer">CERTIK24</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="p6-deceived-customers-authorize-operations">P6. Deceived customers authorize operations</h2>
+<p><strong>Sequence:</strong> misuse brand or customer information → fabricate trusted identity → customer accepts a false explanation → customer transfers funds or grants authority.</p>
+<p><strong>Failed control:</strong> the customer believes a false claim about the recipient or purpose and authorizes the operation. Leaked customer details may make the deception more convincing.</p>
+<p><strong>Evidence:</strong> support queries/exports, recovery records, customer reports, and links between exposed customer groups and unusual asset activity.</p>
+<p><strong>Validation:</strong> use authorized exercises to test support-data access/export restrictions and coordinated checks of account recovery, sessions, and fund activity for customers whose data was exposed.</p>
+<p><strong>Scope:</strong> In P3, the attacker takes over the account and operates it directly. In P6, the deceived customer transfers funds or grants authority. Loss records should identify where the assets were held and who initiated the operation.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Disclosed access and failure</th>
+<th>Attribution and limits</th>
+<th>Sources</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>EX083 — Coinbase support-personnel incident 2025</td>
+<td>Some outsourced support workers were bribed; customer information enabled social-engineering fraud</td>
+<td>Unknown actor. Data access did not itself provide direct withdrawal authority, but supported later fraud.</td>
+<td><a href="https://www.coinbase.com/en-nl/blog/protecting-our-customers-standing-up-to-extortionists" target="_blank" rel="noopener noreferrer">COINBASE</a> · <a href="https://www.sec.gov/Archives/edgar/data/1679788/000167978825000094/coin-20250514.htm" target="_blank" rel="noopener noreferrer">COINBASESEC</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="external-mechanism-comparisons">External mechanism comparisons</h2>
+<ul>
+<li><strong>M01 — Mango Markets 2022 → P4.</strong> The attacker used their own accounts to manipulate prices in a thin market and borrow against inflated unrealized gains. Stolen API credentials were not a prerequisite. This DEX example is excluded from exchange-event and loss counts.</li>
+<li><strong>M02 — Parity 2017 → P3.</strong> An initialization-permission flaw allowed owners and thresholds to be rewritten, enabling spending without the original keys. This external contract-wallet example is excluded from exchange-event and loss counts.</li>
+</ul>
+<p>Case IDs link to the <a href="/research/data/case-registry.csv">registry</a>, which lists source identifiers and URLs. The <a href="/research/data/sources.json">source index</a> retains the referenced URLs. Use the <a href="/research/defense-matrix?lang=en">defense matrix</a> to assign implementation, review, and acceptance responsibilities.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://www.coincheckgroup.com/sec-filings/all-sec-filings/content/0001213900-25-007203/0001213900-25-007203.pdf" target="_blank" rel="noopener noreferrer">COINCHECK — coincheckgroup.com</a></li>
+<li><a href="https://hacked.slowmist.io/?c=Exchange&amp;page=9" target="_blank" rel="noopener noreferrer">SM9 — hacked.slowmist.io</a></li>
+<li><a href="https://coincheck.com/info/faq_nem" target="_blank" rel="noopener noreferrer">CCFAQ — coincheck.com</a></li>
+<li><a href="https://www.investing.com/news/stock-market-news/exclusive-coincheck-hackers-attempting-to-sell-stolen-cryptocurrency--executive-1171410" target="_blank" rel="noopener noreferrer">CCUSD — investing.com</a></li>
+<li><a href="https://www.bitmart.com/en-US/support/articles/7922665245339/7923672421147/4411998987419" target="_blank" rel="noopener noreferrer">BITMART — bitmart.com</a></li>
+<li><a href="https://bitmart.zendesk.com/hc/en-us/articles/56571281537051-Announcement-on-BitMart-s-Initial-Indicative-Proposal-and-Roadmap" target="_blank" rel="noopener noreferrer">BITMART26 — bitmart.zendesk.com</a></li>
+<li><a href="https://www.zilliqa.com/ledger-incident/post-mortem/" target="_blank" rel="noopener noreferrer">ZIL — zilliqa.com</a></li>
+<li><a href="https://www.welivesecurity.com/2018/11/06/supply-chain-attack-cryptocurrency-exchange-gate-io/" target="_blank" rel="noopener noreferrer">ESET — welivesecurity.com</a></li>
+<li><a href="https://www.fbi.gov/news/press-releases/fbi-dc3-and-npa-identification-of-north-korean-cyber-actors-tracked-as-tradertraitor-responsible-for-theft-of-308-million-from-bitcoindmmcom" target="_blank" rel="noopener noreferrer">DMM — fbi.gov</a></li>
+<li><a href="https://lfb.mof.go.jp/kantou/kinyuu/pagekthp0270000030.html" target="_blank" rel="noopener noreferrer">DMMREG — lfb.mof.go.jp</a></li>
+<li><a href="https://www.sygnia.co/blog/sygnia-investigation-bybit-hack/" target="_blank" rel="noopener noreferrer">BYBIT — sygnia.co</a></li>
+<li><a href="https://www.ic3.gov/PSA/2025/PSA250226" target="_blank" rel="noopener noreferrer">BYFBI — ic3.gov</a></li>
+<li><a href="https://www.kiln.fi/post/re-enablement-of-kiln-services-and-security-incident-information" target="_blank" rel="noopener noreferrer">KILN — kiln.fi</a></li>
+<li><a href="https://swissborg.com/blog/swissborg-security-update-kiln-breach" target="_blank" rel="noopener noreferrer">SWISS — swissborg.com</a></li>
+<li><a href="https://oag.ca.gov/system/files/09-24-2021%20Customer%20Notification.pdf" target="_blank" rel="noopener noreferrer">CB21NOTICE — oag.ca.gov</a></li>
+<li><a href="https://bigone.zendesk.com/hc/en-us/articles/48906456010393-Announcement-Regarding-BigONE-Security-Incident-on-16-July-2025" target="_blank" rel="noopener noreferrer">BIGONE — bigone.zendesk.com</a></li>
+<li><a href="https://bigoneeurasia.ladesk.com/275817-Temporary-Platform-Maintenance" target="_blank" rel="noopener noreferrer">BIGLOGIC — bigoneeurasia.ladesk.com</a></li>
+<li><a href="https://hacked.slowmist.io/?c=Exchange" target="_blank" rel="noopener noreferrer">SM1 — hacked.slowmist.io</a></li>
+<li><a href="https://www.theblock.co/news/regulation/2025-07-16-bigone-hack-362814" target="_blank" rel="noopener noreferrer">BIGUSD — theblock.co</a></li>
+<li><a href="https://woox.io/blog/july-24th-security-incident-post-mortem" target="_blank" rel="noopener noreferrer">WOO — woox.io</a></li>
+<li><a href="https://www.bitget.com/academy/bitget-security-incident-what-happened-timeline-impact-response" target="_blank" rel="noopener noreferrer">BITGET — bitget.com</a></li>
+<li><a href="https://www.bitget.com/support/articles/12560603896108" target="_blank" rel="noopener noreferrer">BGAMT — bitget.com</a></li>
+<li><a href="https://www.chainalysis.com/blog/387m-bitget-theft-2026/" target="_blank" rel="noopener noreferrer">BGCHAIN — chainalysis.com</a></li>
+<li><a href="https://www.binance.com/en/support/announcement/detail/360001547431" target="_blank" rel="noopener noreferrer">VIA — binance.com</a></li>
+<li><a href="https://3commas.io/blog/notice-on-api-data-disclosure-incident" target="_blank" rel="noopener noreferrer">THREEC — 3commas.io</a></li>
+<li><a href="https://3commas.io/blog/api-security-incident-faq" target="_blank" rel="noopener noreferrer">THREEFAQ — 3commas.io</a></li>
+<li><a href="https://www.gate.com/ru/announcements/article/16740" target="_blank" rel="noopener noreferrer">GATEETC — gate.com</a></li>
+<li><a href="https://etccooperative.org/ETC-Coop-Board-Package-August-2020.pdf" target="_blank" rel="noopener noreferrer">ETC20 — etccooperative.org</a></li>
+<li><a href="https://blog.kraken.com/product/security/kraken-bug-bounty-program-patches-isolated-bug" target="_blank" rel="noopener noreferrer">KRAKEN — blog.kraken.com</a></li>
+<li><a href="https://www.certik.com/blog/certik-statement-on-kraken-vulnerability" target="_blank" rel="noopener noreferrer">CERTIK24 — certik.com</a></li>
+<li><a href="https://www.coinbase.com/en-nl/blog/protecting-our-customers-standing-up-to-extortionists" target="_blank" rel="noopener noreferrer">COINBASE — coinbase.com</a></li>
+<li><a href="https://www.sec.gov/Archives/edgar/data/1679788/000167978825000094/coin-20250514.htm" target="_blank" rel="noopener noreferrer">COINBASESEC — sec.gov</a></li>
+<li><a href="https://www.chainalysis.com/blog/oracle-manipulation-attacks-rising/" target="_blank" rel="noopener noreferrer">MANGOMECH — chainalysis.com</a></li>
+<li><a href="https://www.openzeppelin.com/news/on-the-parity-wallet-multisig-hack-405a8c12e8f7" target="_blank" rel="noopener noreferrer">PARITY17 — openzeppelin.com</a></li>
+</ul>
+</article></div>
+    <aside class="related"><p>Check it on Xeye</p><p class="hint">Read-only. No wallet connection.</p><div class="related-links"><a href="/key?lang=en">Public key exposure</a><a href="/#wallets">Cold wallets</a><a href="/poison?lang=en">Address poisoning</a><a href="/approve?lang=en">Token approvals</a><a href="/contract?lang=en">Contract scan</a></div></aside>
+    <nav class="pager"><a href="/research/investigation?lang=en">Previous</a><a href="/research/defense-matrix?lang=en">Next</a></nav>
+    <p class="errata">Published by Xeye Labs. Corrections go to <a href="https://x.com/cybermaxluo">X</a> or <a href="https://github.com/cybermaxluo/crypto-exchange-security-research/issues">GitHub issues</a>. Third-party sources stay with their publishers.</p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#070a09" />
+  <title>Methodology and Data — Xeye Labs</title>
+  <meta name="description" content="The research draws on public material from 2016 through November 1, 2026. It did not involve access to victim networks, private interviews, or exhaustive independent analysis of on" />
+  <link rel="canonical" href="https://xeye.io/research/methodology?lang=en" />
+  <link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research/methodology" />
+  <link rel="alternate" hreflang="en" href="https://xeye.io/research/methodology?lang=en" />
+  <link rel="alternate" hreflang="x-default" href="https://xeye.io/research/methodology" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Xeye Labs" />
+  <meta property="og:title" content="Methodology and Data" />
+  <meta property="og:description" content="The research draws on public material from 2016 through November 1, 2026. It did not involve access to victim networks, private interviews, or exhaustive independent analysis of on" />
+  <meta property="og:url" content="https://xeye.io/research/methodology?lang=en" />
+  <meta property="og:image" content="https://xeye.io/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@cybermaxluo" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/tools.css" />
+  <link rel="stylesheet" href="/research.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Methodology and Data","description":"The research draws on public material from 2016 through November 1, 2026. It did not involve access to victim networks, private interviews, or exhaustive independent analysis of on","url":"https://xeye.io/research/methodology?lang=en","inLanguage":"en","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"},"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xeye.io/?lang=en"},{"@type":"ListItem","position":2,"name":"Research","item":"https://xeye.io/research?lang=en"},{"@type":"ListItem","position":3,"name":"Methodology and Data","item":"https://xeye.io/research/methodology?lang=en"}]}]}</script>
+  <script>(function(){try{var url=new URL(location.href);if(!url.searchParams.get("lang")&&localStorage.getItem("lang")==="en"){url.searchParams.set("lang","en");location.replace(url.toString());}}catch(e){}})();</script>
+</head>
+<body>
+  <header class="top"><div class="wrap top-inner">
+    <a class="brand" href="/?lang=en"><img class="mark-eye" src="/favicon.svg" alt="" width="28" height="28" /><span class="word">XEYE</span></a>
+    <span class="chip">RESEARCH</span>
+    <nav class="lang" aria-label="language"><a href="/research/methodology" >中文</a><a href="/research/methodology?lang=en" aria-current="page">EN</a></nav>
+  </div></header>
+  <nav class="toolnav" aria-label="Tools"><div class="wrap toolnav-inner"><a href="/">Home</a><a href="/key?lang=en">Key</a><a href="/approve?lang=en">Approvals</a><a href="/poison?lang=en">Poisoning</a><a href="/contract?lang=en">Contract</a><a href="/research?lang=en" aria-current="page">Research</a></div></nav>
+  <main class="wrap article">
+    <p class="crumbs"><a href="/?lang=en">Home</a> / <a href="/research?lang=en">Research</a> / <a href="/research/methodology?lang=en">Methodology and Data</a></p>
+    <p class="byline">Xeye Labs</p>
+    <div class="doc"><nav class="toc" aria-label="Contents"><p>Contents</p><ol><li class="d2"><a href="#scope">Scope</a></li><li class="d2"><a href="#monetary-values">Monetary values</a></li><li class="d2"><a href="#evidence-attribution-and-paths">Evidence, attribution, and paths</a></li><li class="d2"><a href="#response-observations">Response observations</a></li><li class="d2"><a href="#files-and-fields">Files and fields</a></li></ol></nav><article class="prose"><h1 id="methodology-and-data">Methodology and Data</h1>
+<p><a href="/research?lang=en">Repository home</a> · <strong>English</strong> | <a href="/research/methodology">简体中文</a></p>
+<p><a href="/research/investigation?lang=en">Research</a> · <a href="/research/attack-paths?lang=en">Attack paths</a> · <a href="/research/defense-matrix?lang=en">Defense matrix</a> · <a href="/research/case-catalogue?lang=en">Case catalogue</a> · <strong>Methodology</strong></p>
+<h2 id="scope">Scope</h2>
+<p>The research draws on public material from 2016 through November 1, 2026. It did not involve access to victim networks, private interviews, or exhaustive independent analysis of on-chain transactions.</p>
+<p>The registry contains <strong>98 incidents and leads</strong>: 90 involving exchanges or their customers and 8 related services. It retains successful interventions, data incidents, and researcher disputes as well as thefts. Thirty-eight records currently have only incident-index evidence; the nature of the incident or responsibility for it is disputed in five records. Mango Markets and Parity illustrate comparable attack mechanisms outside centralized exchanges and are excluded from the registry and loss sample. UNC1069 is a threat-research profile, not an additional counted loss event.</p>
+<p>The 41-event loss sample requires an identifiable loss involving exchange custody or business operations, a dollar estimate supported by more than an index entry, and figures that distinguish the loss from amounts involving other services, response costs, and funds returned. Missing estimates are not zero. The article&#39;s 15-case comparison and 12-case attribution/response review are different subsets with different purposes.</p>
+<p>The sample overrepresents large and recent incidents, as well as those with detailed English-language disclosures. It cannot establish industry-wide incidence, attack success rates, or the failure probability of a technology. Annual counts describe this registry&#39;s coverage, not the number of attacks that actually occurred.</p>
+<h2 id="monetary-values">Monetary values</h2>
+<p>Amounts use nominal dollar estimates at the time of each incident, without repricing at current token prices or adjusting for inflation. Frozen assets, recovered funds, and reimbursements are not deducted from reported theft. Stablecoin face value is an approximation; the public estimates were not produced under a common audit methodology.</p>
+<p>BitMart uses the platform&#39;s later retrospective estimate of <strong>$319.5 million</strong>, valued at the time of its December 4, 2021 incident. The commonly reported <strong>$196 million</strong> is retained as an alternative. Nobitex&#39;s “more than $90 million” is represented by $90 million as an approximation, not an upper bound. Coinbase&#39;s 2025 response/reimbursement costs, combined HTX/HECO figures, and Kraken&#39;s disputed research withdrawal are excluded from the monetary sum.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Calculation</th>
+<th align="right">Events</th>
+<th align="right">Total, USD million</th>
+<th align="right">Median, USD million</th>
+<th align="right">Largest share</th>
+<th align="right">Top five share</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Full loss sample</td>
+<td align="right">41</td>
+<td align="right">11,582.86</td>
+<td align="right">45.00</td>
+<td align="right">54.4%</td>
+<td align="right">79.4%</td>
+</tr>
+<tr>
+<td>Temporarily omit Binance 2026</td>
+<td align="right">40</td>
+<td align="right">5,282.86</td>
+<td align="right">44.60</td>
+<td align="right">28.4%</td>
+<td align="right">60.8%</td>
+</tr>
+<tr>
+<td>Also temporarily omit Bybit 2025</td>
+<td align="right">39</td>
+<td align="right">3,782.86</td>
+<td align="right">44.20</td>
+<td align="right">14.0%</td>
+<td align="right">53.5%</td>
+</tr>
+<tr>
+<td>Apply listed alternative estimates</td>
+<td align="right">41</td>
+<td align="right">11,572.76</td>
+<td align="right">45.00</td>
+<td align="right">55.6%</td>
+<td align="right">80.3%</td>
+</tr>
+<tr>
+<td>Only replace BitMart with $196 million</td>
+<td align="right">41</td>
+<td align="right">11,459.36</td>
+<td align="right">45.00</td>
+<td align="right">55.0%</td>
+<td align="right">80.2%</td>
+</tr>
+</tbody></table></div>
+<p>The article uses the full sample. Calculations that exclude the largest events show how much the results depend on those events; the source records remain in the dataset, and the smaller totals are not more accurate industry estimates. The top five events are ranked again for each scenario. Alternative estimates test specific known valuation differences. They do not form a confidence interval or cover every source of error.</p>
+<p><img src="/research/media/en/01-loss-concentration.png" alt="Loss concentration under different subsets" loading="lazy" decoding="async"></p>
+<p><img src="/research/media/en/02-largest-losses.png" alt="Eight largest reported losses" loading="lazy" decoding="async"></p>
+<p><img src="/research/media/en/04-registry-by-year.png" alt="Annual registry coverage" loading="lazy" decoding="async"></p>
+<h2 id="evidence-attribution-and-paths">Evidence, attribution, and paths</h2>
+<p>Evidence codes describe source types, not a numerical confidence score:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>P</td>
+<td>Primary disclosure, legal/official record, or participant account</td>
+</tr>
+<tr>
+<td>I</td>
+<td>Independent security or blockchain investigation</td>
+</tr>
+<tr>
+<td>M</td>
+<td>Media reporting</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Incident-index entry</td>
+</tr>
+</tbody></table></div>
+<p>Combined codes retain the available types. An official statement still has its stated limits; a platform assessment is not automatically an independent forensic conclusion. Actor claims, researcher labels, and law-enforcement findings are distinguished in the article. Similar tools or laundering channels alone do not establish a shared operator.</p>
+<p>The six paths classify how fund controls fail. Initial access, attacker identity, and downstream consequences are separate descriptions. An incident can follow several paths. Path membership is therefore not an attack-frequency statistic.</p>
+<h2 id="response-observations">Response observations</h2>
+<p>Five of the twelve response cases provide seven usable measurements of elapsed time. Time to detect (TTD) starts at an established compromise and ends at detection. If initial compromise is unknown, label the interval from a known event to detection separately. Time to contain (TTC) runs from detection to verified effectiveness of the specified containment measure. Time to recover (TTR) requires an explicit starting point and a defined recovery condition. Mean time to detect (MTTD) and mean time to recover (MTTR) require measurements with comparable scope, start and end events, and timestamp precision.</p>
+<p>The measurements include transfer spans, intervals within supplier-side intrusions, a platform-reported upper bound on mitigation time, timeline entries that combine detection and containment, and a recovery-status announcement. They cannot be averaged into one MTTR. Reimbursement, replenishment, freezing, and actual technical recovery remain separate.</p>
+<h2 id="files-and-fields">Files and fields</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="/research/data/case-registry.csv">case-registry.csv</a></td>
+<td>Stable case ID, disclosed date, target, scope, evidence types, source identifiers, source URLs</td>
+</tr>
+<tr>
+<td><a href="/research/data/loss-sample.csv">loss-sample.csv</a></td>
+<td>Included case ID, date, target, selected loss estimate in millions of USD, amount source ID and URL</td>
+</tr>
+<tr>
+<td><a href="/research/data/alternative-estimates.csv">alternative-estimates.csv</a></td>
+<td>Case-specific alternative values for the sensitivity calculation</td>
+</tr>
+<tr>
+<td><a href="/research/data/response-observations.csv">response-observations.csv</a></td>
+<td>Seven timing measurements with their definitions and limitations</td>
+</tr>
+<tr>
+<td><a href="/research/data/sources.json">sources.json</a></td>
+<td>Research source identifiers mapped to URLs</td>
+</tr>
+<tr>
+<td><a href="/research/data/statistics.json">statistics.json</a></td>
+<td>Monetary summaries, annual coverage, evidence counts, and intervals between disclosed events</td>
+</tr>
+</tbody></table></div>
+<p>Dates are recorded only to the precision given in the source; date ranges are not converted to single timestamps. Registry scope values are <code>custody_and_business_systems</code>, <code>customer_accounts_and_information</code>, and <code>related_service</code>. Multiple source identifiers and URLs are separated by semicolons. Absence from the loss sample means <strong>not included under its selection rules</strong>, not no loss.</p>
+<p>Run <code>python3 scripts/check.py</code> from the repository root to check local links, bilingual document presence, event identifiers, sample membership, totals, sensitivities, and figure references. The check validates repository consistency; it does not independently authenticate every external source or prove a proposed defense effective.</p>
+</article></div>
+    
+    <nav class="pager"><a href="/research/case-catalogue?lang=en">Previous</a><span></span></nav>
+    <p class="errata">Published by Xeye Labs. Corrections go to <a href="https://x.com/cybermaxluo">X</a> or <a href="https://github.com/cybermaxluo/crypto-exchange-security-research/issues">GitHub issues</a>. Third-party sources stay with their publishers.</p>
+  </main>
+</body>
+</html>

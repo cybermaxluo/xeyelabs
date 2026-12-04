@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#070a09" />
+  <title>From Bybit to Binance: How Attackers Breach Crypto Exchanges — Xeye Labs</title>
+  <meta name="description" content="Research · Attack paths(attack-paths.md) · Defense matrix(defense-matrix.md) · Case catalogue(case-catalogue.md) · Methodology(methodology.md) Published by Xeye Labs On October 30," />
+  <link rel="canonical" href="https://xeye.io/research/investigation?lang=en" />
+  <link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research/investigation" />
+  <link rel="alternate" hreflang="en" href="https://xeye.io/research/investigation?lang=en" />
+  <link rel="alternate" hreflang="x-default" href="https://xeye.io/research/investigation" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Xeye Labs" />
+  <meta property="og:title" content="From Bybit to Binance: How Attackers Breach Crypto Exchanges" />
+  <meta property="og:description" content="Research · Attack paths(attack-paths.md) · Defense matrix(defense-matrix.md) · Case catalogue(case-catalogue.md) · Methodology(methodology.md) Published by Xeye Labs On October 30," />
+  <meta property="og:url" content="https://xeye.io/research/investigation?lang=en" />
+  <meta property="og:image" content="https://xeye.io/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@cybermaxluo" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/tools.css" />
+  <link rel="stylesheet" href="/research.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"From Bybit to Binance: How Attackers Breach Crypto Exchanges","description":"Research · Attack paths(attack-paths.md) · Defense matrix(defense-matrix.md) · Case catalogue(case-catalogue.md) · Methodology(methodology.md) Published by Xeye Labs On October 30,","url":"https://xeye.io/research/investigation?lang=en","inLanguage":"en","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"},"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xeye.io/?lang=en"},{"@type":"ListItem","position":2,"name":"Research","item":"https://xeye.io/research?lang=en"},{"@type":"ListItem","position":3,"name":"From Bybit to Binance: How Attackers Breach Crypto Exchanges","item":"https://xeye.io/research/investigation?lang=en"}]}]}</script>
+  <script>(function(){try{var url=new URL(location.href);if(!url.searchParams.get("lang")&&localStorage.getItem("lang")==="en"){url.searchParams.set("lang","en");location.replace(url.toString());}}catch(e){}})();</script>
+</head>
+<body>
+  <header class="top"><div class="wrap top-inner">
+    <a class="brand" href="/?lang=en"><img class="mark-eye" src="/favicon.svg" alt="" width="28" height="28" /><span class="word">XEYE</span></a>
+    <span class="chip">RESEARCH</span>
+    <nav class="lang" aria-label="language"><a href="/research/investigation" >中文</a><a href="/research/investigation?lang=en" aria-current="page">EN</a></nav>
+  </div></header>
+  <nav class="toolnav" aria-label="Tools"><div class="wrap toolnav-inner"><a href="/">Home</a><a href="/key?lang=en">Key</a><a href="/approve?lang=en">Approvals</a><a href="/poison?lang=en">Poisoning</a><a href="/contract?lang=en">Contract</a><a href="/research?lang=en" aria-current="page">Research</a></div></nav>
+  <main class="wrap article">
+    <p class="crumbs"><a href="/?lang=en">Home</a> / <a href="/research?lang=en">Research</a> / <a href="/research/investigation?lang=en">From Bybit to Binance: How Attackers Breach Crypto Exchanges</a></p>
+    <p class="byline">Xeye Labs</p>
+    <div class="doc"><nav class="toc" aria-label="Contents"><p>Contents</p><ol><li class="d2"><a href="#1-binance-and-bybit-account-for-673-of-sampled-losses">1. Binance and Bybit account for 67.3% of sampled losses</a></li><li class="d3"><a href="#11-forty-one-loss-incidents-approximately-11583-billion">1.1 Forty-one loss incidents, approximately $11.583 billion</a></li><li class="d2"><a href="#2-six-principal-attack-paths">2. Six principal attack paths</a></li><li class="d3"><a href="#21-signing-material-compromise">2.1 Signing-material compromise</a></li><li class="d3"><a href="#22-transaction-tampering">2.2 Transaction tampering</a></li><li class="d3"><a href="#23-account-and-withdrawal-authorization-takeover">2.3 Account and withdrawal-authorization takeover</a></li><li class="d3"><a href="#24-trading-and-valuation-manipulation">2.4 Trading and valuation manipulation</a></li><li class="d3"><a href="#25-erroneous-crediting-and-double-spending">2.5 Erroneous crediting and double spending</a></li><li class="d3"><a href="#26-deceiving-customers-into-transfers-or-authorizations">2.6 Deceiving customers into transfers or authorizations</a></li><li class="d2"><a href="#3-recurring-defensive-weaknesses">3. Recurring defensive weaknesses</a></li><li class="d3"><a href="#31-comparing-fifteen-incidents">3.1 Comparing fifteen incidents</a></li><li class="d3"><a href="#32-several-checks-can-share-one-compromised-input">3.2 Several checks can share one compromised input</a></li><li class="d3"><a href="#33-on-chain-authority-and-later-inflows">3.3 On-chain authority and later inflows</a></li><li class="d3"><a href="#34-trading-crediting-and-lending-risks">3.4 Trading, crediting, and lending risks</a></li><li class="d3"><a href="#35-wallet-and-amount-specific-triggers">3.5 Wallet- and amount-specific triggers</a></li><li class="d3"><a href="#36-attribution-in-twelve-incidents">3.6 Attribution in twelve incidents</a></li><li class="d3"><a href="#37-attacker-profiles">3.7 Attacker profiles</a></li><li class="d3"><a href="#38-changes-in-attack-methods">3.8 Changes in attack methods</a></li><li class="d2"><a href="#4-incident-response-findings">4. Incident response findings</a></li><li class="d3"><a href="#41-response-measurements">4.1 Response measurements</a></li><li class="d3"><a href="#42-intervention-before-external-withdrawals">4.2 Intervention before external withdrawals</a></li><li class="d3"><a href="#43-intervention-after-funds-left">4.3 Intervention after funds left</a></li><li class="d3"><a href="#44-supplier-compromise-and-changes-to-on-chain-authority">4.4 Supplier compromise and changes to on-chain authority</a></li><li class="d3"><a href="#45-comparing-intervention-outcomes">4.5 Comparing intervention outcomes</a></li><li class="d3"><a href="#46-residual-risk-after-recovery">4.6 Residual risk after recovery</a></li><li class="d3"><a href="#47-conversion-freezing-and-destruction">4.7 Conversion, freezing, and destruction</a></li><li class="d2"><a href="#5-priorities-for-exchange-defense">5. Priorities for exchange defense</a></li><li class="d3"><a href="#51-high-risk-production-access">5.1 High-risk production access</a></li><li class="d3"><a href="#52-wallets-risk-controls-and-accounting">5.2 Wallets, risk controls, and accounting</a></li><li class="d3"><a href="#53-business-integration-and-departmental-handoffs">5.3 Business integration and departmental handoffs</a></li><li class="d3"><a href="#54-agent-based-work-across-the-security-team">5.4 Agent-based work across the security team</a></li><li class="d3"><a href="#55-conclusion">5.5 Conclusion</a></li></ol></nav><article class="prose"><h1 id="from-bybit-to-binance-how-attackers-breach-crypto-exchanges">From Bybit to Binance: How Attackers Breach Crypto Exchanges</h1>
+<p><a href="/research?lang=en">Repository home</a> · <a href="/research/architecture">Architecture guide (中文)</a> · <strong>English</strong> | <a href="/research/investigation">简体中文</a></p>
+<p><strong>Research</strong> · <a href="/research/attack-paths?lang=en">Attack paths</a> · <a href="/research/defense-matrix?lang=en">Defense matrix</a> · <a href="/research/case-catalogue?lang=en">Case catalogue</a> · <a href="/research/methodology?lang=en">Methodology</a></p>
+<p><strong>Published by</strong> Xeye Labs</p>
+<blockquote>
+<p>A review of exchange security incidents over the past decade: how attackers entered systems, obtained control over funds, and exploited recurring weaknesses in exchange defenses.</p>
+</blockquote>
+<p>On October 30, 2026, Binance disclosed a security incident involving approximately $6.3 billion in assets. Its initial investigation pointed to a DevOps engineer&#39;s laptop: an attacker may have used the compromised endpoint to access a service container and submit unauthorized withdrawals. Binance subsequently reported additional breach points. It had found no evidence of wallet private-key exposure, and the complete attack sequence remained undisclosed. The following day, the FBI attributed the attack to North Korea-linked TraderTraitor activity.</p>
+<p>Over the past decade, attackers have reached exchange funds through development environments, service providers, and backend systems. A tampered transaction display can persuade signers to approve a malicious operation. Altered identity or balance records can cause later withdrawal checks to authorize a payment using false information.</p>
+<h2 id="1-binance-and-bybit-account-for-673-of-sampled-losses">1. Binance and Bybit account for 67.3% of sampled losses</h2>
+<h3 id="11-forty-one-loss-incidents-approximately-11583-billion">1.1 Forty-one loss incidents, approximately $11.583 billion</h3>
+<p>The registry contains 98 records: 90 exchange or customer incidents and 8 related-service incidents. It includes theft, data exposure, successful interventions, and researcher testing. For 38 records, the collected evidence is limited to entries in incident indexes, with no detailed technical analysis. Mango Markets and Parity provide comparisons with attacks outside centralized exchanges and are excluded from both the registry count and the loss total.</p>
+<p>Forty-one incidents have estimates that distinguish the exchange loss from other losses or costs. The dataset uses publicly reported nominal dollar estimates at the time of each incident. Frozen assets, recoveries, and exchange reimbursements are not deducted.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Sample</th>
+<th align="right">Incidents</th>
+<th align="right">Total losses</th>
+<th align="right">Median loss</th>
+<th align="right">Largest incident&#39;s share</th>
+<th align="right">Top five share</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Full loss sample</td>
+<td align="right">41</td>
+<td align="right">Approximately $11.583 billion</td>
+<td align="right">$45 million</td>
+<td align="right">54.4%</td>
+<td align="right">79.4%</td>
+</tr>
+</tbody></table></div>
+<p><em>Calculated from the event-level monetary dataset. The sample favors large, well-disclosed incidents and does not represent the industry&#39;s loss distribution. See the <a href="/research/methodology?lang=en">methodology</a> for value selection and recalculation.</em></p>
+<p>Under the selected estimates, Binance 2026 accounts for approximately $6.3 billion and Bybit 2025 for $1.5 billion. Together they contribute $7.8 billion, or 67.3% of the 41-incident total. Binance alone accounts for 54.4%.</p>
+<p><img src="/research/media/en/05-loss-distribution.png" alt="Incident counts and losses by amount band" loading="lazy" decoding="async"></p>
+<p>Coinbase&#39;s 2025 estimate of $180–400 million covered response costs and voluntary reimbursements. The combined HTX/HECO figure includes a bridge. Kraken&#39;s approximately $3 million involved researcher testing and disputed authorization. None of these figures is included in the loss total above.</p>
+<p>Attackers may be unable to sell tokens at their incident-time valuation. Execution prices, freezing, and recovery change both criminal proceeds and an exchange&#39;s ultimate loss.</p>
+<h2 id="2-six-principal-attack-paths">2. Six principal attack paths</h2>
+<p>Public cases show several routes to loss. Attackers can transfer assets with stolen private keys, obtain valid signatures for altered transactions, or take over accounts and request withdrawals. Trading and accounting introduce additional routes: abusive trades transfer customer value, inflated collateral values expand borrowing capacity, and erroneous credits can be exchanged or withdrawn.</p>
+<p>Some attacks target customers directly. Impersonating support staff or another trusted party, attackers persuade customers to transfer funds or grant authority. Leaked account details make the deception more credible. A customer may authenticate successfully while misunderstanding the recipient or purpose of an operation.</p>
+<p><img src="/research/media/en/06-attack-paths.png" alt="Six principal attack paths" loading="lazy" decoding="async"></p>
+<h3 id="21-signing-material-compromise">2.1 Signing-material compromise</h3>
+<p>Coincheck&#39;s investigation into its 2018 NEM incident assessed that an attacker had likely infected an employee&#39;s endpoint with malware, used it to enter the internal network, and stolen private keys from the NEM server. BitMart also confirmed private-key theft in 2021, but did not fully disclose the initial entry point.</p>
+<p>An attacker with sufficient signing material can create transactions in an environment they control. Those transactions may bypass the exchange application entirely, including its approval checks, limits, and withdrawal suspension. Key generation, storage, use, backup, and recovery can all expose material. Defective signing implementations can also allow private-key recovery from historical public signatures.</p>
+<p><img src="/research/media/en/10-signing-material.png" alt="P1: signing-material compromise" loading="lazy" decoding="async"></p>
+<h3 id="22-transaction-tampering">2.2 Transaction tampering</h3>
+<p>In the 2025 Bybit incident, a Safe developer&#39;s endpoint was compromised. The attacker obtained cloud access and modified frontend resources. During a cold-wallet transfer, signers used a tampered transaction interface. The malicious transaction changed the wallet&#39;s execution logic; subsequent transfers no longer required the original multisignature approval.</p>
+<p>In the SwissBorg/Kiln incident, the attacker used a GitHub token to obtain CI credentials, entered production, and modified a running API. A customer requested unstaking, but the API included a transaction changing withdrawal authority. That transaction was approved within the customer&#39;s own custody system. The joint DMM investigation assessed that access to supplier communications was likely used to manipulate a legitimate transaction request.</p>
+<p>Transaction checks did not reject the substituted operations. Signers reading the same tampered display may jointly approve a malicious transaction. Adding signers does not correct the false information they all see.</p>
+<p><img src="/research/media/en/11-transaction-tampering.png" alt="P2: tampered transaction construction and approval" loading="lazy" decoding="async"></p>
+<h3 id="23-account-and-withdrawal-authorization-takeover">2.3 Account and withdrawal-authorization takeover</h3>
+<p>Coinbase notified at least 6,000 customers of unauthorized transfers in 2021. Attackers already possessed account credentials, phone numbers, and access to email. They then exploited an SMS account-recovery flaw to obtain authentication tokens.</p>
+<p>The WOO X attacker moved from a developer endpoint and an existing VPN session through cloud and container environments into backend access. The attacker changed email addresses, passwords, and second-factor seeds for 9 accounts, then requested withdrawals. BigONE reported that production systems, account records, and risk-control logic had been altered. Bitget&#39;s 2026 disclosure stated that a vulnerability in a third-party security product exposed privileged internal credentials that were used to forge withdrawal instructions.</p>
+<p>Contract-wallet permissions can also be bypassed. In the 2017 Parity incident, an initialization flaw allowed an attacker to change wallet owners and thresholds without possessing the original owners&#39; private keys.</p>
+<p><img src="/research/media/en/12-account-takeover.png" alt="P3: two routes to account takeover" loading="lazy" decoding="async"></p>
+<h3 id="24-trading-and-valuation-manipulation">2.4 Trading and valuation manipulation</h3>
+<p>In the 2018 Binance VIA incident, attackers phished user credentials, created API keys, and submitted concentrated market buy orders for VIA. They had prepared 31 accounts to sell at elevated prices. An automatic withdrawal suspension blocked transfers out of the exchange, but some orders placed through victim accounts had matched those of uninvolved counterparties. Binance explicitly stated that those trades could not be reversed.</p>
+<p>In 2022, 3Commas disclosed exposure of at least 100,000 API records, involving trading credentials stored in an external tool. The figure counts exposed API records; it does not establish the number of victims or the amount lost.</p>
+<p>In the 2022 Mango Markets DEX incident, the attacker used their own accounts to establish positions, move a thin market&#39;s price, and pledge inflated paper gains as collateral to borrow real assets.</p>
+<p><img src="/research/media/en/13-trading-manipulation.png" alt="P4: trading losses and inflated borrowing capacity" loading="lazy" decoding="async"></p>
+<h3 id="25-erroneous-crediting-and-double-spending">2.5 Erroneous crediting and double spending</h3>
+<p>Kraken disclosed a 2024 flaw that created account balances before deposits had actually completed. Researchers used it to withdraw approximately $3 million, followed by a dispute over authorization. ETC reorganizations demonstrate a different failure: a deposit initially appeared on-chain, the exchange accepted it and paid out other assets, and a subsequent reorganization removed the deposit from the canonical chain. OKEx&#39;s related 2020 double-spend loss was approximately $5.6 million.</p>
+<p>When an incomplete or subsequently reversed deposit becomes an available balance, a later withdrawal can pay out assets unsupported by a real deposit. Crediting checks need to establish asset identity, received quantity, and successful execution, then apply chain-specific confirmation and reorganization handling.</p>
+<p><img src="/research/media/en/14-deposit-finality.png" alt="P5: crediting before settlement is secure" loading="lazy" decoding="async"></p>
+<h3 id="26-deceiving-customers-into-transfers-or-authorizations">2.6 Deceiving customers into transfers or authorizations</h3>
+<p>Coinbase disclosed in 2025 that attackers bribed some overseas support personnel, obtained customer information, and used it for impersonation and social engineering. The attackers did not obtain customer passwords or private keys. Accurate account details made the attackers&#39; impersonation of support staff more convincing.</p>
+<p>The FBI&#39;s fraud advisory describes generative AI used for fictitious identities, text, and synthetic audio and video. In support impersonation, real customer records supply account details while synthetic content helps fabricate the person communicating with the customer.</p>
+<p><img src="/research/media/en/15-customer-deception.png" alt="P6: an authenticated customer acts on a fraudulent explanation" loading="lazy" decoding="async"></p>
+<h2 id="3-recurring-defensive-weaknesses">3. Recurring defensive weaknesses</h2>
+<h3 id="31-comparing-fifteen-incidents">3.1 Comparing fifteen incidents</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Cases</th>
+<th>Attacker capability or exploited defect</th>
+<th>Outcomes and differences</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Coinbase 2019 and 2023; WOO X 2025</td>
+<td>Employee credentials or endpoint access; WOO X progressed to production writes</td>
+<td>Coinbase reported no customer-fund losses in either case. The WOO X attacker gained backend access, rewrote identity records, and initiated withdrawals.</td>
+</tr>
+<tr>
+<td>Coincheck 2018; BitMart 2021</td>
+<td>Private-key material sufficient to sign</td>
+<td>Funds left the platforms; signing was possible externally. Coincheck disclosed an inferred intrusion sequence; BitMart&#39;s initial entry remains unknown.</td>
+</tr>
+<tr>
+<td>Gate.io 2018; DMM 2024; Bybit and Kiln 2025</td>
+<td>Ability to alter withdrawal scripts, supplier communications, frontend resources, or API transaction responses</td>
+<td>Malicious content affected fund operations. Request manipulation at DMM remains an investigative assessment. Bybit and Kiln changed on-chain control. Gate.io&#39;s total loss was not established.</td>
+</tr>
+<tr>
+<td>Coinbase recovery 2021; support-personnel incident 2025</td>
+<td>Recovery token in the first case; customer information and impersonation in the second</td>
+<td>Attackers transferred funds after takeover in the first case; customers were induced to act in the second.</td>
+</tr>
+<tr>
+<td>Binance VIA 2018; Binance 2019</td>
+<td>Stolen customer credentials, API credentials, or other authentication information used for fund operations</td>
+<td>VIA withdrawals were blocked, but some harmful trades remained. In 2019, the alert followed the transfer of 7,000 BTC.</td>
+</tr>
+<tr>
+<td>Kraken 2024; OKEx/ETC 2020</td>
+<td>Incomplete or later invalidated deposits became spendable balances</td>
+<td>Real assets had already been paid out. Failures concerned crediting logic and chain finality respectively. Kraken involved disputed research authorization.</td>
+</tr>
+</tbody></table></div>
+<p>Of these 15 cases, 4 involved an external service&#39;s input or communications, including the suspected attack sequence at DMM. Of those, 3 explicitly involved malicious content triggered by page, wallet, or asset conditions, and 2 changed on-chain execution logic or withdrawal authority. Another 2 disclosed successful intervention without customer-fund impact. One blocked external withdrawals after some damaging trades had already occurred. These features overlap and are counted only where disclosed.</p>
+<h3 id="32-several-checks-can-share-one-compromised-input">3.2 Several checks can share one compromised input</h3>
+<p>Bybit and Kiln signing processes approved modified transactions. At WOO X, the attacker changed customer identity records before requesting withdrawals. Kraken&#39;s crediting flaw converted incomplete deposits into withdrawable balances. The records used to approve transactions, authenticate customers, or calculate balances could no longer be trusted. Investigators need to trace approval back to original business requests, account changes, and actual settlement, and determine whether those records were altered.</p>
+<p>Bybit and Kiln used transactions constructed or displayed by external services. The customers&#39; signing processes depended on those outputs. A supplier could therefore influence what the customer signed without possessing enough signing material to authorize a transaction itself.</p>
+<p>BitMart&#39;s two wallets used one private key, so one leak affected both. At Bybit, multiple signers viewed the same tampered transaction display; their approvals did not provide independent checks.</p>
+<p><img src="/research/media/en/17-shared-inputs.png" alt="Compromised inputs and subsequent fund operations" loading="lazy" decoding="async"></p>
+<p>Transaction simulation predicts execution results for a given state. Verifying business approval also requires the original request and approval record. If the transaction builder can forge approval records, or shares administrative access with the validation component, an attacker may change both the transaction and the evidence used to check it.</p>
+<p>GTIG has documented malicious dependencies and workspace configuration used to influence AI coding assistants. Code, instructions, and tool responses read by an assistant can contain malicious directions. If that assistant can deploy or access production, induced actions may affect the trading system.</p>
+<h3 id="33-on-chain-authority-and-later-inflows">3.3 On-chain authority and later inflows</h3>
+<p>Bybit&#39;s execution-logic change and Kiln&#39;s withdrawal-authority change preceded subsequent transfers. In both cases, there was a stage when authority had changed but funds had not yet moved.</p>
+<p>EIP-7702 permits an externally owned account to delegate code execution through a signed authorization. This authorization signature is separate from the outer transaction signature, and another address can submit it. Setting the delegation and calling the delegated code may occur in the same transaction. Execution failure does not roll back a delegation that was already processed successfully.</p>
+<p>A block enforced only at the broadcast stage cannot stop an attacker from obtaining a signed authorization and submitting it independently. After delegation takes effect, the attacker&#39;s ability to transfer funds independently depends on the delegated code&#39;s permission checks. Suspending withdrawals within the exchange may not stop those transfers.</p>
+<p>After a hot wallet is compromised, automated replenishment, cold/warm-wallet transfers, and customer deposits may continue supplying assets. Reachable funds depend on how long the attacker retains authority, subsequent inflows, and whether the attacker can change limits. Exposure estimates must avoid counting the same assets more than once when they can be reached through several paths.</p>
+<p>Lowering the online balance reduces funds immediately exposed, while replenishment and transfers need separate restrictions. Stopping the business application does not invalidate existing signatures or revoke on-chain authority.</p>
+<p>Removing an EIP-7702 delegation does not itself revoke allowances stored in token contracts. If the private key has leaked, the attacker can sign again. These residual capabilities can threaten later deposits to an old address.</p>
+<h3 id="34-trading-crediting-and-lending-risks">3.4 Trading, crediting, and lending risks</h3>
+<p>Some VIA trades could not be reversed despite blocked withdrawals. At Kraken, available balances were created before deposits completed. In the ETC incidents, credited deposits later disappeared from the valid chain history. Mango demonstrates how an inflated valuation can become borrowing capacity.</p>
+<p>Unified accounts, spot conversion, and collateralized lending allow these problems to spread across products. An incorrectly credited balance can be traded for another asset and then withdrawn. An inflated collateral value can unlock real loans. Impact depends on permitted conversions and collateral uses. Abusive trades can transfer customer value while the platform&#39;s ledger still balances; asset reconciliation alone may not identify the harm.</p>
+<p>Completed trades and loans remain after withdrawal restrictions take effect. Resulting customer losses and credit exposure still need attention.</p>
+<h3 id="35-wallet-and-amount-specific-triggers">3.5 Wallet- and amount-specific triggers</h3>
+<p>The Gate.io script activated based on the withdrawal page, amount, or balance. Bybit&#39;s malicious frontend selected a particular wallet. Kiln&#39;s API targeted accounts with more than 150,000 SOL staked under the relevant withdrawal authority.</p>
+<p>Requests involving ordinary accounts or small amounts could continue to receive legitimate responses. Kiln&#39;s malicious logic was changed directly in the running service, so inspecting source repositories or deployment images could miss the transaction actually returned to a customer. Validation needs to include target wallets, asset sizes, and the running environment.</p>
+<h3 id="36-attribution-in-twelve-incidents">3.6 Attribution in twelve incidents</h3>
+<p>The table identifies who attributed each incident: law enforcement, the affected platform, security researchers, or a group claiming responsibility. Tools and laundering routes can be shared by different groups. Identifying a common operator also requires intrusion evidence.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Incident</th>
+<th>Actor and affiliation</th>
+<th>Evidence and limits</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bitfinex 2016</td>
+<td>Ilya Lichtenstein; individual</td>
+<td>The US DOJ confirmed the intrusion and division of laundering roles.</td>
+</tr>
+<tr>
+<td>Coinbase Firefox double zero-day, 2019</td>
+<td>CRYPTO-3 / HYDSEVEN; national affiliation unknown</td>
+<td>Coinbase tracking label and alias.</td>
+</tr>
+<tr>
+<td>DMM Bitcoin 2024</td>
+<td>TraderTraitor; North Korea-linked activity</td>
+<td>Joint FBI, DC3, and Japanese police attribution; manipulation of the transaction request remains an investigative assessment.</td>
+</tr>
+<tr>
+<td>Bybit 2025</td>
+<td>TraderTraitor; North Korea-linked activity</td>
+<td>FBI attribution.</td>
+</tr>
+<tr>
+<td>Binance 2026</td>
+<td>TraderTraitor; North Korea-linked activity</td>
+<td>FBI attribution. The DevOps-to-container route is the platform&#39;s preliminary assessment; the complete chain is unknown.</td>
+</tr>
+<tr>
+<td>WOO X 2025</td>
+<td>UNC4899 / UNC5565; platform-assessed North Korea link</td>
+<td>Platform assessment; different report passages use inconsistent UNC labels.</td>
+</tr>
+<tr>
+<td>Bitget 2026</td>
+<td>North Korea-linked activity; specific threat group unknown</td>
+<td>Chainalysis assessment.</td>
+</tr>
+<tr>
+<td>Nobitex 2025</td>
+<td>Gonjeshke Darande / Predatory Sparrow; national affiliation unknown</td>
+<td>Actor claim; Chainalysis analyzed asset destruction.</td>
+</tr>
+<tr>
+<td>SwissBorg / Kiln 2025</td>
+<td>Unknown</td>
+<td>Supplier disclosure; the technical intrusion route was disclosed.</td>
+</tr>
+<tr>
+<td>Coinbase support-personnel incident, 2025</td>
+<td>Unknown</td>
+<td>Platform disclosure describes bribery and customer fraud.</td>
+</tr>
+<tr>
+<td>Kraken crediting flaw, 2024</td>
+<td>CertiK Skyfall; security research team</td>
+<td>Kraken disclosure and CertiK acknowledgment; scope of exploitation is disputed.</td>
+</tr>
+<tr>
+<td>Coinbase SMS recovery, 2021</td>
+<td>Unknown</td>
+<td>Customer notice; initial acquisition of customer credentials is unknown.</td>
+</tr>
+</tbody></table></div>
+<h3 id="37-attacker-profiles">3.7 Attacker profiles</h3>
+<p><img src="/research/media/en/16-actor-profiles.png" alt="Disclosed access, target selection, and outcomes" loading="lazy" decoding="async"></p>
+<p>The UNC1069 profile comes from industry threat research and is not counted in the incident registry or loss sample.</p>
+<h3 id="38-changes-in-attack-methods">3.8 Changes in attack methods</h3>
+<p>DMM and Bybit were both attributed to TraderTraitor. Investigators assessed request manipulation at DMM as likely; frontend tampering at Bybit was confirmed. The attacker behind the Kiln incident is unknown, but API transaction modification and its effect on what customers signed were confirmed.</p>
+<p>Tokens and sessions used by developers and infrastructure engineers can provide access to repositories, deployment systems, or production. Attacks against signers can affect approvals; attacks against support personnel can yield information for later impersonation and fraud. The FBI&#39;s crypto-sector advisory describes researching employee backgrounds, contacting multiple people in parallel, and building relationships through recruitment or investment offers.</p>
+<p>AppleJeus trading-software lures and the Gate.io external-script attack appeared in 2018. More recent development collaborations, supplier APIs, and staking services have created additional opportunities to contact personnel and alter transactions. Key theft, social engineering, and supply-chain attacks coexist. Deployment systems, running APIs, and customer signing workflows all appear in disclosed intrusion records.</p>
+<p>Mandiant documented UNC1069&#39;s contact sequence: a compromised Telegram identity established contact; a fake meeting and an audio-repair pretext infected the endpoint; credentials, browser records, and sessions were collected. The report describes AI-assisted reconnaissance and tool development. The victim suspected that the meeting video was a deepfake; this was not independently confirmed by forensic analysis. Stolen identities and sessions may also help attackers approach the victim&#39;s contacts.</p>
+<p>GTIG observed an attacker plan, build, and execute an agent-assisted credential-collection operation in under six hours after obtaining cloud resources. NCSC&#39;s assessment through 2027 also expects AI to increase the efficiency of known-vulnerability exploitation.</p>
+<p>Faster credential collection can accelerate the misuse of cloud, code, and administrative sessions on one endpoint. Cheaper lure production can increase attempts targeting developer collaboration and support conversations. Exchange exposure depends on whether those sessions allow changes to systems that handle funds and whether subsequent checks stop malicious operations.</p>
+<h2 id="4-incident-response-findings">4. Incident response findings</h2>
+<h3 id="41-response-measurements">4.1 Response measurements</h3>
+<p>Time to detect (TTD) measures the interval between a known initial compromise and its detection. Mean time to detect (MTTD) averages comparable TTD measurements. When initial compromise is unknown, the interval from a known behavior to detection is recorded separately, with its start identified. Time to contain (TTC) runs from detection to the point at which a specified containment action is verified to be effective. Each measurement identifies the operations, systems, and assets restricted. Eradication, such as removing persistence or fixing the entry point, is recorded separately. Time to recover (TTR) runs from an explicit starting point to a defined recovery condition. Calculating mean time to recover (MTTR) requires comparable start and end events, scope, and timestamp precision.</p>
+<p>The 12 cases provide 7 usable measurements of elapsed time. Four cases have intervals calculable from disclosed dates or timestamps; another provides only a platform-reported upper bound for mitigation. These measurements cannot be combined into a single MTTR because their start and end events and recovery scopes differ.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Incident and measurement</th>
+<th>Start → end</th>
+<th align="right">Result</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Coincheck 2018: disclosed transfer span</td>
+<td>January 26, 00:02 → 08:26, Japan time</td>
+<td align="right">504 minutes</td>
+<td>Transfer span; detection unknown</td>
+</tr>
+<tr>
+<td>Kraken 2024: discovery to mitigation</td>
+<td>Platform awareness → mitigation; absolute timestamps undisclosed</td>
+<td align="right">Under 60 minutes</td>
+<td>Self-reported upper bound, not recovery or return of funds</td>
+</tr>
+<tr>
+<td>Bybit 2025: earliest known supplier compromise to theft</td>
+<td>February 4 → February 21</td>
+<td align="right">17 calendar days</td>
+<td>Measured from the earliest known Safe compromise; public materials do not establish when Bybit could first detect an anomaly</td>
+</tr>
+<tr>
+<td>WOO X 2025: backdoor installation to loss date</td>
+<td>July 8 → July 24</td>
+<td align="right">16 calendar days</td>
+<td>Interval between disclosed events, not complete dwell time</td>
+</tr>
+<tr>
+<td>WOO X 2025: timeline entry containing the first withdrawal to detection/containment</td>
+<td>July 24, 13:50 → 15:40, UTC+8</td>
+<td align="right">110 minutes</td>
+<td>Each entry groups several actions; detection and containment cannot be timed separately</td>
+</tr>
+<tr>
+<td>Kiln 2025: signing the malicious authority change to discovery</td>
+<td>August 31 → September 8</td>
+<td align="right">8 calendar days</td>
+<td>Authority change to discovery by the supplier</td>
+</tr>
+<tr>
+<td>Kiln 2025: discovery to recovery-status announcement</td>
+<td>September 8 → October 7</td>
+<td align="right">29 calendar days</td>
+<td>Actual restoration time of each service unknown</td>
+</tr>
+</tbody></table></div>
+<p>Dates refer to each incident&#39;s year. Date-only intervals are calendar days.</p>
+<p><img src="/research/media/en/03-known-attack-intervals.png" alt="Intervals between disclosed events in three attacks" loading="lazy" decoding="async"></p>
+<h3 id="42-intervention-before-external-withdrawals">4.2 Intervention before external withdrawals</h3>
+<p><strong>Binance VIA, 2018.</strong> The phishing campaign began around January; actual account-compromise times are unknown. Abnormal trades occurred from 14:58 to 14:59 UTC on March 7. The risk system automatically suspended withdrawals during that period, before the attackers requested them. Binance reported resumption after checks, without exact suspension or restoration timestamps. Withdrawals were blocked; some victim trades with uninvolved counterparties could not be reversed. The two-minute period describes trading, not MTTR.</p>
+<p><strong>Coinbase Firefox double zero-day, 2019.</strong> Targeted emails had been sent by May 30. The exploit link was delivered at 06:31 on June 17; the report did not specify a time zone, and did not give a precise time for the endpoint compromise. Coinbase reported detection and interruption within hours, with no customer-fund loss. Service restoration time is unknown.</p>
+<p><strong>Coinbase employee social engineering, 2023.</strong> An employee&#39;s password was phished on February 5; MFA blocked direct login. About 20 minutes later, the attacker impersonated IT by phone and persuaded the employee to carry out actions on the workstation, exposing limited directory information. Customer funds and information were unaffected. Coinbase said its CSIRT intervened within the first 10 minutes of the attack but did not align that clock with the phone stage, leaving precise TTD unknown. The response included contacting the employee and suspending access. Cleanup was described as quick, without an exact restoration timestamp.</p>
+<h3 id="43-intervention-after-funds-left">4.3 Intervention after funds left</h3>
+<p><strong>Coincheck, 2018.</strong> The endpoint-intrusion date is undisclosed. The official FAQ places unauthorized NEM transfers between 00:02 and 08:26 Japan time on January 26. Detection and effective containment are unknown; 504 minutes is the disclosed transfer span. March 12 marks completion of reimbursement, not a known technical-recovery endpoint.</p>
+<p><strong>Binance, 2019.</strong> Initial intrusion time is undisclosed. At 17:15:24 UTC on May 7, 7,000 BTC left the exchange. The announcement states that an alert followed execution and withdrawals were immediately suspended. It does not provide timestamps precise enough to calculate the response delay in seconds, or a completion time for technical recovery. The alert followed the first on-chain loss, unlike the pre-withdrawal control in VIA.</p>
+<p><strong>Coinbase SMS recovery, 2021.</strong> At least 6,000 customers experienced unauthorized transfers between March and May 20. Per-customer initial-compromise times are unknown. Attackers took over accounts by abusing the recovery process. Coinbase changed the recovery protocol after learning of the issue; exact discovery, remediation, and full-recovery times were not disclosed.</p>
+<p><strong>Kraken crediting flaw, 2024.</strong> First exploitation is unknown. Approximately $3 million in disputed withdrawals preceded reporting. Kraken stated that mitigation took under an hour after discovery and that the flaw was fixed. Exact reporting, mitigation, and full-recovery timestamps are unknown. The interval starts at awareness and excludes earlier exploitation, repayment, and service restoration.</p>
+<p><strong>WOO X, 2025.</strong> A backdoor was installed on July 8. The July 24 timeline entry at 13:50 UTC+8 groups renewed backdoor access, account-record changes, and the first unauthorized withdrawal. The 15:40 entry groups detection and containment, including withdrawal suspension and restoration of account information. These entries are 110 minutes apart. The exact first-withdrawal time and separate detection and containment times are unknown. WOO X also described three subsequent weeks of investigation, remediation, and environment migration without a single completion time. Intervention began after funds had started leaving.</p>
+<h3 id="44-supplier-compromise-and-changes-to-on-chain-authority">4.4 Supplier compromise and changes to on-chain authority</h3>
+<p><strong>DMM Bitcoin, 2024.</strong> A supplier employee received a recruitment lure in late March. The attacker began abusing the stolen session information after mid-May; funds left on May 31. The joint investigation assessed likely manipulation of a legitimate request, but did not establish exact times for detection, containment, or technical recovery. The intrusion crossed from supplier to exchange, so this chronology does not establish how long the exchange itself took to detect the attack.</p>
+<p><strong>Bybit, 2025.</strong> The earliest known malicious activity on the Safe developer endpoint was February 4. The malicious transaction and asset transfer occurred on February 21, 17 calendar days later. Precise detection, containment, and technical-recovery times are unknown. The attacker removed frontend code and traces two minutes after the malicious transaction. Controls did not stop it before the wallet&#39;s execution logic changed.</p>
+<p><strong>SwissBorg / Kiln, 2025.</strong> The date of the initial GitHub-token theft is undisclosed. The customer signed the malicious withdrawal-authority transaction on August 31; the supplier discovered unauthorized activity on September 8, 8 calendar days later. Kiln reported immediate containment and disabling potentially affected services without exact times. Its October 7 announcement said the listed services were available, 29 days after discovery; each service&#39;s actual restoration time is unknown. Control had changed before discovery, and disabling the API did not itself revoke that authority.</p>
+<p><strong>Binance, 2026.</strong> The FBI dated the theft to October 29. Binance&#39;s initial account described possible DevOps endpoint compromise, service-container access, and unauthorized withdrawals; it later reported additional breach points. The initial endpoint-compromise time and precise detection time are unknown. Binance reported suspending withdrawals and revoking authorizations for affected addresses, without timestamps from which the time to effective containment could be calculated. Its November 1 announcement described staged restoration plans and progress in replenishing assets. Actual service-restoration and complete-eradication times remained unknown.</p>
+<h3 id="45-comparing-intervention-outcomes">4.5 Comparing intervention outcomes</h3>
+<p><img src="/research/media/en/18-intervention-outcomes.png" alt="Intervention stage and protected assets" loading="lazy" decoding="async"></p>
+<p>Bybit&#39;s 17 days and WOO X&#39;s 16 days cover different environments and stages. Some of the earliest recorded activity occurred in a supplier&#39;s environment; subsequent exploitation depended on signing, transfers, or particular account states. After detection, an exchange still needs to map affected business operations, obtain action authority, and apply restrictions. Unrevoked on-chain authority or valid signatures held by the attacker can allow transfers after withdrawal suspension.</p>
+<h3 id="46-residual-risk-after-recovery">4.6 Residual risk after recovery</h3>
+<p>CoinDCX disclosed in 2026 that a wallet address affected by the previous year&#39;s incident continued receiving customer deposits. The platform credited customers and used another service to sweep funds. When sweeping failed, assets accumulated at the old address, eventually resulting in a loss of approximately 15.99 million USDT. The announcement did not disclose the full sequence by which the attacker gained control of the assets in this second incident.</p>
+<p>Removing an address from the product interface does not prevent customers from sending funds to a saved address. If the platform continues recognizing and crediting these deposits, it also needs to establish that the assets can reach a controlled wallet. Sweep failures leave funds accumulating at the old address.</p>
+<p>ShapeShift&#39;s 2016 postmortem already documented renewed compromise while its infrastructure was being rebuilt: insider assistance and endpoint malware allowed continued access to new credentials. Replacing servers and keys did not remove the path to those credentials.</p>
+<p>In 2026, Zilliqa disclosed a nonce-handling defect in the Ledger application&#39;s legacy transaction-signing flow. Historical public signatures could expose affected private keys. A KuCoin cold-wallet anomaly helped trigger the investigation. The network disabled the affected legacy transaction types on July 20. Application fixes do not remove historical signature exposure; affected keys still need retirement.</p>
+<h3 id="47-conversion-freezing-and-destruction">4.7 Conversion, freezing, and destruction</h3>
+<p>Elliptic estimated approximately $97 million stolen in Liquid&#39;s 2021 incident, including about $45 million in Ethereum tokens converted to ETH. Conversion reduced the opportunity for token issuers to freeze those assets. The Binance incident likewise involved stablecoin freezing alongside transfers of other assets.</p>
+<p>Native blockchain assets generally have no issuer that can freeze them. Once stolen tokens are exchanged for such assets, the original issuer cannot stop subsequent transfers by freezing the original tokens. Frozen assets still require an applicable return process.</p>
+<p>Predatory Sparrow claimed the 2025 Nobitex attack. Chainalysis assessed that assets were sent to addresses that could not normally be controlled, suggesting a politically motivated effort to destroy assets rather than cash them out. Blocking subsequent conversion or cash-out cannot recover assets that have already been destroyed.</p>
+<h2 id="5-priorities-for-exchange-defense">5. Priorities for exchange defense</h2>
+<h3 id="51-high-risk-production-access">5.1 High-risk production access</h3>
+<p>Exposed credentials, active exploitation, and confirmed unauthorized production access require immediate containment. Longer-term priorities depend on reachable assets, surviving independent checks, and the business impact of changes.</p>
+<p>Existing sessions and backend access at WOO X were used to rewrite account records. Repository tokens and CI credentials at Kiln enabled production access and alteration of transaction responses. People and service accounts that can deploy transaction code, reset customer identities, read keys, or relax controls over funds require particular attention. Endpoint, identity, cloud, and runtime controls protect these entry points. Asset limits, authorization checks, and replenishment restrictions limit losses after a compromise.</p>
+<p>Developers routinely run external code, debug production, and integrate suppliers. When an AI coding assistant shares an environment with production credentials, malicious dependencies, workspace configuration, or tool calls may expose those credentials. Separating experimentation from production access, shortening access-grant lifetimes, and reducing persistent secrets have engineering and operational costs. Validation should identify systems reachable after identity compromise and test normal login, existing sessions, and recovery separately.</p>
+<p>Separating the ability to change fund requests from the ability to change their validation rules is a priority where one identity holds both. Where independent checks already reject malicious requests, concentrate on detection delay, assets that remain accessible to an attacker, and post-recovery access. Use these results to allocate resources.</p>
+<h3 id="52-wallets-risk-controls-and-accounting">5.2 Wallets, risk controls, and accounting</h3>
+<p>Malicious transactions received valid signatures in both the Bybit and Kiln incidents. VIA harmed customers during trading. Kraken and ETC losses involved the creation of available balances. Transaction verification, trading risk controls, and crediting checks therefore involve wallet, business, and accounting systems. Transfers signed externally with stolen private keys do not traverse the exchange application&#39;s withdrawal-risk controls.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Fund risk</th>
+<th>Defense priority</th>
+<th>Business impact and limits</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Key or on-chain control compromised</td>
+<td>Protect the key lifecycle; limit the assets accessible through any one signing capability; independently constrain replenishment and the granting of authority</td>
+<td>Lower online balances increase transfer frequency. Application limits only constrain the platform&#39;s own workflow; an attacker who can sign externally requires separate containment.</td>
+</tr>
+<tr>
+<td>A malicious transaction obtains a valid signature</td>
+<td>Before signing, compare the final transaction bytes and expected authority changes with the original business request; separate administrative control of transaction building and validation</td>
+<td>Incomplete parsing coverage constrains new chains and products. Unexplained high-risk operations must remain restricted, affecting launch and liquidity.</td>
+</tr>
+<tr>
+<td>Recovery or backend writes change the authorized identity</td>
+<td>Constrain recovery, administrative writes, and credential resets; correlate unusual identity changes with withdrawals</td>
+<td>Review slows customer recovery. Targeted restrictions require dependable account-to-operation mappings.</td>
+</tr>
+<tr>
+<td>A deceived customer authorizes a transfer</td>
+<td>Limit customer-data misuse; combine reports, anomalous actions, and anti-fraud verification</td>
+<td>Extra verification inconveniences genuine customers. The exchange has no universal suspension switch for self-custodied funds outside the platform.</td>
+</tr>
+<tr>
+<td>Trading, valuation, or crediting creates realizable value</td>
+<td>Apply separate constraints at execution, lending, and crediting; trace value into other products</td>
+<td>Restricting new positions, loans, and withdrawals has different effects. Halting all liquidation can worsen existing position risk.</td>
+</tr>
+</tbody></table></div>
+<p>These checks depend on chain nodes, price feeds, and identity data, as well as rule deployment, emergency overrides, and withdrawal orchestration. An administrator controlling the data sources, rules, and withdrawal approvals may alter several checks together. Simulation predicts execution results for a given state; approval conditions must still be checked before broadcast, and actual asset and authority changes verified after execution. New loans can be paused when a risk service times out, while existing positions still require liquidation-risk management. In-flight transactions and generated signatures need continued tracking.</p>
+<p>Limits also need concurrent-execution tests. Multiple requests can each read the same remaining spending limit and exceed it in aggregate. Signed, unconfirmed transactions may still consume capacity; retries can duplicate spending. Validation must follow limit reservations, in-flight exposure, and final settlement, beyond individual approval decisions.</p>
+<p><img src="/research/media/en/07-defense-architecture.png" alt="Controls across deposits, trading, and withdrawals" loading="lazy" decoding="async"></p>
+<h3 id="53-business-integration-and-departmental-handoffs">5.3 Business integration and departmental handoffs</h3>
+<p>Unified accounts, lending, staking, and multichain integrations give one balance more uses. Treasury manages liquidity; developers implement balances and state changes; wallets sign; risk functions constrain accounts, trading, and credit. Allowing a balance to serve as collateral affects accounting, loan capacity, and lendable funds. Review must follow balance changes through final withdrawal.</p>
+<p>The security team assigns specialist functions to the relevant risks. Application security and developers review authorization design, code, and exceptional states. Infrastructure and identity security examine production access. Wallet and contract security review signing and on-chain authority; data security reviews sensitive access. Security operations detect and respond, while red teams test cross-system attack paths. GRC tracks control operation and risk exceptions, with unresolved risks referred to an authorized business owner for a decision. System teams remain responsible for implementation, fixes, and maintenance.</p>
+<p>Frontends, transaction-construction APIs, and security products with production privileges can all influence fund approval. Supplier review must examine what a service can actually change, including non-custodial services. The DMM regulatory findings describe concentrated development, operational, and security-management permissions, self-supervision, and insufficient external wallet evaluation.</p>
+<p>Supplier integration brings costs for log access, transaction checks, revocation, and migration. Without server-side logs, an exchange can still inspect returned transactions but may be unable to reconstruct upstream intrusion. Restricting assets and operations accessible to a supplier can reduce available functionality.</p>
+<p>After an employee leaves, service tokens, deployment accounts, and earlier exceptions may remain active. Disabling the personal account misses these dependencies. System owners, IT, and identity teams need to document what each credential is used for, who maintains it, and what revoking it would affect, so the next maintainer can identify which access is still required.</p>
+<p>When security operations identifies a compromised production identity, it needs to determine affected customers and withdrawal requests. Risk restrictions must reach the wallet&#39;s actual signing tasks. Batching, splitting, and retries can change requests, so orchestration must retain links to the original requests and the versions of the approvals that authorized them. Engineering, risk, and wallet teams jointly verify that requeued jobs remain restricted. OWASP transaction-authorization guidance calls for renewed authorization after content changes and a final check before execution.</p>
+<p>After confirmed takeover, access isolation and associated business restrictions can proceed in parallel. An unconfirmed signal meeting predefined high-risk conditions can justify temporary restrictions while investigation continues. Each restriction needs a review deadline and a designated authority to lift it. An unresolved investigation must be escalated when that deadline arrives. Withdrawal suspension, loan restrictions, and liquidation suspension have different costs, so business owners must agree in advance who can authorize each response action. Customer reports, unusual queries, and anomalous fund activity can also trigger a backend-intrusion investigation. Records distinguish receipt of an instruction, execution, and verified effect. Results from compromised systems require independent checks.</p>
+<p><img src="/research/media/en/08-incident-handoffs.png" alt="Signals, actions, acknowledgments, and escalation" loading="lazy" decoding="async"></p>
+<h3 id="54-agent-based-work-across-the-security-team">5.4 Agent-based work across the security team</h3>
+<p>An attacker can move from an endpoint into production and then into systems that move funds. The defensive response has to follow that progression through investigation, containment, remediation, and retesting. Agents can undertake authorized queries, analysis, and execution. Engineers build those capabilities, supervise quality, and resolve difficult judgments. Delays between teams, repeated requests for context, and duplicated evidence gathering consume time that could otherwise limit losses.</p>
+<p>Consider security operations investigating a compromised production identity. A real-time engine can query sessions, cloud permissions, deployments, and database changes in parallel, then map affected accounts and withdrawals. Investigators share a case record that distinguishes confirmed changes from systems or records the attacker could access, and from areas still under investigation. When predefined conditions are met, the execution layer restricts sessions and withdrawals, then checks the results against identity systems, accounting records, and on-chain state. Experts use one workbench to challenge evidence and add business context; authorized personnel approve actions outside the preauthorized scope. Continuing analysis is event-driven rather than requiring someone to initiate each new agent session. Existing products supply data and execution APIs; the exchange retains cases and evidence.</p>
+<p>Wallet, engineering, risk, and security personnel know production permissions, permitted staking operations, and legacy-address deposit arrangements. Matching that context to logs establishes which assets an action can affect. Confirmed judgments can become agent-callable skills, enforced policies, and evaluation cases with verified expected outcomes, each with an owner, version, and scope. Successors can maintain them; replacement models or suppliers can be tested against the same cases.</p>
+<p>Application security establishes authorization and validation requirements during requirements analysis and design, then reviews implementation through code audits and business-logic tests. If an investigation finds that a transaction builder can forge business approval, remediation must verify the source of that approval and add regression tests for forged requests. Agents can inspect similar code, draft fixes, and extend tests. Application security verifies the fix, and deployment remains subject to independent approval gates. Changes to wallet code, identity-recovery rules, or withdrawal orchestration trigger the relevant attack tests again.</p>
+<p>Red-team work extends to continuous validation. Historical attack sequences can be replayed within an authorized scope, while specialists explore combinations outside existing tests and risks omitted by engineering or business teams. Agents producing work and those reviewing it can miss the same problem when they share a model, context, or decision rules. Validation needs independent attack hypotheses, testing permissions, and evidence channels, with direct checks of funds, permissions, and business state. Tests using malicious tickets, repository content, and supplier responses should also establish whether an agent can be induced to exceed its authority, alter security policies, or contaminate evaluation datasets.</p>
+<p>Security architects and agent engineers maintain interfaces, policy enforcement, and execution boundaries. Specialist functions own their domain tasks. GRC can use agents to correlate control requirements, actual execution records, and outstanding issues. Exceptions require authorized approval, expiry, and review records. Security business partners coordinate with the business; material risk decisions remain with authorized business owners. Incident conclusions enter evaluations only after forensics and specialist review, rather than treating an agent&#39;s preliminary judgment as the answer key.</p>
+<p>An exchange can start with one workflow that moves funds. Reuse general-purpose models and runtimes while building the exchange&#39;s own business context, response policies, skills, evaluation cases, and evidence. Replay historical incidents and run in shadow mode to observe incorrect approvals, unnecessary restrictions, and human intervention before widening execution authority by scenario. Known urgent threats continue to be blocked under preauthorized policies. Measure time to locate an anomaly, verify containment, retest fixes, and validate new changes. Maintaining expert knowledge, evaluation cases, and corrected conclusions is part of the investment.</p>
+<p>Before restoring a service, verify that access, deployment, and asset transfers between it and systems still under investigation are restricted. Security and technical teams recheck sessions and service credentials; wallet teams examine on-chain authority; treasury and accounting reconcile assets and in-flight operations. Shared administrative or deployment access that remains exploitable keeps the associated business restricted. Confirmed losses may remain subject to recovery efforts; unexplained discrepancies constrain restoration.</p>
+<p>Restoring services in stages limits the operations and assets exposed at each step. Validation must cover high-value wallets and targeted attack conditions, deposits to old addresses, signed transactions, and previously granted permissions. Monitoring failure or renewed anomalies must permit fresh restrictions. Broadcast transactions cannot be assumed reversible.</p>
+<p><img src="/research/media/en/09-recovery.png" alt="Containment, residual authority, and staged recovery" loading="lazy" decoding="async"></p>
+<p>See the <a href="/research/defense-matrix?lang=en">defense matrix</a> for responsibility assignments and acceptance criteria.</p>
+<h3 id="55-conclusion">5.5 Conclusion</h3>
+<p>Wallets sharing signing material are jointly exposed to one key leak. A tampered display can lead multiple signers to approve one malicious transaction. After customer identities have been altered or balances inflated, downstream systems checking only current account records may still approve withdrawals. Even after platform withdrawals stop, an attacker may transfer assets externally from addresses they control, including later deposits.</p>
+<p>Attack automation can accelerate credential collection and exploitation. Defenders also need to reduce waits between investigation, containment, remediation, and retesting, while retaining confirmed judgments for future work. The tools an agent can use, the content it reads, and the evidence and test cases used to evaluate it all require protection.</p>
+<p>With limited resources, prioritize permissions that can alter fund instructions, customer identity, and available balances. Preserve independent intervention capabilities in wallets, trading risk, and accounting. Validation should establish reachable assets, whether anomalous balances remain spendable, whether containment took effect, and whether old credentials and authorizations remain usable after recovery. Recheck those conclusions after new products, suppliers, and permission changes.</p>
+<hr>
+<p><strong>References</strong></p>
+<ul>
+<li><a href="https://www.binance.com/en/support/announcement/detail/c5a8729a97ac486d963784d96c5642d7" target="_blank" rel="noopener noreferrer">Binance initial security update</a></li>
+<li><a href="https://www.binance.com/en-TR/support/announcement/detail/d3306d9dca5243548c813b605e1d1751" target="_blank" rel="noopener noreferrer">Binance second update</a></li>
+<li><a href="https://www.fbi.gov/investigate/cyber/alerts/2026/north-korea-responsible-for-6-billion-binance-attack" target="_blank" rel="noopener noreferrer">FBI Binance attribution</a></li>
+<li><a href="https://www.binance.com/en/support/announcement/detail/73911fb819b240f88b88256bdd318eda" target="_blank" rel="noopener noreferrer">Binance recovery arrangements</a></li>
+<li><a href="https://www.elliptic.co/insights/binance-largest-hack-in-history/" target="_blank" rel="noopener noreferrer">Elliptic Binance analysis</a></li>
+<li><a href="https://www.binance.com/en/support/announcement/detail/360001547431" target="_blank" rel="noopener noreferrer">Binance VIA postmortem</a></li>
+<li><a href="https://www.binance.com/en-AU/support/announcement/detail/360028031711" target="_blank" rel="noopener noreferrer">Binance 2019 security notice</a></li>
+<li><a href="https://www.sygnia.co/blog/sygnia-investigation-bybit-hack/" target="_blank" rel="noopener noreferrer">Sygnia Bybit investigation</a></li>
+<li><a href="https://www.ic3.gov/PSA/2025/PSA250226" target="_blank" rel="noopener noreferrer">FBI Bybit attribution</a></li>
+<li><a href="https://www.fbi.gov/news/press-releases/fbi-dc3-and-npa-identification-of-north-korean-cyber-actors-tracked-as-tradertraitor-responsible-for-theft-of-308-million-from-bitcoindmmcom" target="_blank" rel="noopener noreferrer">FBI/DC3/Japanese police DMM investigation</a></li>
+<li><a href="https://lfb.mof.go.jp/kantou/kinyuu/pagekthp0270000030.html" target="_blank" rel="noopener noreferrer">DMM regulatory findings</a></li>
+<li><a href="https://www.kiln.fi/post/re-enablement-of-kiln-services-and-security-incident-information" target="_blank" rel="noopener noreferrer">Kiln postmortem and restoration</a></li>
+<li><a href="https://woox.io/blog/july-24th-security-incident-post-mortem" target="_blank" rel="noopener noreferrer">WOO X technical postmortem</a></li>
+<li><a href="https://coincheck.com/info/faq_nem" target="_blank" rel="noopener noreferrer">Coincheck FAQ</a></li>
+<li><a href="https://www.bitmart.com/en-US/support/articles/7922665245339/7923672421147/4411998987419" target="_blank" rel="noopener noreferrer">BitMart security update</a></li>
+<li><a href="https://bigoneeurasia.ladesk.com/275817-Temporary-Platform-Maintenance" target="_blank" rel="noopener noreferrer">BigONE technical explanation</a></li>
+<li><a href="https://www.bitget.com/academy/bitget-security-incident-what-happened-timeline-impact-response" target="_blank" rel="noopener noreferrer">Bitget investigation</a></li>
+<li><a href="https://www.chainalysis.com/blog/387m-bitget-theft-2026/" target="_blank" rel="noopener noreferrer">Chainalysis Bitget analysis</a></li>
+<li><a href="https://www.coinbase.com/blog/responding-to-firefox-0-days-in-the-wild" target="_blank" rel="noopener noreferrer">Coinbase Firefox incident response</a></li>
+<li><a href="https://www.coinbase.com/en-ca/blog/social-engineering-a-coinbase-case-study" target="_blank" rel="noopener noreferrer">Coinbase employee social engineering</a></li>
+<li><a href="https://oag.ca.gov/system/files/09-24-2021%20Customer%20Notification.pdf" target="_blank" rel="noopener noreferrer">Coinbase 2021 customer notice</a></li>
+<li><a href="https://www.coinbase.com/en-nl/blog/protecting-our-customers-standing-up-to-extortionists" target="_blank" rel="noopener noreferrer">Coinbase 2025 disclosure</a></li>
+<li><a href="https://www.sec.gov/Archives/edgar/data/1679788/000167978825000094/coin-20250514.htm" target="_blank" rel="noopener noreferrer">Coinbase SEC filing</a></li>
+<li><a href="https://blog.kraken.com/product/security/kraken-bug-bounty-program-patches-isolated-bug" target="_blank" rel="noopener noreferrer">Kraken vulnerability disclosure</a></li>
+<li><a href="https://www.certik.com/blog/certik-statement-on-kraken-vulnerability" target="_blank" rel="noopener noreferrer">CertiK statement</a></li>
+<li><a href="https://etccooperative.org/ETC-Coop-Board-Package-August-2020.pdf" target="_blank" rel="noopener noreferrer">ETC Cooperative board materials</a></li>
+<li><a href="https://3commas.io/blog/notice-on-api-data-disclosure-incident" target="_blank" rel="noopener noreferrer">3Commas API disclosure</a></li>
+<li><a href="https://3commas.io/blog/api-security-incident-faq" target="_blank" rel="noopener noreferrer">3Commas incident FAQ</a></li>
+<li><a href="https://www.justice.gov/archives/opa/pr/bitfinex-hacker-sentenced-money-laundering-conspiracy-involving-billions-stolen" target="_blank" rel="noopener noreferrer">US DOJ Bitfinex case</a></li>
+<li><a href="https://www.chainalysis.com/blog/nobitex-iranian-exchange-exploit-june-2025/" target="_blank" rel="noopener noreferrer">Chainalysis Nobitex analysis</a></li>
+<li><a href="https://coindcx.com/blog/coindcx-news/on-chain-wallet-activity-update-21-oct-2026" target="_blank" rel="noopener noreferrer">CoinDCX old-wallet update</a></li>
+<li><a href="https://postmortem.io/incidents/shapeshift--2016-04-19--cyberattack-postmortem/" target="_blank" rel="noopener noreferrer">ShapeShift and Ledger Labs postmortem</a></li>
+<li><a href="https://www.zilliqa.com/ledger-incident/post-mortem/" target="_blank" rel="noopener noreferrer">Zilliqa Ledger application postmortem</a></li>
+<li><a href="https://www.elliptic.co/insights/liquid-exchange-hacked-94-million-stolen/" target="_blank" rel="noopener noreferrer">Elliptic Liquid analysis</a></li>
+<li><a href="https://www.openzeppelin.com/news/on-the-parity-wallet-multisig-hack-405a8c12e8f7" target="_blank" rel="noopener noreferrer">OpenZeppelin Parity analysis</a></li>
+<li><a href="https://www.chainalysis.com/blog/oracle-manipulation-attacks-rising/" target="_blank" rel="noopener noreferrer">Chainalysis Mango mechanism</a></li>
+<li><a href="https://www.ic3.gov/PSA/2024/PSA240903" target="_blank" rel="noopener noreferrer">FBI crypto-sector social engineering advisory</a></li>
+<li><a href="https://www.ic3.gov/psa/2024/psa241203" target="_blank" rel="noopener noreferrer">FBI generative-AI fraud advisory</a></li>
+<li><a href="https://cloud.google.com/blog/topics/threat-intelligence/unc1069-targets-cryptocurrency-ai-social-engineering?linkId=49659601" target="_blank" rel="noopener noreferrer">Mandiant UNC1069 investigation</a></li>
+<li><a href="https://www.kaspersky.co.uk/blog/lazarus-crypto-exchange-attack/14314/" target="_blank" rel="noopener noreferrer">Kaspersky AppleJeus investigation</a></li>
+<li><a href="https://www.ic3.gov/CSA/2022/220418.pdf" target="_blank" rel="noopener noreferrer">TraderTraitor joint advisory</a></li>
+<li><a href="https://cloud.google.com/blog/topics/threat-intelligence/from-prompting-to-autonomy-the-evolution-of-adversarial-ai" target="_blank" rel="noopener noreferrer">GTIG adversarial AI report</a></li>
+<li><a href="https://www.ncsc.gov.uk/report/impact-ai-cyber-threat-now-2027" target="_blank" rel="noopener noreferrer">NCSC AI threat assessment through 2027</a></li>
+<li><a href="https://eips.ethereum.org/EIPS/eip-7702" target="_blank" rel="noopener noreferrer">EIP-7702 specification</a></li>
+<li><a href="https://eips.ethereum.org/EIPS/eip-20" target="_blank" rel="noopener noreferrer">ERC-20 specification</a></li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Transaction_Authorization_Cheat_Sheet.html" target="_blank" rel="noopener noreferrer">OWASP transaction authorization</a></li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Business_Logic_Security_Cheat_Sheet.html" target="_blank" rel="noopener noreferrer">OWASP business-logic security</a></li>
+<li><a href="https://pages.nist.gov/800-63-4/sp800-63b/authenticators/" target="_blank" rel="noopener noreferrer">NIST authentication</a></li>
+<li><a href="https://pages.nist.gov/800-63-4/sp800-63b/session/" target="_blank" rel="noopener noreferrer">NIST session management</a></li>
+</ul>
+</article></div>
+    <aside class="related"><p>Check it on Xeye</p><p class="hint">Read-only. No wallet connection.</p><div class="related-links"><a href="/key?lang=en">Public key exposure</a><a href="/poison?lang=en">Address poisoning</a><a href="/approve?lang=en">Token approvals</a><a href="/contract?lang=en">Contract scan</a><a href="/#wallets">Cold wallets</a></div></aside>
+    <nav class="pager"><span></span><a href="/research/attack-paths?lang=en">Next</a></nav>
+    <p class="errata">Published by Xeye Labs. Corrections go to <a href="https://x.com/cybermaxluo">X</a> or <a href="https://github.com/cybermaxluo/crypto-exchange-security-research/issues">GitHub issues</a>. Third-party sources stay with their publishers.</p>
+  </main>
+</body>
+</html>

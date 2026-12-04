@@ -2,7 +2,7 @@
 
 > Xeye Labs (https://xeye.io) publishes free, read-only Web3 security self-check tools. Nothing on this site connects a wallet or asks for a seed phrase or a private key.
 
-Xeye Labs is the hub. Four tools are live: Xeye Key, token approval risk, address poisoning and phishing detection, and a contract risk quick-scan. zh-CN is the default. English is a `?lang=en` URL on each page. Research titles on the homepage are not published articles.
+Xeye Labs is the hub. Four tools are live: Xeye Key, token approval risk, address poisoning and phishing detection, and a contract risk quick-scan. The exchange security research is published at https://xeye.io/research. zh-CN is the default. English is a `?lang=en` URL where a translation exists. Two other research titles on the homepage are not published articles.
 
 ## Tools
 
@@ -11,6 +11,7 @@ Xeye Labs is the hub. Four tools are live: Xeye Key, token approval risk, addres
 - [Token approval risk check](https://xeye.io/approve): ERC-20 and setApprovalForAll allowances on Ethereum, BNB Chain, Polygon, Arbitrum, Base, and Optimism. English: https://xeye.io/approve?lang=en
 - [Address poisoning and phishing detection](https://xeye.io/poison): look-alike counterparties in recent public transfers. English: https://xeye.io/poison?lang=en
 - [Contract risk quick-scan](https://xeye.io/contract): proxy slots, owner kind, Sourcify verification, and common dangerous selectors. This is not an audit. English: https://xeye.io/contract?lang=en
+- [Exchange security research](https://xeye.io/research): architecture guide (Chinese) and a ten-year public incident review (Chinese and English). Data: https://xeye.io/research/data/case-registry.csv
 
 ## Canonical
 
