@@ -296,7 +296,7 @@ describe("brand hub", () => {
   const html = read("public/index.html");
 
   it("ships the pixel hub without a team signature or a real name", () => {
-    expect(html).toContain('class="pixel-eye"');
+    expect(html).toContain('class="brand-shield"');
     expect(html).toContain("Xeye Labs");
     expect(html).not.toContain("Xeye Team");
     expect(html).not.toContain("罗棋琛");

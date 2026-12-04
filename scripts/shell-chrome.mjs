@@ -43,7 +43,7 @@ export function shellTopHtml({ path, lang, addr = "", chain = "ethereum" }) {
   }).join("");
   const langField = lang === "en" ? '<input type="hidden" name="lang" value="en" />' : "";
   return `<header class="shell-top">
-  <a class="shell-brand" data-shell href="${lang === "en" ? "/?lang=en" : "/"}"><img src="/favicon.svg" alt="" width="28" height="28" /><span class="shell-word">XEYE</span><span class="shell-labs">LABS</span></a>
+  <a class="shell-brand" data-shell href="${lang === "en" ? "/?lang=en" : "/"}"><img class="shell-logo" src="/logo.svg?v=wordmark-20261204" alt="Xeye" width="110" height="40" /><span class="shell-labs">LABS</span></a>
   <form id="shared-query" class="shared" action="${esc(base)}" method="get">
     <label for="shared-addr">${bi("地址", "Address")}</label>
     <input id="shared-addr" name="addr" value="${esc(addr)}" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="0x…" />

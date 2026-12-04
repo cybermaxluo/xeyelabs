@@ -213,6 +213,16 @@
     if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest("a");
     if (!link || link.target || link.origin !== location.origin) return;
+    if (link.classList.contains("skip")) {
+      const main = document.getElementById("shell-main");
+      if (main) {
+        event.preventDefault();
+        main.tabIndex = -1;
+        main.focus();
+        main.scrollIntoView();
+      }
+      return;
+    }
     if (!shellPath(link.pathname)) return;
     event.preventDefault();
     if (link.dataset.langLink === "zh" || link.dataset.langLink === "en") {

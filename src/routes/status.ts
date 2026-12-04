@@ -44,8 +44,8 @@ export function statusDocument(code: 404 | 410): string {
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${zhTitle}</title>
   <meta name="robots" content="noindex" />
-  <link rel="icon" href="/favicon.ico" sizes="any" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" href="/favicon.ico?v=wordmark-20261204" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=wordmark-20261204" />
   <link rel="stylesheet" href="/styles.css" />
   <script>
     (function () {

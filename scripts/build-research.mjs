@@ -191,11 +191,11 @@ function shell(opts) {
   <meta property="og:image" content="https://xeye.io/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@cybermaxluo" />
-  <link rel="icon" href="/favicon.ico" sizes="any" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" href="/favicon.ico?v=wordmark-20261204" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=wordmark-20261204" />
   <link rel="stylesheet" href="/tools.css" />
   <link rel="stylesheet" href="/research.css" />
-  <link rel="stylesheet" href="/shell.css" />
+  <link rel="stylesheet" href="/shell.css?v=wordmark-20261204" />
   <script type="application/ld+json">${JSON.stringify(opts.jsonLd).replaceAll("<", "\\u003c")}</script>
   ${bounce}
 </head>

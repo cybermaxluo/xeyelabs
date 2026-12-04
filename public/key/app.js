@@ -793,7 +793,7 @@ function summaryText() {
 $("#gen-share").onclick = () => {
   if (!currentResults.length) { toast(t().emptyRes); return; }
   const time = formatScanTime(Date.now(), lang);
-  $("#share-card").innerHTML = `<div class="report-brand"><svg class="wordmark" viewBox="0 0 144.3 36" aria-hidden="true"><use href="#wm-xeye"/></svg><span class="brand-rule"></span><span class="brand-key">${esc(t().shareTitle)}</span></div><p class="muted">${esc(time.abs)}</p><pre>${esc(resultLines().join("\n"))}</pre><p class="report-foot"><a href="${SITE}">${SITE}</a></p>`;
+  $("#share-card").innerHTML = `<div class="report-brand"><img class="brand-logo" src="/logo.svg?v=wordmark-20261204" alt="Xeye" width="110" height="40" /><span class="brand-rule"></span><span class="brand-key">${esc(t().shareTitle)}</span></div><p class="muted">${esc(time.abs)}</p><pre>${esc(resultLines().join("\n"))}</pre><p class="report-foot"><a href="${SITE}">${SITE}</a></p>`;
   $("#share-modal").classList.add("open");
 };
 $("#close-share").onclick = () => $("#share-modal").classList.remove("open");
