@@ -117,7 +117,10 @@
 
   function ensureStyle(href) {
     const existing = [...document.querySelectorAll("link[rel='stylesheet']")].find((link) => (link.getAttribute("href") || "") === href);
-    if (existing && (existing.sheet || existing.disabled)) return Promise.resolve();
+    if (existing) {
+      existing.disabled = false;
+      if (existing.sheet) return Promise.resolve();
+    }
     return new Promise((resolve) => {
       const link = existing || document.createElement("link");
       const done = () => resolve();
