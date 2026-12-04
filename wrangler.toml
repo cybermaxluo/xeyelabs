@@ -1,6 +1,8 @@
 name = "xeye-key"
 main = "src/index.ts"
 compatibility_date = "2024-11-21"
+# Wrangler 3 deploy must retain existing Worker secrets.
+keep_vars = true
 
 # One worker for the hub and for Quantum Key Risk Check. key.xeye.io only redirects.
 routes = [

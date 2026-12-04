@@ -11,15 +11,15 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { spawnSync } from "node:child_process";
 
-const require = createRequire("/workspace/package.json");
+const require = createRequire(import.meta.url);
 const puppeteer = require("puppeteer-core");
 
 const BASE = (process.env.E2E_BASE || "https://127.0.0.1:43123").replace(/\/$/, "");
 const CHROME = process.env.CHROME_PATH || "/usr/bin/google-chrome";
 const WIDTHS = (process.env.E2E_WIDTHS || "1440,1280,1024,768,375").split(",").map((item) => Number(item.trim())).filter((item) => item > 0);
 const VITALIK = "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045";
-const SHOTS = "/tmp/visual-shots";
-const ARTIFACTS = "/opt/cursor/artifacts";
+const SHOTS = process.env.E2E_SHOTS_DIR || "test-results/visual-shots";
+const ARTIFACTS = process.env.E2E_ARTIFACTS_DIR || "test-results";
 
 const TOOLS = ["/", "/key", "/approve", "/poison", "/contract", "/lookup", "/migrate", "/intel"];
 const RESEARCH = [

@@ -26,20 +26,6 @@ function skip(message) {
   throw new Skip(message);
 }
 
-async function githubLimited() {
-  const res = await fetch("https://api.github.com/rate_limit", {
-    headers: { "user-agent": "xeye-key/0.1", accept: "application/vnd.github+json" },
-  });
-  if (res.status === 403 || res.status === 429) {
-    const reset = res.headers.get("x-ratelimit-reset");
-    return reset ? new Date(Number(reset) * 1000).toISOString() : "rate limited";
-  }
-  const data = await res.json();
-  const core = data.resources?.core;
-  if (core && core.remaining === 0) return new Date(core.reset * 1000).toISOString();
-  return "";
-}
-
 async function check(cat, name, fn) {
   const t0 = performance.now();
   try {
@@ -287,8 +273,6 @@ async function apiSuite() {
   });
 
   await check("pqc", "github missing repo", async () => {
-    const limited = await githubLimited();
-    if (limited) return skip(`GitHub unauthenticated limit is 0 until ${limited}`);
     const missing = await post("/key/api/pqc/github", { repo: "octocat/xeye-key-missing-repo-9f3a" }, {}, 30000);
     if (missing.status === 502 && missing.json?.reason === "RATE_LIMIT") return skip("worker GitHub IP is rate limited");
     noTrace(missing);
@@ -297,8 +281,6 @@ async function apiSuite() {
   });
 
   await check("pqc", "github honojs/hono cbom", async () => {
-    const limited = await githubLimited();
-    if (limited) return skip(`GitHub unauthenticated limit is 0 until ${limited}`);
     const res = await post("/key/api/pqc/github", { repo: "honojs/hono", lang: "zh" }, {}, 180000);
     if (res.status === 502 && res.json?.reason === "RATE_LIMIT") return skip("worker GitHub IP is rate limited");
     noTrace(res);
