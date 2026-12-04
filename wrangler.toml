@@ -8,6 +8,8 @@ compatibility_date = "2024-11-21"
 [assets]
 directory = "public"
 binding = "ASSETS"
+# HTML language selection and the https/workers.dev redirect have to run before the asset.
+run_worker_first = true
 
 [observability]
 enabled = true

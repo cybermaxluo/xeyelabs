@@ -11,6 +11,8 @@ import { handleDomainCheck } from "./routes/pqc-domain";
 import { handleGithubScan } from "./routes/pqc-github";
 import { parseTelegramCommand, verifyTelegramSecret, telegramReply } from "./routes/telegram";
 import { SEO_CONTENT_TYPES, seoAssetResponse } from "./routes/seo";
+import { canonicalRedirectTarget, redirectStatus } from "./routes/redirect";
+import { localizedHome } from "./routes/locale-html";
 
 type AddressVerdict =
   | { chain: "btc"; address: string; verdict: "EXPOSED_BY_DESIGN" | "EXPOSED_SPENT" | "PROTECTED_HASH_ONLY" | "NO_ACTIVITY"; confirmedBtc?: number }
@@ -55,6 +57,12 @@ function pageLink(env: Env): string {
 
 const app = new Hono<{ Bindings: Env }>();
 const limiter = new MemoryRateLimiter(30, 30); // 30 req capacity, refill 30/s (approx 30 rpm effectively per client)
+
+app.use("*", async (c, next) => {
+  const target = canonicalRedirectTarget(c.req.raw);
+  if (!target) return next();
+  return c.redirect(target, redirectStatus(c.req.method));
+});
 
 app.use("*", cors());
 
@@ -211,8 +219,11 @@ app.post("/api/telegram/webhook", async (c) => {
   return c.json({ ok: true });
 });
 
-// static assets fallback to ASSETS
 app.all("*", async (c) => {
+  const path = new URL(c.req.url).pathname;
+  if ((path === "/" || path === "/index.html") && (c.req.method === "GET" || c.req.method === "HEAD")) {
+    return localizedHome(c.req.raw, (req) => c.env.ASSETS.fetch(req));
+  }
   return c.env.ASSETS.fetch(c.req.raw);
 });
 

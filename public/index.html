@@ -7,6 +7,9 @@
     <meta name="description" content="免费、只读、不托管。检查比特币、EVM 与 Solana 公钥是否已上链，并查看域名证书和 GitHub 仓库的抗量子情况。不索取助记词或私钥。" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href="https://key.xeye.io/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://key.xeye.io/" />
+    <link rel="alternate" hreflang="en" href="https://key.xeye.io/?lang=en" />
+    <link rel="alternate" hreflang="x-default" href="https://key.xeye.io/" />
     <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM Documentation" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Xeye Key" />
@@ -23,7 +26,7 @@
     <meta name="twitter:description" content="免费、只读、不托管。检查比特币、EVM 与 Solana 公钥是否已上链，并查看域名证书和 GitHub 仓库的抗量子情况。不索取助记词或私钥。" />
     <meta name="twitter:image" content="https://key.xeye.io/og-image.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="stylesheet" href="/styles.css?v=mark10" />
+    <link rel="stylesheet" href="/styles.css?v=mark11" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -72,7 +75,7 @@
               {
                 "@type": "Question",
                 "name": "什么情况下公钥算已经上链？",
-                "acceptedAnswer": { "@type": "Answer", "text": "比特币花出之后，公钥在交易里。bc1p 的调整公钥本来就在链上。任意一条 EVM 链的 nonce 大于 0，表示这把 secp256k1 密钥签过名。Solana 地址字符串就是 Ed25519 公钥。只收过、没花过的 P2PKH、P2SH、P2WPKH，或从没发过交易的 EVM 地址，链上仍是哈希。" }
+                "acceptedAnswer": { "@type": "Answer", "text": "比特币花出之后，公钥在交易里。bc1p 的调整公钥本来就在链上。P2PKH（1…）和 P2WPKH（bc1q）只收过、没花过时，链上是公钥哈希。3… 是 P2SH（BIP 16），哈希的是赎回脚本，不是公钥；没花出时脚本还没公开，花出后脚本里的公钥才会出现。创世地址 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa 的 coinbase 输出是 P2PK，未压缩公钥写在创世区块的 scriptPubKey 里，不能因为花费次数为 0 就说公钥仍被哈希藏住。任意一条 EVM 链的 nonce 大于 0，表示这把 secp256k1 密钥签过名。Solana 地址字符串就是 Ed25519 公钥。从没发过交易的 EVM 地址，链上仍是地址哈希。本工具只读花费次数和 nonce，除这个创世地址外不解析 scriptPubKey。" }
               },
               {
                 "@type": "Question",
@@ -118,8 +121,14 @@
         var root = document.documentElement;
         var lang = "zh";
         try {
-          var q = new URL(location.href).searchParams.get("lang");
-          lang = q || localStorage.getItem("lang") || "zh";
+          var url = new URL(location.href);
+          var q = url.searchParams.get("lang");
+          if (q === "en") lang = "en";
+          else if (!q && localStorage.getItem("lang") === "en") {
+            url.searchParams.set("lang", "en");
+            location.replace(url.toString());
+            return;
+          }
         } catch (e) {}
         if (lang !== "en") lang = "zh";
         root.lang = lang === "zh" ? "zh-CN" : "en";
@@ -412,7 +421,7 @@ Or paste the address.">Telegram
                   <td>Bitcoin</td>
                   <td class="mono">bc1p / bc1q / 1… / 3…</td>
                   <td class="mono">secp256k1</td>
-                  <td data-en="bc1p: the tweaked key is already on-chain. 1 / 3 / bc1q: exposed after a spend (spent_txo_count or mempool spend &gt; 0). Received and never spent: hash only. No txs: no activity.">bc1p：调整后的公钥已经在链上。1 / 3 / bc1q：花出过（spent_txo_count 或内存池花费 &gt; 0）才暴露；只收过是哈希；没交易就是没活动。</td>
+                  <td data-en="bc1p: the tweaked key is already on-chain. 1… (P2PKH) and bc1q (P2WPKH): a spend publishes the key; unspent is a public-key hash. 3… is P2SH (BIP 16), a redeem-script hash, not a public-key hash. Genesis 1A1z… is a P2PK coinbase, so the key is in block 0 even when the spend count is 0. This tool reads spend counts and does not parse scriptPubKey, except that genesis address.">bc1p：调整后的公钥已经在链上。1…（P2PKH）和 bc1q（P2WPKH）：花出后公钥才进交易，只收过是公钥哈希。3… 是 P2SH（BIP 16），哈希的是赎回脚本，不是公钥。创世 1A1z… 的 coinbase 是 P2PK，花费次数为 0 时公钥也已经在区块 0 里。本工具只读花费次数，除这个创世地址外不解析 scriptPubKey。</td>
                   <td class="mono">mempool.space<br />blockstream.info</td>
                 </tr>
                 <tr>
@@ -473,11 +482,11 @@ Or paste the address.">Telegram
       <section class="section" id="risk">
         <div class="wrap">
           <h2 data-en="Why it matters">为什么有风险</h2>
-          <p class="intro" data-en="An unspent address is a hash. After a spend or a signature, the public key sits in the transaction and can be worked on offline.">没花出的地址，链上是哈希。花过或签过名，公钥在交易里，可以离线算。</p>
+          <p class="intro" data-en="An unspent P2PKH or P2WPKH output is a public-key hash. P2SH hashes the redeem script. After a spend or a signature, a public key in that script sits in the transaction. The genesis coinbase already published its key.">没花出的 P2PKH 或 P2WPKH 是公钥哈希。P2SH 哈希的是赎回脚本。花过或签过名，脚本里的公钥在交易里。创世 coinbase 已经把公钥写进区块。</p>
           <div class="compare-grid">
             <article>
               <h3 data-en="Hash only">只有哈希</h3>
-              <p><strong data-en="On-chain">链上有什么</strong><span data-en="Unspent P2PKH, P2SH, or P2WPKH, or an EVM address that has never sent a transaction.">没花出的 P2PKH / P2SH / P2WPKH，或从没发过交易的 EVM 地址。</span></p>
+              <p><strong data-en="On-chain">链上有什么</strong><span data-en="Unspent P2PKH or P2WPKH is a public-key hash. Unspent P2SH (BIP 16) is a script hash, not a public-key hash. An EVM address that has never sent is still an address hash. The genesis coinbase is P2PK: its key is already in block 0.">没花出的 P2PKH / P2WPKH 是公钥哈希。没花出的 P2SH（BIP 16）是脚本哈希，不是公钥哈希。从没发过交易的 EVM 地址仍是地址哈希。创世 coinbase 是 P2PK，公钥已经在区块 0 里。</span></p>
               <p><strong data-en="Still missing">还缺什么</strong><span data-en="The hash preimage. A Permit can drop this without changing nonce.">还得先撞出原像。Permit 可以在 nonce 不变时把这层拿掉。</span></p>
             </article>
             <article>
@@ -496,6 +505,7 @@ Or paste the address.">Telegram
             <li data-en="Code starting with 0xef0100 is EIP-7702. Still an EOA, not a contract.">0xef0100 开头是 EIP-7702，还是 EOA，不当合约。</li>
             <li data-en="Domain checks read CT logs. ClientHello / X25519MLKEM768 needs DEEP_TLS_PROBE_URL.">域名只读 CT 日志。要看 ClientHello 或 X25519MLKEM768，得配 DEEP_TLS_PROBE_URL。</li>
             <li data-en="A zero balance says nothing about past signatures. The check uses nonce and spend records.">余额为 0 说明不了有没有签过名。判定用 nonce 和花费记录。</li>
+            <li data-en="Spend counts do not reveal scriptPubKey. Genesis 1A1z… is marked exposed because its coinbase is P2PK. Any other unspent bare public key is still reported as hash only. A 3… hash is the redeem script (BIP 16), not a public key.">花费次数看不出 scriptPubKey。创世地址 1A1z… 因为 coinbase 是 P2PK，单独标成已暴露。其它没花过的裸公钥仍会显示成仅哈希。3… 的哈希是赎回脚本（BIP 16），不是公钥。</li>
           </ul>
         </div>
       </section>
@@ -600,7 +610,7 @@ Or paste the address.">Telegram
             </details>
             <details>
               <summary data-en="When is a public key treated as already on-chain?">什么情况下公钥算已经上链？</summary>
-              <p data-en="After a Bitcoin spend, the key is in the transaction. A bc1p output already carries the tweaked key. An EVM nonce above 0 on any chain means that secp256k1 key has signed. A Solana address is the Ed25519 key. An unspent P2PKH, P2SH, or P2WPKH output, or an EVM address that has never sent a transaction, is still a hash.">比特币花出之后，公钥在交易里。bc1p 的调整公钥本来就在链上。任意一条 EVM 链的 nonce 大于 0，表示这把 secp256k1 密钥签过名。Solana 地址字符串就是 Ed25519 公钥。只收过、没花过的 P2PKH、P2SH、P2WPKH，或从没发过交易的 EVM 地址，链上仍是哈希。</p>
+              <p data-en="After a Bitcoin spend, the key is in the transaction. A bc1p output already carries the tweaked key. An unspent P2PKH (1…) or P2WPKH (bc1q) output is a public-key hash. A 3… address is P2SH (BIP 16): a hash of the redeem script, not of a public key. Until it is spent the script is unpublished; a spend reveals the script and any public key inside it. The genesis address 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa is a P2PK coinbase: the uncompressed public key is in the genesis block scriptPubKey, so a spend count of 0 does not mean the key is still hidden by a hash. An EVM nonce above 0 on any chain means that secp256k1 key has signed. A Solana address is the Ed25519 key. An EVM address that has never sent a transaction is still an address hash. This tool reads spend counts and nonce. It does not parse scriptPubKey, except for that genesis address.">比特币花出之后，公钥在交易里。bc1p 的调整公钥本来就在链上。P2PKH（1…）和 P2WPKH（bc1q）只收过、没花过时，链上是公钥哈希。3… 是 P2SH（BIP 16），哈希的是赎回脚本，不是公钥；没花出时脚本还没公开，花出后脚本里的公钥才会出现。创世地址 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa 的 coinbase 输出是 P2PK，未压缩公钥写在创世区块的 scriptPubKey 里，不能因为花费次数为 0 就说公钥仍被哈希藏住。任意一条 EVM 链的 nonce 大于 0，表示这把 secp256k1 密钥签过名。Solana 地址字符串就是 Ed25519 公钥。从没发过交易的 EVM 地址，链上仍是地址哈希。本工具只读花费次数和 nonce，除这个创世地址外不解析 scriptPubKey。</p>
             </details>
             <details>
               <summary data-en="What step does Shor's algorithm remove?">Shor 算法改变了哪一步？</summary>
@@ -673,6 +683,6 @@ Or paste the address.">Telegram
       </div>
     </div>
     <div class="toasts" id="toasts"></div>
-    <script type="module" src="/app.js?v=mark10"></script>
+    <script type="module" src="/app.js?v=mark11"></script>
   </body>
 </html>

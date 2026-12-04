@@ -92,8 +92,10 @@ const VERDICT = {
 const WHY = {
   zh: {
     btc_taproot: "bc1p 是 Taproot，调整后的公钥已经在链上，不用先花出。",
+    btc_genesis: "创世 coinbase 是 P2PK，未压缩公钥写在 scriptPubKey 里。1A1z… 是这把公钥的 P2PKH 写法。花费次数是 0，但公钥没有被哈希藏住。其它没花过的裸公钥，这个页面仍会按花费次数报成仅哈希。",
     btc_spent: "这个地址花出过 UTXO。那次签名把 secp256k1 公钥写上了链。",
-    btc_hash: "只收过，没花过。链上现在是公钥哈希。第一次签名会把公钥带出来。",
+    btc_p2sh: "3 开头是 P2SH（BIP 16），链上是赎回脚本的哈希，不是公钥哈希。没花出时脚本还没公开。花出时交易带上脚本；脚本里如果有公钥，那时才公开。这里看不到脚本，只数花费次数。",
+    btc_hash: "只收过，没花过。P2PKH（1…）和 P2WPKH（bc1q）链上是公钥哈希，第一次签名会把公钥带出来。",
     btc_none: "浏览器上没有入账，也没有花费。",
     evm_spent: "至少一条 EVM 链 nonce > 0。签过一次，六条链上这把 secp256k1 密钥都算暴露。",
     evm_hash: "六条链 nonce 都是 0，也没有合约代码。链上没广播过交易。Permit 不改 nonce，这里看不见。",
@@ -102,8 +104,10 @@ const WHY = {
   },
   en: {
     btc_taproot: "bc1p is Taproot. The tweaked public key is already on-chain.",
+    btc_genesis: "The genesis coinbase is P2PK. The uncompressed public key is in the scriptPubKey. 1A1z… is the P2PKH form of that key. The spend count is 0, but the key is not hidden by a hash. Any other unspent bare public key is still reported as hash only.",
     btc_spent: "This address spent a UTXO. That signature put the secp256k1 key on-chain.",
-    btc_hash: "Received, never spent. The chain has a hash. The first signature publishes the key.",
+    btc_p2sh: "A 3… address is P2SH (BIP 16): a hash of the redeem script, not of a public key. Until a spend, the script is unpublished. A spend reveals the script and any key inside it. This page only counts spends.",
+    btc_hash: "Received, never spent. P2PKH (1…) and P2WPKH (bc1q) put a public-key hash on-chain. The first signature publishes the key.",
     btc_none: "The explorers show no incoming coins and no spends.",
     evm_spent: "Nonce is above 0 on at least one EVM chain. One signature exposes that secp256k1 key on all six.",
     evm_hash: "Nonce is 0 on all six chains, and there is no contract code. No broadcast tx. A Permit does not change nonce, so it is invisible here.",
@@ -197,8 +201,25 @@ function setTheme(next) {
 const savedTheme = localStorage.getItem("theme");
 if (savedTheme === "dark" || savedTheme === "light") document.documentElement.dataset.theme = savedTheme;
 $("#theme-toggle").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
-$("#lang-zh").onclick = () => { lang = "zh"; applyLang(); };
-$("#lang-en").onclick = () => { lang = "en"; applyLang(); };
+function goLang(next) {
+  const url = new URL(location.href);
+  const onEn = url.searchParams.get("lang") === "en";
+  try { localStorage.setItem("lang", next); } catch { /* ignore quota */ }
+  if (next === "en" && !onEn) {
+    url.searchParams.set("lang", "en");
+    location.href = url.toString();
+    return;
+  }
+  if (next === "zh" && onEn) {
+    url.searchParams.delete("lang");
+    location.href = url.toString();
+    return;
+  }
+  lang = next;
+  applyLang();
+}
+$("#lang-zh").onclick = () => goLang("zh");
+$("#lang-en").onclick = () => goLang("en");
 
 function showTab(which) {
   const chain = which === "chain";
@@ -329,8 +350,10 @@ function badgeClass(r) {
 }
 function whyKey(r) {
   if (r.chain === "sol") return "sol";
+  if (r.chain === "btc" && r.address === "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa") return "btc_genesis";
   if (r.chain === "btc" && r.verdict === "EXPOSED_BY_DESIGN") return "btc_taproot";
   if (r.chain === "btc" && r.verdict === "EXPOSED_SPENT") return "btc_spent";
+  if (r.chain === "btc" && r.verdict === "PROTECTED_HASH_ONLY" && /^3/.test(r.address)) return "btc_p2sh";
   if (r.chain === "btc" && r.verdict === "PROTECTED_HASH_ONLY") return "btc_hash";
   if (r.chain === "btc") return "btc_none";
   if (r.verdict === "CONTRACT_CHECK_OWNERS") return "contract";
@@ -340,6 +363,7 @@ function whyKey(r) {
 }
 function nextKey(r) {
   const w = whyKey(r);
+  if (w === "btc_genesis") return "btc_spent";
   if (w === "btc_taproot" || w === "btc_spent" || w === "evm_spent" || w === "contract" || w === "sol") return w === "evm_spent" ? "evm_spent" : w;
   if (w === "btc_none" || w === "none") return "none";
   return "hash";
@@ -426,7 +450,9 @@ function renderResults(results) {
   });
 }
 function rowHtml(r, i) {
-  const label = VERDICT[lang][r.verdict] || r.verdict;
+  const label = r.address === "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"
+    ? (lang === "en" ? "Exposed" : "已暴露")
+    : (VERDICT[lang][r.verdict] || r.verdict);
   const why = WHY[lang][whyKey(r)] || "";
   const steps = NEXT[lang][nextKey(r)] || [];
   const stepHtml = steps.map((step, n) => {

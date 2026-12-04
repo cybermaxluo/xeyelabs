@@ -1,9 +1,10 @@
 # Xeye Key — technical reference
 
 Canonical page: https://key.xeye.io/
+English page: https://key.xeye.io/?lang=en
 Organization: Xeye, https://xeye.io
-Languages: zh-CN (default) and English.
-This file is the citation copy of the rules implemented on that page. It is not a promise about future quantum computers, and it is not custody.
+Languages: zh-CN (default) and English, each with its own URL.
+This file is the citation copy of the rules implemented on that page. It is not a promise about future quantum computers, and it is not custody. Publishing this file does not change search ranking.
 
 ## What it does
 
@@ -23,7 +24,7 @@ The price is $0. The page runs in a browser. It does not connect a wallet and it
 
 ## How public-key exposure works
 
-An address that has only received coins is often a hash of a public key (Bitcoin P2PKH, P2SH, P2WPKH) or a hash of a public key (Ethereum address). The public key is not in that hash. After a spend or a signature, the public key is copied into the transaction and can be stored by anyone.
+An address that has only received coins is often a hash, but the hash is not always of a public key. P2PKH (`1…`) and P2WPKH (`bc1q`) hash a public key. P2SH (`3…`, BIP 16, https://bips.dev/16/) hashes the redeem script, not a public key. An Ethereum address hashes a public key. The public key is not inside those hashes. After a spend or a signature, the public key, or the redeem script and any public key inside it, is copied into the transaction and can be stored by anyone. A bare P2PK output is different: the public key is already the scriptPubKey.
 
 Shor's algorithm, if a cryptographically relevant quantum computer exists, recovers a private key from a public key for RSA and for the elliptic curves in wide use, including secp256k1 and Ed25519. A hash still requires a preimage step before that. A public key that is already on-chain does not.
 
@@ -34,10 +35,10 @@ This page does not claim a date for that computer. It reports whether the public
 Sources, in order: `https://mempool.space/api/address/{address}`, then `https://blockstream.info/api/address/{address}`.
 
 - `bc1p` (Taproot, P2TR): the tweaked public key is on-chain by design. Verdict: exposed by design, even when the output is unspent.
-- `1…` (P2PKH), `3…` (P2SH), `bc1q` (P2WPKH): a spend (`spent_txo_count` on chain or in the mempool greater than 0) publishes the key. Verdict: exposed, spent.
-- Received and never spent: the chain holds a hash. Verdict: hash only.
+- `1…` (P2PKH) and `bc1q` (P2WPKH): a spend (`spent_txo_count` on chain or in the mempool greater than 0) publishes the key. Verdict: exposed, spent. Received and never spent: the chain holds a public-key hash. Verdict: hash only.
+- `3…` (P2SH, BIP 16): the address is HASH160 of the redeem script, not of a public key. A spend reveals that script. If the script contains a public key (nested P2PKH, multisig, or similar), the key is published then. Until a spend, the script is not on-chain. This scanner cannot read the script. It uses the same spend count as P2PKH, and the verdict string is still "hash only". That means script-hash only, not "the public key is hidden by a pubkey hash".
 - No funded outputs and no explorer record: no on-chain activity. A failed lookup is reported as no activity, not as a spend.
-- The genesis address `1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa` has a large unspent balance and a spent count of 0 in the explorer record used here, so the verdict is hash only.
+- The genesis address `1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa` is not hash-only. Its coinbase output is P2PK. The scriptPubKey in Bitcoin Core (`src/kernel/chainparams.cpp`, https://github.com/bitcoin/bitcoin/blob/master/src/kernel/chainparams.cpp) contains the uncompressed public key `04678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef38c4f35504e51ec112de5c384df7ba0b8d578a4c702b6bf11d5f` followed by `OP_CHECKSIG`. HASH160 of that key is this address. Explorers still show a spent count of 0 because the 50 BTC output is unspent. A spend-count heuristic would mislabel it as hash only. This scanner special-cases this one address and reports it exposed. It does not fetch scriptPubKey for any other output, so a different unspent bare P2PK is still reported as hash only.
 
 ## EVM
 
@@ -79,7 +80,7 @@ No. It reads public chain data, certificate-transparency rows, and public GitHub
 
 ### When is a public key treated as already on-chain?
 
-After a Bitcoin spend, the key is in the transaction. A Taproot `bc1p` output carries the tweaked key even before a spend. An EVM nonce above 0 means that secp256k1 key has signed. A Solana address is the Ed25519 key. An unspent P2PKH, P2SH, or P2WPKH output, or an EVM address that has never sent a transaction, is still a hash.
+After a Bitcoin spend, the key is in the transaction. A Taproot `bc1p` output carries the tweaked key even before a spend. An unspent P2PKH or P2WPKH output is a public-key hash. An unspent P2SH output is a redeem-script hash (BIP 16), not a public-key hash. The genesis coinbase is P2PK, so its public key is already in block 0. An EVM nonce above 0 means that secp256k1 key has signed. A Solana address is the Ed25519 key. An EVM address that has never sent a transaction is still an address hash.
 
 ### What does Shor's algorithm change?
 
@@ -109,6 +110,8 @@ Create a new key that has never signed, on a hardware wallet. Do not type the se
 ## Limits
 
 - A zero balance does not mean the key never signed. The check uses nonce and spend counts.
+- Spend counts do not reveal `scriptPubKey`. The genesis address is the one bare-P2PK exception. Other unspent bare public keys are reported as hash only.
+- A `3…` "hash only" result is a script hash (BIP 16), not a statement that a public key was hashed.
 - Permit and other off-chain signatures are invisible here.
 - Solana program-derived addresses are not classified separately.
 - crt.sh can time out. The page retries and, if it still fails, says so.

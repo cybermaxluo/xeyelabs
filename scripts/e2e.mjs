@@ -114,7 +114,7 @@ async function apiSuite() {
     assert(res.status === 200, `status ${res.status}`);
     const item = byAddr(res.json.results, P2PKH);
     assert(item?.chain === "btc", "missing btc row");
-    assert(item.verdict === "PROTECTED_HASH_ONLY" || item.verdict === "EXPOSED_SPENT", `verdict ${item.verdict}`);
+    assert(item.verdict === "EXPOSED_BY_DESIGN", `verdict ${item.verdict}`);
     assert(typeof item.confirmedBtc === "number" && item.confirmedBtc > 0, `balance ${item.confirmedBtc}`);
     return `${item.verdict} btc=${item.confirmedBtc}`;
   });
