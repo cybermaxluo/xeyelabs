@@ -2,4 +2,7 @@ node_modules/
 .wrangler/
 dist/
 .dev.vars
+test-results/
+playwright-report/
+*.token.txt
 *.log
