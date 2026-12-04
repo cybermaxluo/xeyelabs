@@ -2,7 +2,7 @@ name = "xeye-key"
 main = "src/index.ts"
 compatibility_date = "2024-11-21"
 
-# One worker for the hub and for Xeye Key. key.xeye.io only redirects.
+# One worker for the hub and for Quantum Key Risk Check. key.xeye.io only redirects.
 routes = [
   { pattern = "xeye.io/*", zone_name = "xeye.io" },
   { pattern = "www.xeye.io/*", zone_name = "xeye.io" },

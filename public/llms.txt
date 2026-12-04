@@ -2,15 +2,16 @@
 
 > Xeye Labs (https://xeye.io) is a Web3 security research team. It publishes public research and free, read-only self-check tools. Nothing on this site connects a wallet or asks for a seed phrase or a private key.
 
-Xeye Labs is a Web3 security research team. Four tools are live: Xeye Key, token approval risk, address poisoning and phishing detection, and a contract risk quick-scan. The exchange security research is published at https://xeye.io/research. zh-CN is the default. English is a `?lang=en` URL where a translation exists. One other research title on the homepage, Quantum-safe migration, is not published.
+Xeye Labs is a Web3 security research team. Four checks are live: Quantum Key Risk Check, token approval risk, address poisoning and phishing detection, and a contract risk quick-scan. Quantum-Safe Migration is a plain-language guide at https://xeye.io/migrate. The exchange security research is published at https://xeye.io/research. zh-CN is the default. English is a `?lang=en` URL where a translation exists.
 
 ## Tools
 
-- [Xeye Key](https://xeye.io/key): on-chain public key exposure, plus domain CT and GitHub CBOM. English: https://xeye.io/key?lang=en
-- [Xeye Key reference](https://xeye.io/key/llms-full.txt): chain rules, PQC limits, FAQ, and cold-wallet migration
+- [Quantum Key Risk Check](https://xeye.io/key): on-chain public key exposure, plus domain CT and GitHub CBOM. English: https://xeye.io/key?lang=en
+- [Quantum Key Risk Check reference](https://xeye.io/key/llms-full.txt): chain rules, PQC limits, FAQ, and cold-wallet migration
 - [Token approval risk check](https://xeye.io/approve): ERC-20 and setApprovalForAll allowances on Ethereum, BNB Chain, Polygon, Arbitrum, Base, and Optimism. English: https://xeye.io/approve?lang=en
 - [Address poisoning and phishing detection](https://xeye.io/poison): look-alike counterparties in recent public transfers. English: https://xeye.io/poison?lang=en
 - [Contract risk quick-scan](https://xeye.io/contract): proxy slots, owner kind, Sourcify verification, and common dangerous selectors. This is not an audit. English: https://xeye.io/contract?lang=en
+- [Quantum-Safe Migration](https://xeye.io/migrate): a short guide for moving a large balance to a new address that has never sent. English: https://xeye.io/migrate?lang=en
 - [Exchange security research](https://xeye.io/research): architecture guide (Chinese) and a ten-year public incident review (Chinese and English). Data: https://xeye.io/research/data/case-registry.csv
 
 ## Canonical

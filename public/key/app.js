@@ -38,7 +38,7 @@ const COPY = {
     scoreLine: (n) => `分数 ${n}`,
     names: { exposed: "已暴露", protected: "未暴露", contract: "合约", total: "数量", score: "分数" },
     demo: "填入示例",
-    shareTitle: "xeye Key",
+    shareTitle: "量子密钥风险检测",
     chains: "六条链",
     ct: (n) => `crt.sh 条目 ${n}。这份 JSON 里没有密钥交换。`,
     branch: (b, n) => `默认分支 ${b} · 读了 ${n} 个文件`,
@@ -65,7 +65,7 @@ const COPY = {
     scoreLine: (n) => `Score ${n}`,
     names: { exposed: "exposed", protected: "not exposed", contract: "contracts", total: "count", score: "score" },
     demo: "Example",
-    shareTitle: "xeye Key",
+    shareTitle: "Quantum Key Risk Check",
     chains: "6 chains",
     ct: (n) => `${n} crt.sh rows. This JSON has no key exchange.`,
     branch: (b, n) => `Default branch ${b} · ${n} files read`,
@@ -783,7 +783,7 @@ function summaryText() {
 $("#gen-share").onclick = () => {
   if (!currentResults.length) { toast(t().emptyRes); return; }
   const time = formatScanTime(Date.now(), lang);
-  $("#share-card").innerHTML = `<div class="report-brand"><svg class="wordmark" viewBox="0 0 144.3 36" aria-hidden="true"><use href="#wm-xeye"/></svg><span class="brand-rule"></span><span class="brand-key">KEY</span></div><p class="muted">${esc(time.abs)}</p><pre>${esc(resultLines().join("\n"))}</pre><p class="report-foot"><a href="${SITE}">${SITE}</a></p>`;
+  $("#share-card").innerHTML = `<div class="report-brand"><svg class="wordmark" viewBox="0 0 144.3 36" aria-hidden="true"><use href="#wm-xeye"/></svg><span class="brand-rule"></span><span class="brand-key">${esc(t().shareTitle)}</span></div><p class="muted">${esc(time.abs)}</p><pre>${esc(resultLines().join("\n"))}</pre><p class="report-foot"><a href="${SITE}">${SITE}</a></p>`;
   $("#share-modal").classList.add("open");
 };
 $("#close-share").onclick = () => $("#share-modal").classList.remove("open");

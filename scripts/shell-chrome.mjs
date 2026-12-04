@@ -1,13 +1,12 @@
 const ITEMS = [
-  { id: "key", href: "/key", zh: "Xeye Key", en: "Xeye Key" },
+  { id: "key", href: "/key", zh: "量子密钥风险检测", en: "Quantum Key Risk Check" },
   { id: "approve", href: "/approve", zh: "授权检查", en: "Approvals" },
   { id: "poison", href: "/poison", zh: "地址投毒", en: "Poisoning" },
   { id: "contract", href: "/contract", zh: "合约检查", en: "Contract" },
   { id: "lookup", href: "/lookup", zh: "地址查询", en: "Lookup" },
   { id: "research", href: "/research", zh: "研究", en: "Research" },
+  { id: "migrate", href: "/migrate", zh: "抗量子迁移", en: "Quantum-Safe Migration" },
 ];
-
-const SOON = [{ zh: "抗量子迁移", en: "Quantum-safe migration" }];
 
 const CHAINS = [
   ["ethereum", "Ethereum"],
@@ -31,8 +30,7 @@ export function railHtml(current) {
     const on = item.id === current ? ' aria-current="page"' : "";
     return `<a data-shell data-nav="${item.id}" href="${item.href}"${on}>${bi(item.zh, item.en)}</a>`;
   }).join("");
-  const soon = SOON.map((item) => `<span class="rail-soon" aria-disabled="true">${bi(item.zh, item.en)}</span>`).join("");
-  return `<nav class="rail" aria-label="工具集">${links}${soon}</nav>`;
+  return `<nav class="rail" aria-label="工具集">${links}</nav>`;
 }
 
 export function shellTopHtml({ path, lang, addr = "", chain = "ethereum" }) {
@@ -74,7 +72,7 @@ export function shellClose() {
 <script src="/shell.js"></script>`;
 }
 
-const CARRY = new Set(["/key", "/approve", "/poison", "/contract", "/lookup"]);
+const CARRY = new Set(["/key", "/approve", "/poison", "/contract", "/lookup", "/migrate"]);
 const CHAIN_PATHS = new Set(["/approve", "/poison", "/contract", "/lookup"]);
 
 export function carryQuery(pathname, search, addr, chain, lang) {

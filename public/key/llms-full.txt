@@ -1,4 +1,4 @@
-# Xeye Key — technical reference
+# Quantum Key Risk Check — technical reference
 
 Canonical page: https://xeye.io/key
 English page: https://xeye.io/key?lang=en
@@ -8,7 +8,7 @@ This file is the citation copy of the rules implemented on that page. It is not 
 
 ## What it does
 
-Xeye Key is a free, read-only, non-custodial scanner. It answers two questions.
+Quantum Key Risk Check is a free, read-only, non-custodial scanner. It answers two questions.
 
 1. Is this Bitcoin, EVM, or Solana public key already available on-chain?
 2. Do this domain's certificate-transparency rows, or this public GitHub repository, still depend on RSA or elliptic-curve algorithms, and what would a CycloneDX 1.6 CBOM of that scan contain?

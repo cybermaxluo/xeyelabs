@@ -14,11 +14,11 @@ Xeye Labs is a Web3 security research team. It publishes public research and fre
 
 ## Live tools
 
-Xeye Key, https://xeye.io/key (English: https://xeye.io/key?lang=en).
+Quantum Key Risk Check, https://xeye.io/key (English: https://xeye.io/key?lang=en).
 
 It answers whether a Bitcoin, EVM, or Solana public key is already on-chain, and it reads crt.sh plus a public GitHub tree for RSA and elliptic-curve use. API routes are under https://xeye.io/key/api/. The detailed rules, the genesis-address exception, the P2SH (BIP 16) distinction, the FAQ, and the cold-wallet steps are cited from https://xeye.io/key/llms-full.txt.
 
-An address typed on the hub goes to https://xeye.io/lookup. An EVM address gets a chooser for Key, approvals, poisoning, and the contract scan. Any other address is sent to Xeye Key as `https://xeye.io/key?address=...`.
+An address typed on the hub goes to https://xeye.io/lookup. An EVM address gets a chooser for Quantum Key Risk Check, approvals, poisoning, and the contract scan. Any other address is sent to Quantum Key Risk Check as `https://xeye.io/key?address=...`.
 
 ### Token approval risk check
 
@@ -61,11 +61,11 @@ Attack-path pages link to the read-only tools at /key, /poison, /approve, /contr
 
 Rebuild from the public source with `node scripts/build-research.mjs --from <clone of https://github.com/cybermaxluo/crypto-exchange-security-research>`. The GitHub README should link to https://xeye.io/research.
 
-## Not published
+## Quantum-Safe Migration
 
-One research title on the homepage is not published. There is no body text and no mailing list behind it.
+https://xeye.io/migrate (English: https://xeye.io/migrate?lang=en).
 
-- Quantum-safe migration
+A plain-language guide. It explains that a future quantum computer could compute a private key from a public key, that a public key becomes public after an address sends, and that a large balance can move to a new receive-only address. Bitcoin BIP-360 and Ethereum smart-account post-quantum signatures are described as proposals that are not available. The page does not promise a date. It does not connect a wallet or ask for a seed phrase.
 
 Updates, when they exist, are posted at https://x.com/cybermaxluo.
 

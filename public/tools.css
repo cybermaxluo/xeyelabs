@@ -114,6 +114,25 @@ th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; text-tra
 .card strong { font-family: var(--mono); }
 .card span { color: var(--muted); }
 .card em { margin-top: auto; font-style: normal; color: var(--cyan); font-family: var(--mono); font-size: 12px; }
+.guide h2 { margin: 28px 0 8px; font-size: 1.25rem; }
+.guide h3 { margin: 18px 0 6px; font-size: 1rem; }
+.guide p, .guide li { max-width: 46rem; }
+.guide ol, .guide ul { margin: 8px 0 0; padding-left: 1.2rem; }
+.guide .term { margin: 8px 0; }
+.guide code { overflow-wrap: anywhere; font-family: var(--mono); font-size: 12px; }
+.guide .text-link, .guide .links a { color: var(--cyan); }
+.wallet-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.wallet-link {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  text-decoration: none;
+  border: 2px solid var(--line);
+  padding: 8px 10px;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.wallet-link span { color: var(--cyan); font-size: 11px; }
 .site { border-top: 2px solid var(--line); padding: 20px 0 36px; color: var(--muted); font-size: 13px; }
 .foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .foot a { text-decoration: none; }

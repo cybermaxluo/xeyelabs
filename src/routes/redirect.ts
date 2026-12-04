@@ -4,7 +4,7 @@ export const HSTS_VALUE = "max-age=31536000; includeSubDomains; preload";
 
 const APEX = "xeye.io";
 const ROOT_FILES = new Set(["/robots.txt", "/sitemap.xml", `/${INDEXNOW_KEY}.txt`]);
-const APEX_TOOLS = ["/approve", "/poison", "/contract", "/lookup", "/research"];
+const APEX_TOOLS = ["/approve", "/poison", "/contract", "/lookup", "/research", "/migrate"];
 
 function onApexTool(pathname: string): boolean {
   return APEX_TOOLS.some((item) => pathname === item || pathname.startsWith(`${item}/`));

@@ -1,6 +1,6 @@
 # Xeye Labs
 
-品牌站 [https://xeye.io](https://xeye.io)。Xeye Key 在 [https://xeye.io/key](https://xeye.io/key)。
+品牌站 [https://xeye.io](https://xeye.io)。量子密钥风险检测在 [https://xeye.io/key](https://xeye.io/key)。
 
 查钱包公钥有没有上链。只读，不连钱包。`key.xeye.io` 只做跳转。
 
@@ -58,7 +58,7 @@ npm run deploy:dry-run
 
 ## 域名
 
-Worker 名仍是 `xeye-key`。品牌站在 `https://xeye.io/`，Xeye Key 在 `https://xeye.io/key`，接口在 `/key/api/`。`APP_URL` 默认 `https://xeye.io/key`。`key.xeye.io` 和 `*.workers.dev` 会 301/308 到 `https://xeye.io/key`。`www.xeye.io` 会 301 到 `https://xeye.io`。
+Worker 名仍是 `xeye-key`。品牌站在 `https://xeye.io/`，量子密钥风险检测在 `https://xeye.io/key`，接口在 `/key/api/`。`APP_URL` 默认 `https://xeye.io/key`。`key.xeye.io` 和 `*.workers.dev` 会 301/308 到 `https://xeye.io/key`。`www.xeye.io` 会 301 到 `https://xeye.io`。
 
 ## 部署（Cloudflare Workers）
 
@@ -96,7 +96,7 @@ curl -X POST "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
 
 ## What this is
 
-[Xeye Key](https://xeye.io/key), part of [Xeye Labs](https://xeye.io). Cloudflare Workers (TypeScript + Hono):
+[Quantum Key Risk Check](https://xeye.io/key), part of [Xeye Labs](https://xeye.io). Cloudflare Workers (TypeScript + Hono):
 - Light page, Chinese by default, English toggle. Scan history stays in `localStorage`: search, filter, replay, and compare with the previous check of the same query.
 - On-chain lookup for Bitcoin, six EVM chains, and Solana.
 - Domain CT lookup, optional TLS probe, and a GitHub public-repo scan that returns CycloneDX 1.6 CBOM JSON and a 0–100 score.
@@ -116,7 +116,7 @@ npm run deploy:dry-run
 
 ## Domain
 
-Worker name stays `xeye-key`. The hub is `https://xeye.io/`. Xeye Key is `https://xeye.io/key` and its API is `/key/api/`. `APP_URL` defaults to `https://xeye.io/key`. `key.xeye.io` and `*.workers.dev` redirect to `https://xeye.io/key`. `www.xeye.io` redirects to `https://xeye.io`.
+Worker name stays `xeye-key`. The hub is `https://xeye.io/`. Quantum Key Risk Check is `https://xeye.io/key` and its API is `/key/api/`. `APP_URL` defaults to `https://xeye.io/key`. `key.xeye.io` and `*.workers.dev` redirect to `https://xeye.io/key`. `www.xeye.io` redirects to `https://xeye.io`.
 
 ## Deploy
 

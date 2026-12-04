@@ -69,12 +69,12 @@ describe("crawler files", () => {
   it("strips a noindex header if an asset response carried one", async () => {
     const response = await seoAssetResponse(
       new Request("https://key.xeye.io/llms.txt"),
-      async () => new Response("# Xeye Key\n", { headers: { "x-robots-tag": "noindex" } }),
+      async () => new Response("# Quantum Key Risk Check\n", { headers: { "x-robots-tag": "noindex" } }),
       "/llms.txt"
     );
     expect(response.headers.get("content-type")).toBe("text/markdown; charset=utf-8");
     expect(response.headers.get("x-robots-tag")).toBe("all");
-    expect(await response.text()).toContain("# Xeye Key");
+    expect(await response.text()).toContain("# Quantum Key Risk Check");
   });
 });
 
@@ -85,14 +85,18 @@ describe("llm discovery files", () => {
     expect(hub).toContain("https://xeye.io/key");
     expect(hub).toContain("https://xeye.io/key/llms-full.txt");
     expect(hub).toContain("seed phrase");
-    expect(hub).toContain("not published");
-    expect(hub).toContain("Quantum-safe migration");
+    expect(hub).toContain("https://xeye.io/migrate");
+    expect(hub).toContain("Quantum-Safe Migration");
+    expect(hub).not.toContain("not published");
     expect(hub).not.toContain("AI agent");
     const full = read("public/llms-full.txt");
-    expect(full).toContain("Quantum-safe migration");
+    expect(full).toContain("https://xeye.io/migrate");
+    expect(full).toContain("Quantum-Safe Migration");
+    expect(full).toContain("BIP-360");
+    expect(full).not.toContain("not published");
     expect(full).not.toContain("AI agent");
     const text = read("public/key/llms.txt");
-    expect(text.startsWith("# Xeye Key\n")).toBe(true);
+    expect(text.startsWith("# Quantum Key Risk Check\n")).toBe(true);
     expect(text).toMatch(/\n> Free, read-only/);
     expect(text).toContain("https://xeye.io/key/llms-full.txt");
     expect(text).toContain("Xeye Labs");
@@ -194,9 +198,11 @@ describe("page metadata", () => {
 
   it("switches the document title with the language", () => {
     const js = read("public/key/app.js");
-    expect(html).toContain('data-title-zh="Xeye Key — 链上公钥暴露与抗量子加密检测"');
-    expect(html).toContain("data-title-en=\"Xeye Key — On-Chain Public Key Exposure &amp; PQC CBOM Scanner\"");
-    expect(html).toContain("<title>Xeye Key — 链上公钥暴露与抗量子加密检测</title>");
+    expect(html).toContain('data-title-zh="量子密钥风险检测 — Xeye Labs"');
+    expect(html).toContain('data-title-en="Quantum Key Risk Check — Xeye Labs"');
+    expect(html).toContain("<title>量子密钥风险检测 — Xeye Labs</title>");
+    expect(html).toContain(">量子密钥风险检测</h1>");
+    expect(html).toContain('"name": "量子密钥风险检测"');
     expect(js).toContain("document.title = title");
     expect(js).toContain('meta[name="description"]');
     expect(js).toContain('root.lang = lang === "zh" ? "zh-CN" : "en"');
@@ -205,16 +211,18 @@ describe("page metadata", () => {
   it("serves English head, FAQ, and canonical at the English renderer", () => {
     const en = renderEnglishDocument(html);
     expect(en).toContain('<html lang="en"');
-    expect(en).toContain("<title>Xeye Key — On-Chain Public Key Exposure &amp; PQC CBOM Scanner</title>");
+    expect(en).toContain("<title>Quantum Key Risk Check — Xeye Labs</title>");
     expect(en).toContain('rel="canonical" href="https://xeye.io/key?lang=en"');
-    expect(en).toContain('property="og:title" content="Xeye Key — On-Chain Public Key Exposure &amp; PQC CBOM Scanner"');
+    expect(en).toContain('property="og:title" content="Quantum Key Risk Check — Xeye Labs"');
     expect(en).toContain('property="og:locale" content="en_US"');
-    expect(en).toContain('name="twitter:title" content="Xeye Key — On-Chain Public Key Exposure &amp; PQC CBOM Scanner"');
+    expect(en).toContain('name="twitter:title" content="Quantum Key Risk Check — Xeye Labs"');
     expect(en).toContain('hreflang="zh-CN"');
     expect(en).toContain('hreflang="en"');
-    expect(en).toContain(">Check if your public key is already exposed on-chain</h1>");
+    expect(en).toContain(">Quantum Key Risk Check</h1>");
     const block = en.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
     const data = JSON.parse(block?.[1] ?? "") as { "@graph": Array<Record<string, unknown>> };
+    const appNode = data["@graph"].find((node) => node["@type"] === "WebApplication");
+    expect(appNode?.name).toBe("Quantum Key Risk Check");
     const faq = data["@graph"].find((node) => node["@type"] === "FAQPage") as {
       inLanguage: string;
       mainEntity: Array<{ name: string; acceptedAnswer: { text: string } }>;
@@ -248,6 +256,7 @@ describe("canonical host", () => {
     expect(canonicalRedirectTarget(new Request("https://www.xeye.io/about/?x=1"))).toBe("https://xeye.io/about/?x=1");
     expect(canonicalRedirectTarget(new Request("https://www.xeye.io/approve"))).toBe("https://xeye.io/approve");
     expect(canonicalRedirectTarget(new Request("https://key.xeye.io/approve?addr=0x1"))).toBe("https://xeye.io/approve?addr=0x1");
+    expect(canonicalRedirectTarget(new Request("https://key.xeye.io/migrate"))).toBe("https://xeye.io/migrate");
     expect(canonicalRedirectTarget(new Request("https://key.xeye.io/research/attack-paths"))).toBe(
       "https://xeye.io/research/attack-paths"
     );
@@ -310,7 +319,10 @@ describe("brand hub", () => {
     expect(html).toContain('"alternateName": "Xeye"');
     expect(html).toContain("https://x.com/cybermaxluo");
     expect(html).toContain("抗量子迁移");
-    expect(html).toContain("Quantum-safe migration");
+    expect(html).toContain("Quantum-Safe Migration");
+    expect(html).toContain('href="/migrate"');
+    expect(html).not.toContain("rail-soon");
+    expect(html).not.toContain("尚未发表");
     expect(html).not.toContain("AI 代理");
     expect(html).not.toContain("AI agent");
     const png = readFileSync(resolve(root, "public/og-image.png"));

@@ -93,6 +93,7 @@ function englishJsonLd(html: string, map: Map<string, string>): string {
         node.inLanguage = "en";
       }
       if (type === "HowTo") node.name = EN_HOWTO_NAME;
+      if (type === "WebApplication") node.name = "Quantum Key Risk Check";
       if ((type === "WebSite" || type === "WebApplication") && (node.url === ZH_PAGE || node.url === `${ZH_PAGE}/`)) {
         node.url = EN_PAGE;
       }

@@ -16,6 +16,7 @@ import { localizedHome } from "./routes/locale-html";
 import { brandHome } from "./routes/brand-html";
 import { isLegacyBlogPath, statusDocument } from "./routes/status";
 import { lookupPage, toolLang, toolPage } from "./routes/tool-html";
+import { migrateAddress, migratePage } from "./routes/migrate-html";
 import { resolveResearch } from "./routes/research";
 import { scanApprovals, scanContract, scanPoison } from "./tools/scan";
 
@@ -205,7 +206,7 @@ app.post("/key/api/telegram/webhook", async (c) => {
 
   switch (cmd.kind) {
     case "start":
-      await telegramReply(c.env, chatId, ["*xeye Key*", "/check `<地址>` 或 /domain `<域名>`", page].join("\n"));
+      await telegramReply(c.env, chatId, ["*量子密钥风险检测*", "*Quantum Key Risk Check*", "/check `<地址>` 或 /domain `<域名>`", page].join("\n"));
       break;
     case "help":
       await telegramReply(c.env, chatId, ["/check `<地址>`", "/domain `<域名>`", "也可以直接贴地址", page].join("\n"));
@@ -334,6 +335,19 @@ async function researchResponse(c: Context<{ Bindings: Env }>) {
   headers.set("cache-control", "public, max-age=300");
   return new Response(c.req.method === "HEAD" ? null : asset.body, { status: asset.status, headers });
 }
+
+app.get("/migrate/", (c) => {
+  const url = new URL(c.req.url);
+  url.pathname = "/migrate";
+  return c.redirect(url.toString(), 301);
+});
+
+app.on(["GET", "HEAD"], "/migrate", (c) => {
+  const url = new URL(c.req.url);
+  const lang = url.searchParams.get("lang") === "en" ? "en" : "zh";
+  const address = migrateAddress(url.searchParams.get("addr") || url.searchParams.get("address"));
+  return c.html(migratePage(lang, address));
+});
 
 app.get("/lookup", (c) => {
   const url = new URL(c.req.url);

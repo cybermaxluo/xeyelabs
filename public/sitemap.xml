@@ -90,6 +90,24 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://xeye.io/contract?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xeye.io/contract"/>
   </url>
+<url>
+    <loc>https://xeye.io/migrate</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/migrate"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xeye.io/migrate?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xeye.io/migrate"/>
+  </url>
+  <url>
+    <loc>https://xeye.io/migrate?lang=en</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/migrate"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xeye.io/migrate?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xeye.io/migrate"/>
+  </url>
 <!-- research:start -->
   <url>
     <loc>https://xeye.io/research</loc>

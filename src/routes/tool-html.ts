@@ -231,8 +231,8 @@ export function toolPage(id: ToolId, lang: Lang, addr = "", chain = "ethereum"):
 
 function lookupDocument(address: string, lang: Lang, body: string, title: string): string {
   const description = lang === "en"
-    ? "Enter a public address. An EVM address can open Key, approvals, poisoning, or the contract scan. Any other address opens Xeye Key."
-    : "输入一个公开地址。EVM 地址可以打开 Key、授权、投毒或合约检查。其他地址进入 Xeye Key。";
+    ? "Enter a public address. An EVM address can open Quantum Key Risk Check, approvals, poisoning, or the contract scan. Any other address opens Quantum Key Risk Check."
+    : "输入一个公开地址。EVM 地址可以打开量子密钥风险检测、授权、投毒或合约检查。其他地址进入量子密钥风险检测。";
   const canonical = lang === "en" ? "https://xeye.io/lookup?lang=en" : "https://xeye.io/lookup";
   const jsonLd = {
     "@context": "https://schema.org",
@@ -273,11 +273,11 @@ export function lookupPage(address: string, lang: Lang): string {
   if (!address) {
     return lookupDocument(address, lang, `<section class="section"><div class="wrap frame">
     <h1>${lang === "en" ? "Check a public address" : "查一个公开地址"}</h1>
-    <p class="lede">${lang === "en" ? "Use the address bar above. An EVM address opens the checks here. Any other address opens Xeye Key." : "用上面的地址栏。EVM 地址在这里选择检查，其他地址进入 Xeye Key。"}</p>
+    <p class="lede">${lang === "en" ? "Use the address bar above. An EVM address opens the checks here. Any other address opens Quantum Key Risk Check." : "用上面的地址栏。EVM 地址在这里选择检查，其他地址进入量子密钥风险检测。"}</p>
   </div></section>`, lang === "en" ? "Check an address — Xeye Labs" : "查一个地址 — Xeye Labs");
   }
   const cards = [
-    ["Key", lang === "en" ? "Public key exposure" : "公钥是否已上链", `/key?addr=${q}${langQ}`],
+    [lang === "en" ? "Quantum Key Risk Check" : "量子密钥风险检测", lang === "en" ? "On-chain public key and Shor risk" : "公钥是否已上链，以及 Shor 风险", `/key?addr=${q}${langQ}`],
     [lang === "en" ? "Approvals" : "授权检查", lang === "en" ? "Who this address approved" : "这个地址授给了谁", `/approve?addr=${q}${langQ}`],
     [lang === "en" ? "Poisoning" : "地址投毒", lang === "en" ? "Look-alike counterparties" : "形似转账对手", `/poison?addr=${q}${langQ}`],
     [lang === "en" ? "Contract" : "合约检查", lang === "en" ? "Proxy and admin scan" : "代理和管理员速查", `/contract?addr=${q}&chain=ethereum${langQ}`],

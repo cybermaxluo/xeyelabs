@@ -1,11 +1,11 @@
 (function () {
   const SCAN = { approve: 1, poison: 1, contract: 1 };
-  const CARRY = { key: 1, approve: 1, poison: 1, contract: 1, lookup: 1 };
+  const CARRY = { key: 1, approve: 1, poison: 1, contract: 1, lookup: 1, migrate: 1 };
 
   function toolOf(pathname) {
     if (pathname === "/") return "home";
     if (pathname === "/key") return "key";
-    if (pathname === "/approve" || pathname === "/poison" || pathname === "/contract" || pathname === "/lookup") return pathname.slice(1);
+    if (pathname === "/approve" || pathname === "/poison" || pathname === "/contract" || pathname === "/lookup" || pathname === "/migrate") return pathname.slice(1);
     if (pathname === "/research" || pathname.startsWith("/research/")) return "research";
     return "";
   }
@@ -133,7 +133,7 @@
   function applyStyles(tool) {
     const want = {
       home: tool === "home",
-      tools: tool === "approve" || tool === "poison" || tool === "contract" || tool === "lookup" || tool === "research",
+      tools: tool === "approve" || tool === "poison" || tool === "contract" || tool === "lookup" || tool === "migrate" || tool === "research",
       research: tool === "research",
       key: tool === "key",
     };
@@ -156,7 +156,7 @@
       styles.push(ensureStyle("/tools.css"));
       styles.push(ensureStyle("/research.css"));
     }
-    if (tool === "approve" || tool === "poison" || tool === "contract" || tool === "lookup") styles.push(ensureStyle("/tools.css"));
+    if (tool === "approve" || tool === "poison" || tool === "contract" || tool === "lookup" || tool === "migrate") styles.push(ensureStyle("/tools.css"));
     if (tool === "key") styles.push(ensureStyle("/key/styles.css?v=mark14"));
     await Promise.all(styles);
     if (tool === "key") {

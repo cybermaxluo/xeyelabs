@@ -172,7 +172,7 @@ export async function handleGithubScan(env: Env, input: GitHubInput): Promise<Re
     version: 1,
     metadata: {
       timestamp: new Date().toISOString(),
-      tools: { components: [{ type: "application", name: "xeye Key", version: "0.1.0" }] },
+      tools: { components: [{ type: "application", name: "Quantum Key Risk Check", version: "0.1.0" }] },
     },
     components: [
       ...new Set([...weakFindings, ...pqcFindings].map((s) => filenameFromFinding(s))),

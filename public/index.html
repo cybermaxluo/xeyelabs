@@ -73,7 +73,7 @@
                 "position": 1,
                 "item": {
                   "@type": "WebApplication",
-                  "name": "Xeye Key",
+                  "name": "量子密钥风险检测",
                   "url": "https://xeye.io/key",
                   "applicationCategory": "SecurityApplication",
                   "operatingSystem": "Any",
@@ -165,7 +165,7 @@
   </nav>
 </header>
 <div class="app-shell">
-<nav class="rail" aria-label="工具集"><a data-shell data-nav="key" href="/key"><span class="zh">Xeye Key</span><span class="en">Xeye Key</span></a><a data-shell data-nav="approve" href="/approve"><span class="zh">授权检查</span><span class="en">Approvals</span></a><a data-shell data-nav="poison" href="/poison"><span class="zh">地址投毒</span><span class="en">Poisoning</span></a><a data-shell data-nav="contract" href="/contract"><span class="zh">合约检查</span><span class="en">Contract</span></a><a data-shell data-nav="lookup" href="/lookup"><span class="zh">地址查询</span><span class="en">Lookup</span></a><a data-shell data-nav="research" href="/research"><span class="zh">研究</span><span class="en">Research</span></a><span class="rail-soon" aria-disabled="true"><span class="zh">抗量子迁移</span><span class="en">Quantum-safe migration</span></span></nav>
+<nav class="rail" aria-label="工具集"><a data-shell data-nav="key" href="/key"><span class="zh">量子密钥风险检测</span><span class="en">Quantum Key Risk Check</span></a><a data-shell data-nav="approve" href="/approve"><span class="zh">授权检查</span><span class="en">Approvals</span></a><a data-shell data-nav="poison" href="/poison"><span class="zh">地址投毒</span><span class="en">Poisoning</span></a><a data-shell data-nav="contract" href="/contract"><span class="zh">合约检查</span><span class="en">Contract</span></a><a data-shell data-nav="lookup" href="/lookup"><span class="zh">地址查询</span><span class="en">Lookup</span></a><a data-shell data-nav="research" href="/research"><span class="zh">研究</span><span class="en">Research</span></a><a data-shell data-nav="migrate" href="/migrate"><span class="zh">抗量子迁移</span><span class="en">Quantum-Safe Migration</span></a></nav>
 <main id="shell-main">
     <div class="ticker" aria-hidden="true">
       <div class="ticker-track">
@@ -188,7 +188,7 @@
               <input type="hidden" id="lang-field" value="" disabled name="lang" />
               <button type="submit" data-en="Open the matching tools">查看对应工具</button>
             </div>
-            <p class="hint" data-en="An EVM address opens Key, approvals, poisoning, and the contract scan. Other addresses open Xeye Key. No wallet connection.">EVM 地址会列出 Key、授权、投毒和合约速查。其他地址进入 Xeye Key。不连钱包。</p>
+            <p class="hint" data-en="An EVM address opens Quantum Key Risk Check, approvals, poisoning, and the contract scan. Other addresses open Quantum Key Risk Check. No wallet connection.">EVM 地址会列出量子密钥风险检测、授权、投毒和合约速查。其他地址进入量子密钥风险检测。不连钱包。</p>
           </form>
           <ul class="facts">
             <li><b>01</b><span data-en="Public data only">只读公开数据</span></li>
@@ -221,13 +221,13 @@
         <div class="wrap">
           <p class="kicker" data-en="Tools">工具</p>
           <h2 data-en="Four live tools.">四个都能用</h2>
-          <p class="intro" data-en="Each tool is read-only. Exchange security research is published. Two other titles are not published yet.">四个工具都是只读的。交易所安全研究已经发布，另外两个题目尚未发表。</p>
+          <p class="intro" data-en="The four checks are read-only. Exchange security research is published. Quantum-Safe Migration is a short guide.">四个检查都是只读的。交易所安全研究已经发布。抗量子迁移是一份短说明。</p>
           <div class="tools">
             <a class="tool tool-live" href="/key">
               <span class="badge live" data-en="Live">已上线</span>
-              <h3>Xeye Key</h3>
+              <h3 data-en="Quantum Key Risk Check">量子密钥风险检测</h3>
               <p data-en="Checks whether a Bitcoin, EVM, or Solana public key is already on-chain, and reads domain certificates and GitHub repositories for post-quantum exposure.">检查比特币、EVM 与 Solana 公钥是否已经上链，并查看域名证书和 GitHub 仓库的抗量子情况。</p>
-              <span class="go" data-en="Open Xeye Key">打开 Xeye Key</span>
+              <span class="go" data-en="Open Quantum Key Risk Check">打开量子密钥风险检测</span>
             </a>
             <div class="stack">
               <a class="tool tool-live" href="/approve">
@@ -263,7 +263,7 @@
             </div>
             <div>
               <dt data-en="Open methodology">方法公开</dt>
-              <dd><span data-en="The rules are written down and can be checked.">判定规则写在文档里，可以对照。</span> <a href="/llms.txt">llms.txt</a> · <a href="/key/llms-full.txt">Xeye Key</a></dd>
+              <dd><span data-en="The rules are written down and can be checked.">判定规则写在文档里，可以对照。</span> <a href="/llms.txt">llms.txt</a> · <a href="/key/llms-full.txt" data-en="Quantum Key Risk Check">量子密钥风险检测</a></dd>
             </div>
             <div>
               <dt data-en="No secrets">不索取密钥</dt>
@@ -285,7 +285,7 @@
         <div class="wrap">
           <p class="kicker" data-en="Research">研究</p>
           <h2 data-en="Research">研究</h2>
-          <p class="intro" data-en="Exchange security research is published. One other title is not published yet.">交易所安全研究已经发布。另外一个题目尚未发表。</p>
+          <p class="intro" data-en="Exchange security research is published. Quantum-Safe Migration is a short guide for ordinary users.">交易所安全研究已经发布。抗量子迁移是一份给普通用户的短说明。</p>
           <ol class="journal">
             <li>
               <span class="idx">01</span>
@@ -298,10 +298,10 @@
             <li>
               <span class="idx">02</span>
               <div>
-                <h3 data-en="Quantum-safe migration">抗量子迁移</h3>
-                <p data-en="What is still worth doing after a public key is already on-chain.">公钥已经上链之后，迁移还来得及做什么。</p>
+                <h3><a href="/migrate" data-en="Quantum-Safe Migration">抗量子迁移</a></h3>
+                <p data-en="A short guide for moving a large balance to a new address that has never sent.">把大额转到一个还没转出过的新地址。短步骤，给普通用户。</p>
               </div>
-              <span class="badge" data-en="Coming soon">即将推出</span>
+              <a class="badge live" href="/migrate" data-en="Published">已发布</a>
             </li>
           </ol>
         </div>
@@ -345,13 +345,13 @@
           </a>
           <nav aria-label="页脚">
             <a href="https://x.com/cybermaxluo" target="_blank" rel="noopener noreferrer">X</a>
-            <a href="/key">Xeye Key</a>
+            <a href="/key" data-en="Quantum Key Risk Check">量子密钥风险检测</a>
             <a href="/llms.txt">llms.txt</a>
             <a href="/llms-full.txt">llms-full.txt</a>
           </nav>
           <span>© 2026 Xeye Labs</span>
         </div>
-        <p class="legal" data-en="Xeye Labs is a Web3 security research team. No accounts. An address you submit is sent only to Xeye Key, for that check.">Xeye Labs 是一支 Web3 安全研究团队。本站不设账号。你提交的地址只会发给 Xeye Key，用于这一次查询。</p>
+        <p class="legal" data-en="Xeye Labs is a Web3 security research team. No accounts. An address you submit is sent only to Quantum Key Risk Check, for that check.">Xeye Labs 是一支 Web3 安全研究团队。本站不设账号。你提交的地址只会发给量子密钥风险检测，用于这一次查询。</p>
       </div>
     </footer>
     </main>

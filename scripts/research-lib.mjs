@@ -210,7 +210,7 @@ export function relatedTools(id, lang) {
     ? {
         title: "Check it on Xeye",
         note: "Read-only. No wallet connection.",
-        key: ["Public key exposure", "/key"],
+        key: ["Quantum Key Risk Check", "/key"],
         poison: ["Address poisoning", "/poison"],
         approve: ["Token approvals", "/approve"],
         contract: ["Contract scan", "/contract"],
@@ -219,7 +219,7 @@ export function relatedTools(id, lang) {
     : {
         title: "在 Xeye 上自查",
         note: "只读。不连接钱包。",
-        key: ["公钥是否已上链", "/key"],
+        key: ["量子密钥风险检测", "/key"],
         poison: ["地址投毒与钓鱼", "/poison"],
         approve: ["代币授权", "/approve"],
         contract: ["合约风险速查", "/contract"],

@@ -1,5 +1,5 @@
 /**
- * Live end-to-end checks against a running xeye Key worker.
+ * Live end-to-end checks against a running xeye-key worker.
  *   E2E_BASE=http://127.0.0.1:43123 npm run test:e2e
  */
 import { writeFileSync } from "node:fs";
@@ -348,7 +348,8 @@ async function browserSuite() {
   const browser = await puppeteer.launch({
     executablePath: CHROME,
     headless: "new",
-    args: ["--no-sandbox", "--disable-dev-shm-usage"],
+    ignoreHTTPSErrors: true,
+    args: ["--no-sandbox", "--disable-dev-shm-usage", "--ignore-certificate-errors"],
   });
   try {
     await check("ui", "desktop 1280 scan history domain theme share", async () => {
@@ -362,7 +363,7 @@ async function browserSuite() {
         if (res.status() >= 400 && url.startsWith(BASE)) failed.push(`${res.status()} ${url}`);
       });
       await page.setViewport({ width: 1280, height: 800 });
-      await page.goto(BASE + "/", { waitUntil: "networkidle0", timeout: 30000 });
+      await page.goto(BASE + "/key", { waitUntil: "networkidle0", timeout: 30000 });
       await page.evaluate(() => localStorage.clear());
       await page.reload({ waitUntil: "networkidle0" });
 
@@ -402,22 +403,28 @@ async function browserSuite() {
       const exportLabel = await page.$eval("#download-cbom", (el) => el.textContent.trim());
       assert(exportLabel.length > 0, "missing cbom button");
 
-      await page.click("#lang-en");
+      await page.$eval('a[data-lang-link="en"]', (el) => el.click());
+      await page.waitForFunction(() => (document.documentElement.dataset.shellReady || "").includes("lang=en"));
       const en = await page.$eval("h1", (el) => el.textContent);
-      assert(en.startsWith("Check if your public key"), en);
-      await page.click("#theme-toggle");
+      assert(en.includes("Quantum Key Risk Check"), en);
+      await page.$eval("#theme-toggle", (btn) => btn.click());
       const theme = await page.evaluate(() => document.documentElement.dataset.theme);
-      assert(theme === "dark", theme);
-      const mark = await page.$eval(".brand .wordmark", (el) => el.getBoundingClientRect().width);
+      assert(theme === "light", theme);
+      const mark = await page.$eval(".shell-brand", (el) => el.getBoundingClientRect().width);
       const key = await page.$eval(".brand-key", (el) => el.textContent.trim());
-      assert(mark > 40 && key === "KEY", `mark ${mark} ${key}`);
-      await page.click("#lang-zh");
-      await page.click("#theme-toggle");
+      assert(mark > 40 && key === "Quantum Key Risk Check", `mark ${mark} ${key}`);
+      await page.$eval('a[data-lang-link="zh"]', (el) => el.click());
+      await page.waitForFunction(() => {
+        const ready = document.documentElement.dataset.shellReady || "";
+        const h1 = document.querySelector("h1")?.textContent || "";
+        return h1.includes("量子密钥风险检测") && ready.startsWith("/key") && !ready.includes("lang=en");
+      });
+      await page.$eval("#theme-toggle", (btn) => btn.click());
 
       await page.click("#tab-chain");
       await page.click("#gen-share");
       const card = await page.$eval("#share-card", (el) => el.innerText);
-      assert(card.includes("KEY"), card.slice(0, 80));
+      assert(card.includes("量子密钥风险检测"), card.slice(0, 120));
       assert(await page.$("#share-card .wordmark"), "share card missing wordmark");
       const open = await page.$eval("#share-modal", (el) => el.classList.contains("open"));
       assert(open, "modal closed");
@@ -440,20 +447,23 @@ async function browserSuite() {
         if (res.status() >= 400 && res.url().startsWith(BASE)) failed.push(`${res.status()} ${res.url()}`);
       });
       await page.setViewport({ width: 375, height: 812 });
-      await page.goto(BASE + "/", { waitUntil: "networkidle0", timeout: 30000 });
+      await page.goto(BASE + "/key", { waitUntil: "domcontentloaded", timeout: 30000 });
+      await page.evaluate(() => localStorage.removeItem("lang"));
+      await page.goto(BASE + "/key", { waitUntil: "networkidle0", timeout: 30000 });
       const box = await page.evaluate(() => ({
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        mark: document.querySelector(".brand .wordmark")?.getBoundingClientRect().width || 0,
+        mark: document.querySelector(".shell-brand")?.getBoundingClientRect().width || 0,
         key: document.querySelector(".brand-key")?.textContent?.trim(),
         filters: document.querySelectorAll("#history-filters button").length,
         h1: document.querySelector("h1")?.textContent || "",
       }));
       assert(box.overflow <= 1, `overflow ${box.overflow}`);
-      assert(box.mark > 30 && box.key === "KEY", JSON.stringify(box));
+      assert(box.mark > 30 && box.key === "量子密钥风险检测", JSON.stringify(box));
       assert(box.filters === 4, `filters ${box.filters}`);
-      assert(box.h1.includes("公钥"), box.h1);
-      await page.click("#theme-toggle");
-      await page.click("#lang-en");
+      assert(box.h1.includes("量子密钥风险检测"), box.h1);
+      await page.$eval("#theme-toggle", (btn) => btn.click());
+      await page.$eval('a[data-lang-link="en"]', (el) => el.click());
+      await page.waitForFunction(() => (document.documentElement.dataset.shellReady || "").includes("lang=en"));
       const enOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       assert(enOverflow <= 1, `en overflow ${enOverflow}`);
       assert(errors.length === 0, errors.join(" | ").slice(0, 240));

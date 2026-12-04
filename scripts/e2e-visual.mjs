@@ -21,7 +21,7 @@ const VITALIK = "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045";
 const SHOTS = "/tmp/visual-shots";
 const ARTIFACTS = "/opt/cursor/artifacts";
 
-const TOOLS = ["/", "/key", "/approve", "/poison", "/contract", "/lookup"];
+const TOOLS = ["/", "/key", "/approve", "/poison", "/contract", "/lookup", "/migrate"];
 const RESEARCH = [
   "/research",
   "/research/investigation",
@@ -51,7 +51,7 @@ const PAGES = [...SHELL, ...STATUS.flatMap((path) => [path, withLang(path, "en")
 function toolOf(pathname) {
   if (pathname === "/") return "home";
   if (pathname === "/key") return "key";
-  if (pathname === "/approve" || pathname === "/poison" || pathname === "/contract" || pathname === "/lookup") return pathname.slice(1);
+  if (pathname === "/approve" || pathname === "/poison" || pathname === "/contract" || pathname === "/lookup" || pathname === "/migrate") return pathname.slice(1);
   if (pathname === "/research" || pathname.startsWith("/research/")) return "research";
   return "";
 }
