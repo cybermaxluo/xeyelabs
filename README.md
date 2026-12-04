@@ -57,7 +57,7 @@ wrangler.toml       Worker, static-assets, and KV configuration
 
 ## Local development
 
-Install Node.js and npm. A Cloudflare account with appropriate permissions is required for deployment. Install dependencies from the committed lockfile:
+Use Node.js 22.12+ on the 22.x line or Node.js 24+; Node.js 24 LTS is recommended. A Cloudflare account with appropriate permissions is required for deployment. Install dependencies with npm from the committed lockfile:
 
 ```bash
 git clone https://github.com/cybermaxluo/xeyelabs.git
@@ -75,6 +75,7 @@ Pages can be viewed without API credentials, but live checks may encounter anony
 ```bash
 npm run typecheck
 npm test
+npm audit
 npm run deploy:dry-run
 ```
 
@@ -118,7 +119,7 @@ Create and bind a KV namespace in your account. After type checks, tests, and th
 npx wrangler deploy
 ```
 
-`keep_vars = true` preserves existing variables and secrets when deploying with the current Wrangler version. After deployment, verify the secret names, key page responses, and a `401` response for an unauthenticated management request. Do not publish test intelligence to production.
+Wrangler 4 preserves existing Worker secrets on deployment. `keep_vars = true` also retains variables configured in the dashboard. After deployment, verify the secret names, key page responses, and a `401` response for an unauthenticated management request. Do not publish test intelligence to production.
 
 ## Research and contributions
 

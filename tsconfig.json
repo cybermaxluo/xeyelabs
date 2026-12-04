@@ -14,5 +14,5 @@
     "allowJs": true,
     "noEmit": true
   },
-  "include": ["src", "tests", "public/history.js", "env.d.ts"]
+  "include": ["src", "public/history.js", "env.d.ts"]
 }

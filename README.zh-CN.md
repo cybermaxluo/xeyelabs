@@ -57,7 +57,7 @@ wrangler.toml       Worker、静态资源与 KV 配置
 
 ## 本地开发
 
-需要 Node.js、npm。部署到 Cloudflare 时还需要对应账户权限。安装依赖以仓库锁文件为准：
+使用 Node.js 22.x（至少 22.12）或 24 及以上版本，推荐 Node.js 24 LTS。部署到 Cloudflare 时还需要对应账户权限。使用 npm 按仓库锁文件安装依赖：
 
 ```bash
 git clone https://github.com/cybermaxluo/xeyelabs.git
@@ -75,6 +75,7 @@ npm run dev
 ```bash
 npm run typecheck
 npm test
+npm audit
 npm run deploy:dry-run
 ```
 
@@ -118,7 +119,7 @@ npx wrangler secret list
 npx wrangler deploy
 ```
 
-`keep_vars = true` 用于保留当前 Wrangler 版本部署时的既有变量和 Secret。部署后仍应检查 Secret 名称、关键页面状态以及不带令牌的管理请求是否返回 `401`。不要向生产情报接口写入测试条目。
+Wrangler 4 部署时会保留既有 Worker Secret；`keep_vars = true` 还会保留通过控制台配置的变量。部署后仍应检查 Secret 名称、关键页面状态以及不带令牌的管理请求是否返回 `401`。不要向生产情报接口写入测试条目。
 
 ## 研究内容与贡献
 
