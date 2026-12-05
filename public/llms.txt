@@ -8,11 +8,11 @@ Xeye Labs (https://xeye.io) publishes the exchange security research at https://
 
 - [Quantum Key Risk Check](https://xeye.io/key): on-chain public key exposure, plus domain CT and GitHub CBOM. English: https://xeye.io/key?lang=en
 - [Quantum Key Risk Check reference](https://xeye.io/key/llms-full.txt): chain rules, PQC limits, FAQ, and cold-wallet migration
-- [Token approval risk check](https://xeye.io/approve): ERC-20 and setApprovalForAll allowances on Ethereum, BNB Chain, Polygon, Arbitrum, Base, and Optimism. English: https://xeye.io/approve?lang=en
+- [Token approval risk check](https://xeye.io/approve): public ERC-20 and NFT operator-approval records. Index coverage differs by chain; missing data is not proof of no approvals. English: https://xeye.io/approve?lang=en
 - [Address poisoning and phishing detection](https://xeye.io/poison): look-alike counterparties in recent public transfers. English: https://xeye.io/poison?lang=en
 - [Contract risk quick-scan](https://xeye.io/contract): proxy slots, owner kind, Sourcify verification, and common dangerous selectors. The result is a heuristic and cannot replace an audit. English: https://xeye.io/contract?lang=en
 - [Quantum-Safe Migration](https://xeye.io/migrate): a short guide for moving a large balance to a new address that has never sent. English: https://xeye.io/migrate?lang=en
-- [Wallet Security Intel](https://xeye.io/intel): plain-language notes for ordinary users on phishing, drainers, malicious approvals, address poisoning, fake airdrops, and compromised wallet front-ends. The list is empty until notes are posted. English: https://xeye.io/intel?lang=en
+- [Wallet Security Intel](https://xeye.io/intel): plain-language notes for ordinary users on phishing, drainers, malicious approvals, address poisoning, fake airdrops, and compromised wallet front-ends. English: https://xeye.io/intel?lang=en
 - [Exchange security research](https://xeye.io/research): architecture guide (Chinese) and a ten-year public incident review (Chinese and English). Data: https://xeye.io/research/data/case-registry.csv
 
 ## Canonical
@@ -25,3 +25,5 @@ Xeye Labs (https://xeye.io) publishes the exchange security research at https://
 
 - [Sitemap](https://xeye.io/sitemap.xml)
 - [X](https://x.com/cybermaxluo)
+- [Source code and documented limits](https://github.com/cybermaxluo/xeyelabs)
+- [Research methodology](https://xeye.io/research/methodology): sample boundaries, estimates, and evidence limits

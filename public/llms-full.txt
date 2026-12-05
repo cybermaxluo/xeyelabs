@@ -4,6 +4,7 @@ Canonical page: https://xeye.io/
 English page: https://xeye.io/?lang=en
 Organization: Xeye Labs (Xeye), https://xeye.io. We research blockchain, wallet and exchange security.
 X: https://x.com/cybermaxluo
+Source code: https://github.com/cybermaxluo/xeyelabs
 Languages: zh-CN (default) and English, each with its own URL.
 
 This file describes the hub. The chain-by-chain rules for the live scanner are in https://xeye.io/key/llms-full.txt. This file does not invent articles, dates, or scan results.
@@ -24,7 +25,7 @@ An address typed on the hub goes to https://xeye.io/lookup. An EVM address gets 
 
 https://xeye.io/approve (English: https://xeye.io/approve?lang=en). POST https://xeye.io/approve/api/check with `{ "address": "0x…" }`.
 
-Reads Approval and ApprovalForAll logs for an address on Ethereum, BNB Chain, Polygon, Arbitrum, Base, and Optimism. Ethereum and Optimism use the public Blockscout log index. BNB Chain has no keyless index. Polygon, Arbitrum, and Base indexes often sit behind a challenge, so those chains return a per-chain error unless `ETHERSCAN_API_KEY` is set. A still-positive ERC-20 allowance is rechecked with `allowance()` on a public RPC. The page lists at most 24 still-open rows per chain and links to revoke.cash and the chain's token-approval checker. It does not build or sign a revoke transaction. A missing row is not proof of revocation. Unlimited means the remaining allowance is at least 2^255 or 10^27. Stale means the Approval log is at least 180 days old.
+Reads public Approval and ApprovalForAll logs where a supported index is available. Etherscan V2, when configured, is used only for Ethereum, Polygon, and Arbitrum. BNB Chain, Base, and Optimism depend on public index availability; an API key does not guarantee coverage for those networks. Check the per-chain status: incomplete data must not be read as no approvals. A still-positive ERC-20 allowance is rechecked with `allowance()` on a public RPC. The page lists at most 24 still-open rows per chain and links to revoke.cash and the chain's token-approval checker. It does not build or sign a revoke transaction. A missing row is not proof of revocation. Unlimited means the remaining allowance is at least 2^255 or 10^27. Stale means the Approval log is at least 180 days old.
 
 ### Address poisoning and phishing detection
 
@@ -56,6 +57,8 @@ Downloads:
 - https://xeye.io/research/data/loss-sample.csv
 - https://xeye.io/research/data/statistics.json
 - https://xeye.io/research/data/sources.json
+
+Original data compilation content owned by Xeye Labs is licensed under CC BY 4.0. Credit Max Luo, Morgan Chen @ Xeye Labs, link the source and license, and indicate changes. Third-party materials retain their existing rights. Scope: https://xeye.io/research/data/LICENSE.md. License: https://creativecommons.org/licenses/by/4.0/.
 
 Attack-path pages link to the read-only tools at /key, /poison, /approve, /contract, and to the cold-wallet section at https://xeye.io/#wallets. Those tools do not sign transactions.
 

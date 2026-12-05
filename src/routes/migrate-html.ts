@@ -34,7 +34,7 @@ function copy(lang: Lang) {
   if (lang === "en") {
     return {
       title: "Quantum-Safe Migration — Xeye Labs",
-      description: "A short guide for moving coins to a new address before a future quantum computer could recover a private key from a public key that is already on-chain.",
+      description: "A guide to public-key exposure, hardware-wallet backups, new addresses, and migration checks, with network-specific limits and no promise of quantum safety.",
       h1: "Quantum-Safe Migration",
       lede: "A future quantum computer could compute your private key from your public key. Your public key becomes public once an address has sent a transaction. Addresses that have only received funds are safer. This is not an emergency today. People with a large balance can prepare.",
       termsTitle: "Three words",
@@ -102,7 +102,7 @@ function copy(lang: Lang) {
   }
   return {
     title: "抗量子迁移 — Xeye Labs",
-    description: "给普通用户的短步骤：把大额转到一个还没转出过的新地址，降低未来量子计算机从已公开的公钥算出私钥的风险。",
+    description: "抗量子迁移入门指南：先检查链上公钥是否暴露，再了解新地址、硬件钱包备份和迁移前核验步骤。说明不同网络的限制，不把更换地址等同于抗量子安全。",
     h1: "抗量子迁移",
     lede: "以后的量子计算机有可能从公钥算出私钥。地址一旦转出过币，公钥就公开了。只收过币、从没转出的地址更安全。今天还不需要为此换地址。持币多的人可以先做准备。",
     termsTitle: "三个词",

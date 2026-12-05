@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#070a09" />
   <title>从 Bybit 到币安：黑客如何攻破交易所 — Xeye Labs</title>
-  <meta name="description" content="2026 年 10 月 30 日，币安披露一起涉及约 63 亿美元资产的安全事件。初步调查指向一名 DevOps 工程师的笔记本电脑：攻击者可能通过受入侵终端访问服务容器，提交未经授权的提现交易。随后，币安表示又发现了其他入侵点，尚无证据表明钱包私钥泄露，完整攻击链路仍待披露。次日，FBI 将攻击归因于朝鲜关联的 TraderTraitor。 过去十年，攻击" />
+  <meta name="description" content="复盘加密货币交易所公开安全事件，比较攻击链路、资金损失、归因证据与应对过程，梳理钱包、账户、交易和生产系统的防御重点及证据局限。" />
   <link rel="canonical" href="https://xeye.io/research/investigation" />
   <link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research/investigation" />
   <link rel="alternate" hreflang="en" href="https://xeye.io/research/investigation?lang=en" />
@@ -13,7 +13,7 @@
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Xeye Labs" />
   <meta property="og:title" content="从 Bybit 到币安：黑客如何攻破交易所" />
-  <meta property="og:description" content="2026 年 10 月 30 日，币安披露一起涉及约 63 亿美元资产的安全事件。初步调查指向一名 DevOps 工程师的笔记本电脑：攻击者可能通过受入侵终端访问服务容器，提交未经授权的提现交易。随后，币安表示又发现了其他入侵点，尚无证据表明钱包私钥泄露，完整攻击链路仍待披露。次日，FBI 将攻击归因于朝鲜关联的 TraderTraitor。 过去十年，攻击" />
+  <meta property="og:description" content="复盘加密货币交易所公开安全事件，比较攻击链路、资金损失、归因证据与应对过程，梳理钱包、账户、交易和生产系统的防御重点及证据局限。" />
   <meta property="og:url" content="https://xeye.io/research/investigation" />
   <meta property="og:image" content="https://xeye.io/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -23,12 +23,12 @@
   <link rel="stylesheet" href="/tools.css" />
   <link rel="stylesheet" href="/research.css" />
   <link rel="stylesheet" href="/shell.css?v=github-20261204" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"从 Bybit 到币安：黑客如何攻破交易所","description":"2026 年 10 月 30 日，币安披露一起涉及约 63 亿美元资产的安全事件。初步调查指向一名 DevOps 工程师的笔记本电脑：攻击者可能通过受入侵终端访问服务容器，提交未经授权的提现交易。随后，币安表示又发现了其他入侵点，尚无证据表明钱包私钥泄露，完整攻击链路仍待披露。次日，FBI 将攻击归因于朝鲜关联的 TraderTraitor。 过去十年，攻击","url":"https://xeye.io/research/investigation","inLanguage":"zh-CN","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":[{"@type":"Person","name":"Max Luo","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"Person","name":"Morgan Chen","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}}],"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xeye.io/"},{"@type":"ListItem","position":2,"name":"研究","item":"https://xeye.io/research"},{"@type":"ListItem","position":3,"name":"从 Bybit 到币安：黑客如何攻破交易所","item":"https://xeye.io/research/investigation"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"从 Bybit 到币安：黑客如何攻破交易所","description":"复盘加密货币交易所公开安全事件，比较攻击链路、资金损失、归因证据与应对过程，梳理钱包、账户、交易和生产系统的防御重点及证据局限。","url":"https://xeye.io/research/investigation","inLanguage":"zh-CN","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":[{"@type":"Person","name":"Max Luo","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"Person","name":"Morgan Chen","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}}],"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xeye.io/"},{"@type":"ListItem","position":2,"name":"研究","item":"https://xeye.io/research"},{"@type":"ListItem","position":3,"name":"从 Bybit 到币安：黑客如何攻破交易所","item":"https://xeye.io/research/investigation"}]}]}</script>
   <script>(function(){try{var url=new URL(location.href);if(!url.searchParams.get("lang")&&localStorage.getItem("lang")==="en"){url.searchParams.set("lang","en");location.replace(url.toString());}}catch(e){}})();</script>
 </head>
 <body data-tool="research">
   <a class="skip" href="#shell-main"><span class="zh">跳到正文</span><span class="en">Skip to content</span></a>
-  <header class="shell-top">
+<header class="shell-top">
   <a class="shell-brand" data-shell href="/"><img class="shell-logo" src="/logo.svg?v=wordmark-20261204" alt="Xeye" width="110" height="40" /><span class="shell-labs">LABS</span></a>
   <form id="shared-query" class="shared" action="/research/investigation" method="get">
     <label for="shared-addr"><span class="zh">地址</span><span class="en">Address</span></label>

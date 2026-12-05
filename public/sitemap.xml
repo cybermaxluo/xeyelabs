@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://xeye.io/</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/"/>
@@ -11,7 +11,7 @@
   </url>
   <url>
     <loc>https://xeye.io/?lang=en</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/"/>
@@ -20,7 +20,7 @@
   </url>
   <url>
     <loc>https://xeye.io/key</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/key"/>
@@ -29,7 +29,7 @@
   </url>
   <url>
     <loc>https://xeye.io/key?lang=en</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/key"/>
@@ -92,7 +92,7 @@
   </url>
 <url>
     <loc>https://xeye.io/migrate</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/migrate"/>
@@ -101,7 +101,7 @@
   </url>
   <url>
     <loc>https://xeye.io/intel</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/intel"/>
@@ -110,7 +110,7 @@
   </url>
   <url>
     <loc>https://xeye.io/intel?lang=en</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/intel"/>
@@ -119,7 +119,7 @@
   </url>
   <url>
     <loc>https://xeye.io/migrate?lang=en</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/migrate"/>
@@ -129,7 +129,7 @@
 <!-- research:start -->
   <url>
     <loc>https://xeye.io/research</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research"/>
@@ -138,7 +138,7 @@
   </url>
   <url>
     <loc>https://xeye.io/research?lang=en</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research"/>
@@ -147,7 +147,7 @@
   </url>
   <url>
     <loc>https://xeye.io/research/investigation</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research/investigation"/>
@@ -156,7 +156,7 @@
   </url>
   <url>
     <loc>https://xeye.io/research/investigation?lang=en</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research/investigation"/>
@@ -165,7 +165,7 @@
   </url>
   <url>
     <loc>https://xeye.io/research/attack-paths</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research/attack-paths"/>
@@ -174,7 +174,7 @@
   </url>
   <url>
     <loc>https://xeye.io/research/attack-paths?lang=en</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research/attack-paths"/>
@@ -183,7 +183,7 @@
   </url>
   <url>
     <loc>https://xeye.io/research/defense-matrix</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research/defense-matrix"/>
@@ -192,7 +192,7 @@
   </url>
   <url>
     <loc>https://xeye.io/research/defense-matrix?lang=en</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research/defense-matrix"/>
@@ -201,7 +201,7 @@
   </url>
   <url>
     <loc>https://xeye.io/research/case-catalogue</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research/case-catalogue"/>
@@ -210,7 +210,7 @@
   </url>
   <url>
     <loc>https://xeye.io/research/case-catalogue?lang=en</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research/case-catalogue"/>
@@ -219,7 +219,7 @@
   </url>
   <url>
     <loc>https://xeye.io/research/methodology</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research/methodology"/>
@@ -228,7 +228,7 @@
   </url>
   <url>
     <loc>https://xeye.io/research/methodology?lang=en</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research/methodology"/>
@@ -237,7 +237,7 @@
   </url>
   <url>
     <loc>https://xeye.io/research/architecture</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research/architecture"/>
@@ -245,7 +245,7 @@
   </url>
   <url>
     <loc>https://xeye.io/research/architecture/01-identity-and-account-access</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research/architecture/01-identity-and-account-access"/>
@@ -253,7 +253,7 @@
   </url>
   <url>
     <loc>https://xeye.io/research/architecture/02-asset-and-market-admission</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research/architecture/02-asset-and-market-admission"/>
@@ -261,7 +261,7 @@
   </url>
   <url>
     <loc>https://xeye.io/research/architecture/03-trading-settlement-and-credit</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research/architecture/03-trading-settlement-and-credit"/>
@@ -269,7 +269,7 @@
   </url>
   <url>
     <loc>https://xeye.io/research/architecture/04-wallet-and-custody</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research/architecture/04-wallet-and-custody"/>
@@ -277,7 +277,7 @@
   </url>
   <url>
     <loc>https://xeye.io/research/architecture/05-treasury-and-payment-channels</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research/architecture/05-treasury-and-payment-channels"/>
@@ -285,7 +285,7 @@
   </url>
   <url>
     <loc>https://xeye.io/research/architecture/06-production-infrastructure-and-data</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research/architecture/06-production-infrastructure-and-data"/>
@@ -293,7 +293,7 @@
   </url>
   <url>
     <loc>https://xeye.io/research/architecture/07-fraud-compliance-and-security-operations</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research/architecture/07-fraud-compliance-and-security-operations"/>

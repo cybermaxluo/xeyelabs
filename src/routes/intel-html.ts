@@ -198,8 +198,8 @@ export function intelListPage(feed: Feed, lang: Lang, severity: string, chain: s
   const slice = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
   const title = lang === "en" ? "Wallet Security Intel — Xeye Labs" : "钱包安全情报 — Xeye Labs";
   const description = lang === "en"
-    ? "Plain-language notes on phishing, drainers, malicious approvals, address poisoning, fake airdrops, and wallet or front-end compromises that affect ordinary users."
-    : "写给普通用户的钱包安全事件：钓鱼、盗币、恶意授权、地址投毒、假空投，以及钱包或前端被掉包。";
+    ? "Wallet security alerts from Xeye Labs: phishing, malicious approvals, address poisoning, and compromised wallets, with sources and practical checks."
+    : "Xeye Labs 钱包安全情报，跟踪钓鱼、盗币、恶意授权、地址投毒、假空投及钱包前端入侵，说明受影响用户、公开证据和可采取的检查步骤。";
   const query = (nextPage: number) => {
     const params = new URLSearchParams();
     if (lang === "en") params.set("lang", "en");

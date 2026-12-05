@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#070a09" />
   <title>交易所安全架构02｜资产与市场准入 — Xeye Labs</title>
-  <meta name="description" content="假设一家交易所提供以太坊主网原生ETH的充值和买卖服务。客户小林从外部地址转入2 ETH，随后打算在站内卖出其中一部分。这涉及两套记录：外部转账写在以太坊区块链上，小林在交易所里的余额则记在交易所自己的账务系统里。 区块链记录网络中的交易和资产状态。原生币是由网络协议直接维护的资产，ETH就是以太坊网络的原生币，不需要通过某个项目发行的代币合约来维护余额。本" />
+  <meta name="description" content="交易所资产与市场准入安全指南，涵盖上币信息保密、资产用途授权、充提条件和抵押品准入，连接业务批准、技术配置与风险验证。" />
   <link rel="canonical" href="https://xeye.io/research/architecture/02-asset-and-market-admission" />
   <link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research/architecture/02-asset-and-market-admission" />
   <link rel="alternate" hreflang="x-default" href="https://xeye.io/research/architecture/02-asset-and-market-admission" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Xeye Labs" />
   <meta property="og:title" content="交易所安全架构02｜资产与市场准入" />
-  <meta property="og:description" content="假设一家交易所提供以太坊主网原生ETH的充值和买卖服务。客户小林从外部地址转入2 ETH，随后打算在站内卖出其中一部分。这涉及两套记录：外部转账写在以太坊区块链上，小林在交易所里的余额则记在交易所自己的账务系统里。 区块链记录网络中的交易和资产状态。原生币是由网络协议直接维护的资产，ETH就是以太坊网络的原生币，不需要通过某个项目发行的代币合约来维护余额。本" />
+  <meta property="og:description" content="交易所资产与市场准入安全指南，涵盖上币信息保密、资产用途授权、充提条件和抵押品准入，连接业务批准、技术配置与风险验证。" />
   <meta property="og:url" content="https://xeye.io/research/architecture/02-asset-and-market-admission" />
   <meta property="og:image" content="https://xeye.io/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -22,12 +22,12 @@
   <link rel="stylesheet" href="/tools.css" />
   <link rel="stylesheet" href="/research.css" />
   <link rel="stylesheet" href="/shell.css?v=github-20261204" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"交易所安全架构02｜资产与市场准入","description":"假设一家交易所提供以太坊主网原生ETH的充值和买卖服务。客户小林从外部地址转入2 ETH，随后打算在站内卖出其中一部分。这涉及两套记录：外部转账写在以太坊区块链上，小林在交易所里的余额则记在交易所自己的账务系统里。 区块链记录网络中的交易和资产状态。原生币是由网络协议直接维护的资产，ETH就是以太坊网络的原生币，不需要通过某个项目发行的代币合约来维护余额。本","url":"https://xeye.io/research/architecture/02-asset-and-market-admission","inLanguage":"zh-CN","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":[{"@type":"Person","name":"Max Luo","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}}],"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xeye.io/"},{"@type":"ListItem","position":2,"name":"研究","item":"https://xeye.io/research"},{"@type":"ListItem","position":3,"name":"安全架构指南","item":"https://xeye.io/research/architecture"},{"@type":"ListItem","position":4,"name":"交易所安全架构02｜资产与市场准入","item":"https://xeye.io/research/architecture/02-asset-and-market-admission"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"交易所安全架构02｜资产与市场准入","description":"交易所资产与市场准入安全指南，涵盖上币信息保密、资产用途授权、充提条件和抵押品准入，连接业务批准、技术配置与风险验证。","url":"https://xeye.io/research/architecture/02-asset-and-market-admission","inLanguage":"zh-CN","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":[{"@type":"Person","name":"Max Luo","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}}],"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xeye.io/"},{"@type":"ListItem","position":2,"name":"研究","item":"https://xeye.io/research"},{"@type":"ListItem","position":3,"name":"安全架构指南","item":"https://xeye.io/research/architecture"},{"@type":"ListItem","position":4,"name":"交易所安全架构02｜资产与市场准入","item":"https://xeye.io/research/architecture/02-asset-and-market-admission"}]}]}</script>
   
 </head>
 <body data-tool="research">
   <a class="skip" href="#shell-main"><span class="zh">跳到正文</span><span class="en">Skip to content</span></a>
-  <header class="shell-top">
+<header class="shell-top">
   <a class="shell-brand" data-shell href="/"><img class="shell-logo" src="/logo.svg?v=wordmark-20261204" alt="Xeye" width="110" height="40" /><span class="shell-labs">LABS</span></a>
   <form id="shared-query" class="shared" action="/research/architecture/02-asset-and-market-admission" method="get">
     <label for="shared-addr"><span class="zh">地址</span><span class="en">Address</span></label>

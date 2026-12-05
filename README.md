@@ -127,4 +127,4 @@ The canonical research is published at [xeye.io/research](https://xeye.io/resear
 
 Use [Issues](https://github.com/cybermaxluo/xeyelabs/issues) for bug reports with a public address, expected behavior, and redacted reproduction steps. Do not post real credentials or details of an undisclosed vulnerability in a public issue.
 
-Hardware-wallet recommendations include labeled affiliate links. Third-party components and research materials retain their respective licenses or copyright notices. This repository does not yet specify a separate project license.
+Hardware-wallet recommendations include labeled affiliate links. Original research-data compilation content owned by Xeye Labs is available under [CC BY 4.0](public/research/data/LICENSE.md). Third-party components and research materials retain their respective licenses or copyright notices. This repository does not yet specify a separate project license for the software.

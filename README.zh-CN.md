@@ -127,4 +127,4 @@ Wrangler 4 部署时会保留既有 Worker Secret；`keep_vars = true` 还会保
 
 欢迎通过 [Issues](https://github.com/cybermaxluo/xeyelabs/issues) 提供问题描述、使用的公开地址、预期结果和脱敏后的复现步骤。涉及真实密钥、账户凭据或未公开漏洞细节时，不要将其粘贴到公开 Issue。
 
-硬件钱包区域包含推广链接，页面已标明。第三方组件和研究材料遵循各自的许可证或版权声明；本仓库尚未单独指定项目许可证。
+硬件钱包区域包含推广链接，页面已标明。Xeye Labs 拥有权利的原创研究数据整理内容采用 [CC BY 4.0](public/research/data/LICENSE.md)。第三方组件和研究材料遵循各自的许可证或版权声明；本仓库软件尚未单独指定项目许可证。

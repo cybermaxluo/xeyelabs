@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#070a09" />
   <title>统计方法与数据说明 — Xeye Labs</title>
-  <meta name="description" content="研究覆盖2016年至2026年11月1日的公开材料，不包含访问受害方内网、非公开访谈或独立链上全量取证。 事件目录包含98条事件及线索：90条交易所及客户相关事件、8条关联服务事件。除盗币外，也保留成功阻断、数据事件和研究授权争议。其中38条目前仅有事件索引，5条在性质或归属上存在争议。Mango Markets和Parity用于解释外部机制，不进入事件及金" />
+  <meta name="description" content="说明交易所安全研究的样本边界、损失估值、事件分类、应对时间口径和数据结构，提供复核方法，避免将公开案例样本误当成完整攻击普查。" />
   <link rel="canonical" href="https://xeye.io/research/methodology" />
   <link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research/methodology" />
   <link rel="alternate" hreflang="en" href="https://xeye.io/research/methodology?lang=en" />
@@ -13,7 +13,7 @@
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Xeye Labs" />
   <meta property="og:title" content="统计方法与数据说明" />
-  <meta property="og:description" content="研究覆盖2016年至2026年11月1日的公开材料，不包含访问受害方内网、非公开访谈或独立链上全量取证。 事件目录包含98条事件及线索：90条交易所及客户相关事件、8条关联服务事件。除盗币外，也保留成功阻断、数据事件和研究授权争议。其中38条目前仅有事件索引，5条在性质或归属上存在争议。Mango Markets和Parity用于解释外部机制，不进入事件及金" />
+  <meta property="og:description" content="说明交易所安全研究的样本边界、损失估值、事件分类、应对时间口径和数据结构，提供复核方法，避免将公开案例样本误当成完整攻击普查。" />
   <meta property="og:url" content="https://xeye.io/research/methodology" />
   <meta property="og:image" content="https://xeye.io/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -23,12 +23,12 @@
   <link rel="stylesheet" href="/tools.css" />
   <link rel="stylesheet" href="/research.css" />
   <link rel="stylesheet" href="/shell.css?v=github-20261204" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"统计方法与数据说明","description":"研究覆盖2016年至2026年11月1日的公开材料，不包含访问受害方内网、非公开访谈或独立链上全量取证。 事件目录包含98条事件及线索：90条交易所及客户相关事件、8条关联服务事件。除盗币外，也保留成功阻断、数据事件和研究授权争议。其中38条目前仅有事件索引，5条在性质或归属上存在争议。Mango Markets和Parity用于解释外部机制，不进入事件及金","url":"https://xeye.io/research/methodology","inLanguage":"zh-CN","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":[{"@type":"Person","name":"Max Luo","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"Person","name":"Morgan Chen","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}}],"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xeye.io/"},{"@type":"ListItem","position":2,"name":"研究","item":"https://xeye.io/research"},{"@type":"ListItem","position":3,"name":"统计方法与数据说明","item":"https://xeye.io/research/methodology"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"统计方法与数据说明","description":"说明交易所安全研究的样本边界、损失估值、事件分类、应对时间口径和数据结构，提供复核方法，避免将公开案例样本误当成完整攻击普查。","url":"https://xeye.io/research/methodology","inLanguage":"zh-CN","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":[{"@type":"Person","name":"Max Luo","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"Person","name":"Morgan Chen","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}}],"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xeye.io/"},{"@type":"ListItem","position":2,"name":"研究","item":"https://xeye.io/research"},{"@type":"ListItem","position":3,"name":"统计方法与数据说明","item":"https://xeye.io/research/methodology"}]}]}</script>
   <script>(function(){try{var url=new URL(location.href);if(!url.searchParams.get("lang")&&localStorage.getItem("lang")==="en"){url.searchParams.set("lang","en");location.replace(url.toString());}}catch(e){}})();</script>
 </head>
 <body data-tool="research">
   <a class="skip" href="#shell-main"><span class="zh">跳到正文</span><span class="en">Skip to content</span></a>
-  <header class="shell-top">
+<header class="shell-top">
   <a class="shell-brand" data-shell href="/"><img class="shell-logo" src="/logo.svg?v=wordmark-20261204" alt="Xeye" width="110" height="40" /><span class="shell-labs">LABS</span></a>
   <form id="shared-query" class="shared" action="/research/methodology" method="get">
     <label for="shared-addr"><span class="zh">地址</span><span class="en">Address</span></label>

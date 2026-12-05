@@ -62,6 +62,19 @@ describe("research conversion", () => {
 describe("published research", () => {
   const files = walk(path.join(root, "public/research")).filter((file) => file.endsWith(".html") || file.endsWith(".md"));
 
+  it("publishes complete editorial summaries instead of clipped article fragments", () => {
+    const descriptions = new Set<string>();
+    for (const file of files.filter((file) => file.endsWith(".html"))) {
+      const html = readFileSync(file, "utf8");
+      const description = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? "";
+      expect(description.length, file).toBeGreaterThan(30);
+      expect(description.trim(), file).toMatch(/[.!?。！？]$/);
+      expect(description, file).not.toMatch(/ - [A-Z]：| - 金额/);
+      expect(descriptions.has(description), file).toBe(false);
+      descriptions.add(description);
+    }
+  });
+
   it("ships HTML without the legal name and with the collection byline", () => {
     expect(files.length).toBeGreaterThan(10);
     for (const file of files) {

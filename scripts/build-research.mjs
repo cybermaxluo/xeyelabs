@@ -79,6 +79,8 @@ if (from) {
 const sourceMeta = JSON.parse(readFileSync(path.join(vendor, "source.json"), "utf8"));
 const stats = JSON.parse(readSource("data/statistics.json"));
 const modified = sourceMeta.committedAt.slice(0, 10);
+// The source article date stays intact; search metadata was revised separately.
+const sitemapModified = modified > "2026-12-05" ? modified : "2026-12-05";
 const attackCount = (readSource("docs/zh-CN/attack-paths.md").match(/^## P\d/gm) ?? []).length;
 const defenseCount = (readSource("docs/zh-CN/defense-matrix.md").match(/^\| D\d+ /gm) ?? []).length;
 if (attackCount !== 6 || defenseCount !== 18) {
@@ -91,21 +93,6 @@ function escapeHtml(value) {
 
 function plainTitle(markdown) {
   return (markdown.match(/^#\s+(.+)$/m)?.[1] ?? "Research").replace(/[*_`[\]]/g, "").trim();
-}
-
-function descriptionOf(markdown) {
-  const lines = markdown.split("\n");
-  const parts = [];
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith("#") || trimmed.startsWith("[") || trimmed.startsWith(">") || trimmed.startsWith("|") || trimmed.startsWith("!")) continue;
-    if (trimmed.startsWith("**") && trimmed.endsWith("**")) continue;
-    if (/^\*\*(作者|Authors)/.test(trimmed) || trimmed.includes("](")) continue;
-    if (trimmed === REVIEW_BYLINE || trimmed === GUIDE_BYLINE) continue;
-    parts.push(trimmed.replace(/[*_`[\]]/g, ""));
-    if (parts.join(" ").length > 180) break;
-  }
-  return parts.join(" ").slice(0, 180);
 }
 
 function renderMarkdown(markdown, fromFile) {
@@ -258,7 +245,8 @@ for (const doc of DOCUMENTS) {
     const source = lang === "en" ? doc.en : doc.zh;
     const markdown = readSource(source);
     const title = plainTitle(markdown);
-    const description = descriptionOf(markdown);
+    const description = doc.description[lang];
+    if (!description) throw new Error(`Missing ${lang} description for ${doc.id}`);
     const rendered = renderMarkdown(markdown, source);
     const { prev, next } = neighbors(doc, lang);
     const pathName = `/research/${doc.slug}`;
@@ -303,8 +291,8 @@ function hub(lang) {
   const zh = lang !== "en";
   const title = zh ? "交易所安全研究" : "Exchange security research";
   const description = zh
-    ? `公开案例目录 ${stats.registry_n} 条，其中 ${stats.all.n} 起有估值，合计 ${total} 百万美元。另有安全架构指南。样本不是普查。`
-    : `${stats.registry_n} public records, ${stats.all.n} with a valued loss totaling ${total} million USD, plus an architecture guide. The sample is not a census.`;
+    ? `Xeye Labs 交易所安全研究，汇集安全架构指南与 ${stats.registry_n} 条公开事件及线索，提供六类攻击路径、防御矩阵、案例来源和可下载数据，并说明样本与估值局限。`
+    : `Exchange security research by Xeye Labs: architecture guides, ${stats.registry_n} public incident records, attack paths, defense controls, and data with evidence limits.`;
   const review = DOCUMENTS.filter((item) => item.collection === "review");
   const guide = DOCUMENTS.filter((item) => item.collection === "guide");
   const cards = (items) => items.map((item) => {
@@ -338,13 +326,18 @@ function hub(lang) {
 <p>${zh ? `总导读和七篇专题。这一套目前只有中文。署名 ${GUIDE_BYLINE}。` : `Overview and seven chapters. This collection is in Chinese only. ${GUIDE_BYLINE}.`}</p>
 <div class="cards">${cards(guide)}</div>
 <h2>${zh ? "数据" : "Data"}</h2>
-<ul>${downloads}</ul>`;
+<ul>${downloads}</ul>
+<p>${zh
+    ? `本页可下载数据中由 Xeye Labs 拥有权利的原创整理内容采用 <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>。复用时请署名 ${REVIEW_BYLINE}，链接本研究页和许可证，并注明修改。第三方材料保留原有权利。<a href="/research/data/LICENSE.md">许可范围与署名示例</a>。`
+    : `Original compilation content owned by Xeye Labs in the downloadable data is licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Credit ${REVIEW_BYLINE}, link this research page and the license, and indicate changes. Third-party materials retain their existing rights. <a href="/research/data/LICENSE.md">Scope and attribution example</a>.`}</p>`;
   const dataset = {
     "@type": "Dataset",
     name: zh ? "交易所安全案例目录" : "Exchange security case registry",
     description,
     url: zh ? "https://xeye.io/research" : "https://xeye.io/research?lang=en",
     creator: { "@id": "https://xeye.io/#organization" },
+    license: "https://creativecommons.org/licenses/by/4.0/",
+    creditText: REVIEW_BYLINE,
     datePublished: stats.as_of,
     dateModified: modified,
     temporalCoverage: `2016/${stats.as_of}`,
@@ -401,7 +394,7 @@ const block = manifestPages.map((page) => {
       : "";
     return `  <url>
     <loc>${url}</loc>
-    <lastmod>${modified}</lastmod>
+    <lastmod>${sitemapModified}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>${page.path === "/research" ? "0.8" : "0.6"}</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="${loc}"/>${en}

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#070a09" />
   <title>交易所六类攻击路径解读 — Xeye Labs</title>
-  <meta name="description" content="六类路径按攻击者如何取得资金控制权或造成资产损失划分。P1—P5涉及平台资金和客户账户，P6涉及客户受骗后主动转账或授权。同一事件可能经过多条路径，入口手法和攻击者归因另外记录。 分类覆盖签名、交易内容、账户授权、交易估值、入账结算和客户操作六个环节。同一事件在多条路径中出现时，事件总数只计一次。勒索、DDoS等风险另行评估。 攻击过程：存储泄露或实现缺陷 " />
+  <meta name="description" content="解析交易所六类资金攻击路径：签名材料泄露、交易篡改、账户接管、估值操纵、错误入账与客户受骗，结合案例说明取证线索和防御验证方法。" />
   <link rel="canonical" href="https://xeye.io/research/attack-paths" />
   <link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research/attack-paths" />
   <link rel="alternate" hreflang="en" href="https://xeye.io/research/attack-paths?lang=en" />
@@ -13,7 +13,7 @@
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Xeye Labs" />
   <meta property="og:title" content="交易所六类攻击路径解读" />
-  <meta property="og:description" content="六类路径按攻击者如何取得资金控制权或造成资产损失划分。P1—P5涉及平台资金和客户账户，P6涉及客户受骗后主动转账或授权。同一事件可能经过多条路径，入口手法和攻击者归因另外记录。 分类覆盖签名、交易内容、账户授权、交易估值、入账结算和客户操作六个环节。同一事件在多条路径中出现时，事件总数只计一次。勒索、DDoS等风险另行评估。 攻击过程：存储泄露或实现缺陷 " />
+  <meta property="og:description" content="解析交易所六类资金攻击路径：签名材料泄露、交易篡改、账户接管、估值操纵、错误入账与客户受骗，结合案例说明取证线索和防御验证方法。" />
   <meta property="og:url" content="https://xeye.io/research/attack-paths" />
   <meta property="og:image" content="https://xeye.io/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -23,12 +23,12 @@
   <link rel="stylesheet" href="/tools.css" />
   <link rel="stylesheet" href="/research.css" />
   <link rel="stylesheet" href="/shell.css?v=github-20261204" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"交易所六类攻击路径解读","description":"六类路径按攻击者如何取得资金控制权或造成资产损失划分。P1—P5涉及平台资金和客户账户，P6涉及客户受骗后主动转账或授权。同一事件可能经过多条路径，入口手法和攻击者归因另外记录。 分类覆盖签名、交易内容、账户授权、交易估值、入账结算和客户操作六个环节。同一事件在多条路径中出现时，事件总数只计一次。勒索、DDoS等风险另行评估。 攻击过程：存储泄露或实现缺陷 ","url":"https://xeye.io/research/attack-paths","inLanguage":"zh-CN","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":[{"@type":"Person","name":"Max Luo","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"Person","name":"Morgan Chen","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}}],"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xeye.io/"},{"@type":"ListItem","position":2,"name":"研究","item":"https://xeye.io/research"},{"@type":"ListItem","position":3,"name":"交易所六类攻击路径解读","item":"https://xeye.io/research/attack-paths"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"交易所六类攻击路径解读","description":"解析交易所六类资金攻击路径：签名材料泄露、交易篡改、账户接管、估值操纵、错误入账与客户受骗，结合案例说明取证线索和防御验证方法。","url":"https://xeye.io/research/attack-paths","inLanguage":"zh-CN","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":[{"@type":"Person","name":"Max Luo","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"Person","name":"Morgan Chen","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}}],"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xeye.io/"},{"@type":"ListItem","position":2,"name":"研究","item":"https://xeye.io/research"},{"@type":"ListItem","position":3,"name":"交易所六类攻击路径解读","item":"https://xeye.io/research/attack-paths"}]}]}</script>
   <script>(function(){try{var url=new URL(location.href);if(!url.searchParams.get("lang")&&localStorage.getItem("lang")==="en"){url.searchParams.set("lang","en");location.replace(url.toString());}}catch(e){}})();</script>
 </head>
 <body data-tool="research">
   <a class="skip" href="#shell-main"><span class="zh">跳到正文</span><span class="en">Skip to content</span></a>
-  <header class="shell-top">
+<header class="shell-top">
   <a class="shell-brand" data-shell href="/"><img class="shell-logo" src="/logo.svg?v=wordmark-20261204" alt="Xeye" width="110" height="40" /><span class="shell-labs">LABS</span></a>
   <form id="shared-query" class="shared" action="/research/attack-paths" method="get">
     <label for="shared-addr"><span class="zh">地址</span><span class="en">Address</span></label>

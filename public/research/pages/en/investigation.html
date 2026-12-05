@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#070a09" />
   <title>From Bybit to Binance: How Attackers Breach Crypto Exchanges — Xeye Labs</title>
-  <meta name="description" content="On October 30, 2026, Binance disclosed a security incident involving approximately $6.3 billion in assets. Its initial investigation pointed to a DevOps engineer&#39;s laptop: an attac" />
+  <meta name="description" content="A review of public crypto exchange incidents, comparing attack paths, losses, attribution, response, and evidence limits to identify defense priorities." />
   <link rel="canonical" href="https://xeye.io/research/investigation?lang=en" />
   <link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research/investigation" />
   <link rel="alternate" hreflang="en" href="https://xeye.io/research/investigation?lang=en" />
@@ -13,7 +13,7 @@
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Xeye Labs" />
   <meta property="og:title" content="From Bybit to Binance: How Attackers Breach Crypto Exchanges" />
-  <meta property="og:description" content="On October 30, 2026, Binance disclosed a security incident involving approximately $6.3 billion in assets. Its initial investigation pointed to a DevOps engineer&#39;s laptop: an attac" />
+  <meta property="og:description" content="A review of public crypto exchange incidents, comparing attack paths, losses, attribution, response, and evidence limits to identify defense priorities." />
   <meta property="og:url" content="https://xeye.io/research/investigation?lang=en" />
   <meta property="og:image" content="https://xeye.io/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -23,12 +23,12 @@
   <link rel="stylesheet" href="/tools.css" />
   <link rel="stylesheet" href="/research.css" />
   <link rel="stylesheet" href="/shell.css?v=github-20261204" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"From Bybit to Binance: How Attackers Breach Crypto Exchanges","description":"On October 30, 2026, Binance disclosed a security incident involving approximately $6.3 billion in assets. Its initial investigation pointed to a DevOps engineer's laptop: an attac","url":"https://xeye.io/research/investigation?lang=en","inLanguage":"en","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":[{"@type":"Person","name":"Max Luo","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"Person","name":"Morgan Chen","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}}],"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xeye.io/?lang=en"},{"@type":"ListItem","position":2,"name":"Research","item":"https://xeye.io/research?lang=en"},{"@type":"ListItem","position":3,"name":"From Bybit to Binance: How Attackers Breach Crypto Exchanges","item":"https://xeye.io/research/investigation?lang=en"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"From Bybit to Binance: How Attackers Breach Crypto Exchanges","description":"A review of public crypto exchange incidents, comparing attack paths, losses, attribution, response, and evidence limits to identify defense priorities.","url":"https://xeye.io/research/investigation?lang=en","inLanguage":"en","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":[{"@type":"Person","name":"Max Luo","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"Person","name":"Morgan Chen","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}}],"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xeye.io/?lang=en"},{"@type":"ListItem","position":2,"name":"Research","item":"https://xeye.io/research?lang=en"},{"@type":"ListItem","position":3,"name":"From Bybit to Binance: How Attackers Breach Crypto Exchanges","item":"https://xeye.io/research/investigation?lang=en"}]}]}</script>
   <script>(function(){try{var url=new URL(location.href);if(!url.searchParams.get("lang")&&localStorage.getItem("lang")==="en"){url.searchParams.set("lang","en");location.replace(url.toString());}}catch(e){}})();</script>
 </head>
 <body data-tool="research">
   <a class="skip" href="#shell-main"><span class="zh">跳到正文</span><span class="en">Skip to content</span></a>
-  <header class="shell-top">
+<header class="shell-top">
   <a class="shell-brand" data-shell href="/?lang=en"><img class="shell-logo" src="/logo.svg?v=wordmark-20261204" alt="Xeye" width="110" height="40" /><span class="shell-labs">LABS</span></a>
   <form id="shared-query" class="shared" action="/research/investigation" method="get">
     <label for="shared-addr"><span class="zh">地址</span><span class="en">Address</span></label>

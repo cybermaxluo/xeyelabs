@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#070a09" />
   <title>Six Attack Paths Against Crypto Exchanges — Xeye Labs</title>
-  <meta name="description" content="These six paths describe how attackers bypass or compromise controls over funds. Initial access methods, tools, and actor attribution are recorded separately. P1–P5 concern platfor" />
+  <meta name="description" content="Six attack paths against crypto exchanges, with case evidence, forensic artifacts, and validation scenarios for custody, accounts, trading, and customer fraud." />
   <link rel="canonical" href="https://xeye.io/research/attack-paths?lang=en" />
   <link rel="alternate" hreflang="zh-CN" href="https://xeye.io/research/attack-paths" />
   <link rel="alternate" hreflang="en" href="https://xeye.io/research/attack-paths?lang=en" />
@@ -13,7 +13,7 @@
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Xeye Labs" />
   <meta property="og:title" content="Six Attack Paths Against Crypto Exchanges" />
-  <meta property="og:description" content="These six paths describe how attackers bypass or compromise controls over funds. Initial access methods, tools, and actor attribution are recorded separately. P1–P5 concern platfor" />
+  <meta property="og:description" content="Six attack paths against crypto exchanges, with case evidence, forensic artifacts, and validation scenarios for custody, accounts, trading, and customer fraud." />
   <meta property="og:url" content="https://xeye.io/research/attack-paths?lang=en" />
   <meta property="og:image" content="https://xeye.io/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -23,12 +23,12 @@
   <link rel="stylesheet" href="/tools.css" />
   <link rel="stylesheet" href="/research.css" />
   <link rel="stylesheet" href="/shell.css?v=github-20261204" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Six Attack Paths Against Crypto Exchanges","description":"These six paths describe how attackers bypass or compromise controls over funds. Initial access methods, tools, and actor attribution are recorded separately. P1–P5 concern platfor","url":"https://xeye.io/research/attack-paths?lang=en","inLanguage":"en","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":[{"@type":"Person","name":"Max Luo","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"Person","name":"Morgan Chen","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}}],"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xeye.io/?lang=en"},{"@type":"ListItem","position":2,"name":"Research","item":"https://xeye.io/research?lang=en"},{"@type":"ListItem","position":3,"name":"Six Attack Paths Against Crypto Exchanges","item":"https://xeye.io/research/attack-paths?lang=en"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Six Attack Paths Against Crypto Exchanges","description":"Six attack paths against crypto exchanges, with case evidence, forensic artifacts, and validation scenarios for custody, accounts, trading, and customer fraud.","url":"https://xeye.io/research/attack-paths?lang=en","inLanguage":"en","datePublished":"2026-11-30","dateModified":"2026-11-30","isPartOf":{"@id":"https://xeye.io/#website"},"author":[{"@type":"Person","name":"Max Luo","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"Person","name":"Morgan Chen","affiliation":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}}],"publisher":{"@type":"Organization","@id":"https://xeye.io/#organization","name":"Xeye Labs","url":"https://xeye.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xeye.io/?lang=en"},{"@type":"ListItem","position":2,"name":"Research","item":"https://xeye.io/research?lang=en"},{"@type":"ListItem","position":3,"name":"Six Attack Paths Against Crypto Exchanges","item":"https://xeye.io/research/attack-paths?lang=en"}]}]}</script>
   <script>(function(){try{var url=new URL(location.href);if(!url.searchParams.get("lang")&&localStorage.getItem("lang")==="en"){url.searchParams.set("lang","en");location.replace(url.toString());}}catch(e){}})();</script>
 </head>
 <body data-tool="research">
   <a class="skip" href="#shell-main"><span class="zh">跳到正文</span><span class="en">Skip to content</span></a>
-  <header class="shell-top">
+<header class="shell-top">
   <a class="shell-brand" data-shell href="/?lang=en"><img class="shell-logo" src="/logo.svg?v=wordmark-20261204" alt="Xeye" width="110" height="40" /><span class="shell-labs">LABS</span></a>
   <form id="shared-query" class="shared" action="/research/attack-paths" method="get">
     <label for="shared-addr"><span class="zh">地址</span><span class="en">Address</span></label>

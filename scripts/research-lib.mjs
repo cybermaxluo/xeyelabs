@@ -4,6 +4,10 @@ import path from "node:path";
 export const DOCUMENTS = [
   {
     id: "investigation",
+    description: {
+      zh: "复盘加密货币交易所公开安全事件，比较攻击链路、资金损失、归因证据与应对过程，梳理钱包、账户、交易和生产系统的防御重点及证据局限。",
+      en: "A review of public crypto exchange incidents, comparing attack paths, losses, attribution, response, and evidence limits to identify defense priorities.",
+    },
     collection: "review",
     slug: "investigation",
     zh: "docs/zh-CN/research.md",
@@ -11,6 +15,10 @@ export const DOCUMENTS = [
   },
   {
     id: "attack-paths",
+    description: {
+      zh: "解析交易所六类资金攻击路径：签名材料泄露、交易篡改、账户接管、估值操纵、错误入账与客户受骗，结合案例说明取证线索和防御验证方法。",
+      en: "Six attack paths against crypto exchanges, with case evidence, forensic artifacts, and validation scenarios for custody, accounts, trading, and customer fraud.",
+    },
     collection: "review",
     slug: "attack-paths",
     zh: "docs/zh-CN/attack-paths.md",
@@ -18,6 +26,10 @@ export const DOCUMENTS = [
   },
   {
     id: "defense-matrix",
+    description: {
+      zh: "从公开安全事件提炼交易所防御矩阵，列出控制要求、专业分工、部门交接与验收证据，帮助业务、工程和安全团队逐项验证资金链路。",
+      en: "A crypto exchange defense matrix linking incident lessons to control requirements, team responsibilities, handoffs, and evidence for security validation.",
+    },
     collection: "review",
     slug: "defense-matrix",
     zh: "docs/zh-CN/defense-matrix.md",
@@ -25,6 +37,10 @@ export const DOCUMENTS = [
   },
   {
     id: "case-catalogue",
+    description: {
+      zh: "查询交易所安全事件与公开线索，逐项查看攻击经过、损失口径、归因、证据局限和原始来源，并区分完整案例与仅有索引的记录。",
+      en: "Browse crypto exchange security incidents and public leads, including attack sequences, losses, attribution, evidence limits, and original source links.",
+    },
     collection: "review",
     slug: "case-catalogue",
     zh: "docs/zh-CN/case-catalogue.md",
@@ -32,6 +48,10 @@ export const DOCUMENTS = [
   },
   {
     id: "methodology",
+    description: {
+      zh: "说明交易所安全研究的样本边界、损失估值、事件分类、应对时间口径和数据结构，提供复核方法，避免将公开案例样本误当成完整攻击普查。",
+      en: "How the exchange security study selects cases, estimates losses, handles response metrics, and documents evidence limits, with data for reproducible analysis.",
+    },
     collection: "review",
     slug: "methodology",
     zh: "docs/zh-CN/methodology.md",
@@ -39,6 +59,7 @@ export const DOCUMENTS = [
   },
   {
     id: "architecture",
+    description: { zh: "中心化交易所安全架构指南总览，沿客户身份、资产准入、交易结算、钱包托管、财资支付和生产系统梳理安全控制、业务边界与验证方法。" },
     collection: "guide",
     slug: "architecture",
     zh: "docs/zh-CN/architecture-guide/README.md",
@@ -46,6 +67,7 @@ export const DOCUMENTS = [
   },
   {
     id: "architecture-01",
+    description: { zh: "交易所客户身份与账户访问安全指南，覆盖登录认证、账户找回、机构权限和访问撤销，说明身份核验、资金操作授权与审计证据的边界。" },
     collection: "guide",
     slug: "architecture/01-identity-and-account-access",
     zh: "docs/zh-CN/architecture-guide/01-identity-and-account-access.md",
@@ -53,6 +75,7 @@ export const DOCUMENTS = [
   },
   {
     id: "architecture-02",
+    description: { zh: "交易所资产与市场准入安全指南，涵盖上币信息保密、资产用途授权、充提条件和抵押品准入，连接业务批准、技术配置与风险验证。" },
     collection: "guide",
     slug: "architecture/02-asset-and-market-admission",
     zh: "docs/zh-CN/architecture-guide/02-asset-and-market-admission.md",
@@ -60,6 +83,7 @@ export const DOCUMENTS = [
   },
   {
     id: "architecture-03",
+    description: { zh: "交易所交易、结算与信用安全指南，梳理订单撮合、账务结算、抵押借贷和清算中的资金边界，说明控制设计、异常处置与验证证据。" },
     collection: "guide",
     slug: "architecture/03-trading-settlement-and-credit",
     zh: "docs/zh-CN/architecture-guide/03-trading-settlement-and-credit.md",
@@ -67,6 +91,7 @@ export const DOCUMENTS = [
   },
   {
     id: "architecture-04",
+    description: { zh: "交易所钱包与托管安全指南，覆盖冷热钱包分层、充值核验、提现签名和密钥恢复，说明资产流转中的信任边界、控制要求与验证方法。" },
     collection: "guide",
     slug: "architecture/04-wallet-and-custody",
     zh: "docs/zh-CN/architecture-guide/04-wallet-and-custody.md",
@@ -74,6 +99,7 @@ export const DOCUMENTS = [
   },
   {
     id: "architecture-05",
+    description: { zh: "交易所财资与支付通道安全指南，覆盖银行授权、独立对账、在途付款和通道切换，说明如何核验付款批准、避免重复支付并保留审计证据。" },
     collection: "guide",
     slug: "architecture/05-treasury-and-payment-channels",
     zh: "docs/zh-CN/architecture-guide/05-treasury-and-payment-channels.md",
@@ -81,6 +107,7 @@ export const DOCUMENTS = [
   },
   {
     id: "architecture-06",
+    description: { zh: "交易所生产基础设施与数据安全指南，覆盖软件交付、生产访问隔离、审计日志和灾难恢复，梳理工程权限、数据保护与恢复验证的控制边界。" },
     collection: "guide",
     slug: "architecture/06-production-infrastructure-and-data",
     zh: "docs/zh-CN/architecture-guide/06-production-infrastructure-and-data.md",
@@ -88,6 +115,7 @@ export const DOCUMENTS = [
   },
   {
     id: "architecture-07",
+    description: { zh: "交易所反欺诈、合规与安全运营指南，连接异常检测、合规冻结、支付暂停和受控恢复，说明团队协作、事件处置边界与防御验证证据。" },
     collection: "guide",
     slug: "architecture/07-fraud-compliance-and-security-operations",
     zh: "docs/zh-CN/architecture-guide/07-fraud-compliance-and-security-operations.md",
